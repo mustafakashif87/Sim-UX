@@ -1,7 +1,8 @@
-"""Grounding: map a signal to candidate criteria, quote the corpus, verify the quote.
+"""Grounding: map a signal to candidate criteria, retrieve and quote the corpus,
+verify the quote.
 
-Spec: Grounding pipeline. Mid-eval scope is the stub: steps 1, 2, 5 and 6, with an
-exact-text lookup table (the corpus) in place of vector retrieval.
+Spec: Grounding pipeline, all six steps. Retrieval (`retrieve`, `open_retrieve`)
+is word-overlap ranking over the corpus, not embeddings.
 """
 
 from grounding.ground import (
@@ -14,6 +15,9 @@ from grounding.ground import (
     ground_all,
     ground_finding,
     key_quotes,
+    open_retrieve,
+    retrieve,
+    retrieved_quotes,
     severity,
     start_confidence,
     verify_quote,
@@ -29,6 +33,9 @@ __all__ = [
     "ground_all",
     "ground_finding",
     "key_quotes",
+    "open_retrieve",
+    "retrieve",
+    "retrieved_quotes",
     "severity",
     "start_confidence",
     "verify_quote",

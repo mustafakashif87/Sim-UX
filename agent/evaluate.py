@@ -191,11 +191,29 @@ def evaluate(
     return rows
 
 
+def _evidence_text(log, steps: list[int]) -> str:
+    """The thought and typed text of a finding's evidence steps, for grounding's
+    retrieval (spec: Grounding pipeline, step 3). Steps not in the log are
+    skipped; nothing logged gives the empty string, grounding's fixed-quote
+    fallback."""
+    by_step = {s.step: s for s in log.steps}
+    parts = []
+    for n in steps:
+        step = by_step.get(n)
+        if step is None:
+            continue
+        parts.append(step.intended_action.thought or "")
+        if step.intended_action.text:
+            parts.append(step.intended_action.text)
+    return " ".join(p for p in parts if p)
+
+
 def score(row: dict, log_dir: Path) -> dict:
     """The detector columns of one row, from its run's log."""
     log = load_run(log_dir)
     found = detect(log)
-    grounded = ground_all(found)
+    evidence_texts = {f.finding_id: _evidence_text(log, f.evidence_steps) for f in found}
+    grounded = ground_all(found, evidence_texts=evidence_texts)
     signals = [f.signal for f in found]
     return {
         "signals": ";".join(signals),

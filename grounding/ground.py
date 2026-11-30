@@ -1,18 +1,27 @@
-"""The grounding stub (spec: Grounding pipeline, steps 1, 2, 5 and 6).
+"""Grounding (spec: Grounding pipeline, all six steps).
 
 1. A detector emits a signal and its evidence steps (see agent/detectors).
 2. `SignalMap` lists the candidate criteria for that signal.
+3. `retrieve`/`retrieved_quotes` rank each candidate criterion's corpus text by
+   word overlap against the evidence text, picking the best-matching sentence
+   in place of the criterion's fixed `key_quote`. `open_retrieve` runs the same
+   ranking over the whole corpus, with no candidate filter, for the "Missed
+   criteria" review queue; its matches never reach a finding directly.
+4. The LLM (step 4) is not called here; `ground_all`'s caller supplies
+   `evidence_texts`, or omits it to keep the old fixed-`key_quote` behaviour.
 5. `verify_quote` and `ground_finding` keep a citation only when its criterion is
    a candidate and its quote is an exact substring of the corpus entry. Anything
    else is dropped and the finding is marked ungrounded with lower confidence; it
    is still reported, never hidden.
 6. `severity` is rule-based on Nielsen's 0 to 4 scale.
 
-Step 3 (vector retrieval) and the open pass come later. Until then the corpus is
-an exact-text lookup table: one entry per criterion, found by its ID. The LLM
-(step 4) is not called here; it will supply the `quotes` argument.
+Retrieval is plain word-overlap (Jaccard) over sentences split from each
+corpus entry's `text` — no embeddings, no network call, so grounding stays
+pure and offline. With no evidence text (or no sentence scoring above zero) a
+candidate's `key_quote` is used, exactly as the old stub did.
 """
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -146,6 +155,77 @@ def verify_quote(quote: str, entry: CorpusEntry) -> bool:
     return bool(q) and q in entry.text
 
 
+_WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+def _tokens(text: str) -> set[str]:
+    return set(_WORD_RE.findall(text.lower()))
+
+
+def _jaccard(a: set[str], b: set[str]) -> float:
+    """|intersection| / |union|; 0 when either side is empty."""
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split on '. ', '! ' or '? ' followed by a capital letter or digit, so a
+    decimal like "2.4.3" or an abbreviation mid-sentence rarely splits."""
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", normalise(text))
+    return [p.strip() for p in parts if p.strip()]
+
+
+def retrieve(evidence_text: str, entry: CorpusEntry) -> str:
+    """The sentence of `entry.text` closest to `evidence_text` by word overlap
+    (spec: Grounding pipeline, step 3). Falls back to `entry.key_quote` when
+    there is no evidence text or no sentence scores above zero, so a candidate
+    with nothing to rank against behaves exactly like the old fixed lookup.
+    """
+    if not evidence_text.strip():
+        return entry.key_quote
+    candidates = split_sentences(entry.text)
+    if entry.key_quote not in candidates:
+        candidates.append(entry.key_quote)
+    evidence_tokens = _tokens(evidence_text)
+    best, best_score = entry.key_quote, 0.0
+    for sentence in candidates:
+        score = _jaccard(evidence_tokens, _tokens(sentence))
+        if score > best_score:
+            best, best_score = sentence, score
+    return best
+
+
+def open_retrieve(
+    evidence_text: str, corpus: Corpus, *, exclude: frozenset[str] = frozenset(), top_n: int = 3
+) -> list[tuple[str, str, float]]:
+    """The `top_n` corpus criteria whose text best matches `evidence_text`, with
+    no candidate-ID filter (spec: "Missed criteria", an open retrieval pass).
+
+    Returns `(criterion_id, sentence, score)` sorted by score descending, score
+    in (0, 1]; zero-scoring entries are left out. These are suggestions for a
+    person's review queue, never a finding's citation.
+    """
+    if not evidence_text.strip():
+        return []
+    evidence_tokens = _tokens(evidence_text)
+    scored = []
+    for criterion_id in corpus.ids():
+        if criterion_id in exclude:
+            continue
+        entry = corpus.get(criterion_id)
+        candidates = split_sentences(entry.text) or [entry.key_quote]
+        best, best_score = entry.key_quote, 0.0
+        for sentence in candidates:
+            score = _jaccard(evidence_tokens, _tokens(sentence))
+            if score > best_score:
+                best, best_score = sentence, score
+        if best_score > 0:
+            scored.append((criterion_id, best, best_score))
+    scored.sort(key=lambda row: row[2], reverse=True)
+    return scored[:top_n]
+
+
 def start_confidence(signal_type: str, reproduction_rate: float = 1.0) -> float:
     """0.9 or 0.6 by signal type, times the k/5 reproduction rate."""
     return START_CONFIDENCE[signal_type] * reproduction_rate
@@ -211,24 +291,49 @@ def ground_finding(
 
 
 def key_quotes(signal_map: SignalMap, corpus: Corpus, signal: str) -> dict[str, str]:
-    """Stand-in for the LLM (step 4): each candidate's verbatim `key_quote`."""
-    return {c: corpus.get(c).key_quote for c in signal_map.candidates(signal) if c in corpus}
+    """Each candidate's verbatim `key_quote`, with no evidence text to rank by."""
+    return retrieved_quotes(signal_map, corpus, signal, "")
+
+
+def retrieved_quotes(
+    signal_map: SignalMap, corpus: Corpus, signal: str, evidence_text: str = ""
+) -> dict[str, str]:
+    """Each candidate's best-matching passage for `evidence_text` (`retrieve`),
+    or its `key_quote` when `evidence_text` is empty. `key_quotes` is this with
+    no evidence text, kept as the explicit old name."""
+    return {
+        c: retrieve(evidence_text, corpus.get(c))
+        for c in signal_map.candidates(signal)
+        if c in corpus
+    }
 
 
 def ground_all(
     findings: list[Finding],
     corpus: Corpus | None = None,
     signal_map: SignalMap | None = None,
+    evidence_texts: dict[str, str] | None = None,
 ) -> list[GroundingReport]:
-    """Ground each detector finding with the stub's quotes (`key_quotes`).
+    """Ground each detector finding with a quote per candidate criterion.
+
+    `evidence_texts` maps a finding's `finding_id` to the run text its
+    evidence steps logged, used to pick the best-matching passage per
+    candidate (`retrieved_quotes`); a finding missing from it, or the
+    argument left as None, falls back to the fixed `key_quote` (`key_quotes`),
+    exactly as before retrieval existed.
 
     A signal the map does not list gets no quotes, so its finding is reported
     ungrounded with lower confidence rather than dropped.
     """
     corpus = corpus or default_corpus()
     signal_map = signal_map or default_signal_map()
+    evidence_texts = evidence_texts or {}
     reports = []
     for f in findings:
-        quotes = key_quotes(signal_map, corpus, f.signal) if f.signal in signal_map else {}
+        if f.signal not in signal_map:
+            quotes = {}
+        else:
+            text = evidence_texts.get(f.finding_id, "")
+            quotes = retrieved_quotes(signal_map, corpus, f.signal, text)
         reports.append(ground_finding(f, corpus, quotes))
     return reports

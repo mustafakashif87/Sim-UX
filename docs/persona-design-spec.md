@@ -208,7 +208,7 @@ The LLM never chooses which guideline a finding breaks. A version-controlled map
 
 **Missed criteria.** An open retrieval pass with no ID filter may suggest criteria the map does not list. These go into a review queue, never into the finding, until a person adds them to the map.
 
-**Mid-eval scope.** The grounding stub is steps 1, 2, 5 and 6 with an exact-text lookup table in place of retrieval. Vector retrieval (step 3) and the open pass come in the next iteration.
+**Status, 30 Nov 2026.** All six steps are implemented. Step 3 (`grounding.retrieve`, `grounding.open_retrieve`) ranks each candidate's corpus text by word overlap (Jaccard over tokenised sentences) against the finding's evidence text, not embeddings — call it lexical retrieval, not vector retrieval, when describing it. With no evidence text, or no sentence scoring above zero, a candidate falls back to its fixed `key_quote`, i.e. the Mid-eval stub's exact behaviour. The open pass (`open_retrieve`, no candidate-ID filter) returns scored suggestions for a person's review queue; it never reaches a finding directly. `agent/evaluate.py`'s `score()` supplies the evidence text, built from each finding's evidence steps' logged thought and typed text.
 
 **Corpus licensing.** WCAG text is published by W3C under its document licence. Nielsen's heuristics article belongs to NN/g: store the heuristic names and short attributed quotes with a link, not the full article. Record this in the risk register.
 

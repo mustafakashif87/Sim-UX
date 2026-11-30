@@ -9,6 +9,9 @@ from grounding import (
     ground_all,
     ground_finding,
     key_quotes,
+    open_retrieve,
+    retrieve,
+    retrieved_quotes,
     severity,
     start_confidence,
     verify_quote,
@@ -165,6 +168,85 @@ class TestGroundFinding:
         f = finding()
         report = ground_finding(f, CORPUS, {"WCAG 3.3.7": CORPUS.get("Nielsen 9").key_quote})
         assert not report.grounded
+
+
+class TestRetrieval:
+    # Nielsen 3's text is three sentences; key_quote is the first.
+    entry = CORPUS.get("Nielsen 3")
+
+    def test_no_evidence_text_falls_back_to_key_quote(self):
+        assert retrieve("", self.entry) == self.entry.key_quote
+
+    def test_no_overlap_falls_back_to_key_quote(self):
+        assert retrieve("zzz qqq xyz", self.entry) == self.entry.key_quote
+
+    def test_matching_evidence_picks_a_better_sentence_than_key_quote(self):
+        quote = retrieve("the user needed an emergency exit from the unwanted action", self.entry)
+        assert quote != self.entry.key_quote
+        assert "emergency exit" in quote
+
+    def test_retrieved_sentence_is_still_an_exact_substring(self):
+        quote = retrieve("emergency exit unwanted action process", self.entry)
+        assert verify_quote(quote, self.entry)
+
+    def test_retrieved_quotes_with_no_evidence_matches_key_quotes(self):
+        for signal in P1 + P2 + P3 + FIXTURE_SIGNALS:
+            assert retrieved_quotes(SIGNALS, CORPUS, signal, "") == key_quotes(
+                SIGNALS, CORPUS, signal
+            )
+
+    def test_retrieved_quotes_only_covers_the_signals_candidates(self):
+        quotes = retrieved_quotes(SIGNALS, CORPUS, "no_way_back", "emergency exit")
+        assert set(quotes) == {"Nielsen 3"}
+
+    def test_open_retrieve_finds_a_plausible_non_candidate_criterion(self):
+        # "no_way_back" only maps to Nielsen 3; an evidence text about
+        # feedback and system status should surface Nielsen 1 instead.
+        hits = open_retrieve("the design kept users informed about what is going on", CORPUS)
+        assert hits
+        assert hits[0][0] == "Nielsen 1"
+        assert 0 < hits[0][2] <= 1
+
+    def test_open_retrieve_respects_exclude(self):
+        hits = open_retrieve(
+            "the design kept users informed about what is going on",
+            CORPUS,
+            exclude=frozenset({"Nielsen 1"}),
+        )
+        assert all(cid != "Nielsen 1" for cid, _, _ in hits)
+
+    def test_open_retrieve_empty_evidence_is_empty(self):
+        assert open_retrieve("", CORPUS) == []
+
+    def test_open_retrieve_never_returns_zero_scores(self):
+        for _, _, score in open_retrieve("completely unrelated nonsense text", CORPUS):
+            assert score > 0
+
+
+class TestGroundAllWithEvidence:
+    def test_evidence_text_changes_the_citation_quote(self):
+        f = finding("no_way_back")
+        evidence = "the user needed an emergency exit from the unwanted action"
+        (report,) = ground_all([f], evidence_texts={f.finding_id: evidence})
+        assert report.grounded
+        (citation,) = report.finding.citations
+        assert citation.criterion_id == "Nielsen 3"
+        assert "emergency exit" in citation.quote
+        assert citation.quote != CORPUS.get("Nielsen 3").key_quote
+
+    def test_missing_finding_id_falls_back_to_key_quote(self):
+        f = finding("no_way_back")
+        (with_text,) = ground_all([f], evidence_texts={})
+        (without_text,) = ground_all([f])
+        assert with_text.finding.citations == without_text.finding.citations
+
+    def test_default_call_is_unchanged_by_the_new_parameter(self):
+        # ground_all with no evidence_texts must match the pre-retrieval stub
+        # exactly: same citations as key_quotes would have produced.
+        f = finding("data_loss_on_error")
+        (report,) = ground_all([f])
+        expected = ground_finding(f, CORPUS, key_quotes(SIGNALS, CORPUS, f.signal))
+        assert report.finding.citations == expected.finding.citations
 
 
 class TestSeverityAndConfidence:

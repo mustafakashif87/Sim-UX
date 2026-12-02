@@ -57,6 +57,10 @@ These hold across every module. A change that breaks one is wrong even if tests 
 - **Grounding is mapped, quoted and verified.** `grounding/signal_map.yaml` picks candidate criteria; the LLM only writes the justification. Every quote must be an exact substring of the corpus chunk, or the citation is dropped and the finding marked ungrounded. Corpus text is copied verbatim from the official source, with its URL.
 - **Interface contracts are Pydantic models.** Observation, Action, Step record and Finding match the spec's shapes; change the spec and the model together.
 
+## Persona groups
+
+Personas come in two groups, a team decision: **human personas** (whole people defined by behaviour: P1, P2, P8, P9, P11, P12, P13, P14) and **condition personas** (one access condition each: P3, P4, P5, P6, P7, P10). Use these names in the web, docs and report. A new persona gets a group in `PERSONAS` (`web/src/lib/api.ts`) and a line in `docs/persona-catalogue.md` ("Persona groups"). The group is a label only; every limit stays enforced in code.
+
 ## Test app and ground truth
 
 - One ground-truth file in `test-app/` names every seeded bug. Page text, attributes, IDs, class names and anything reaching the accessibility tree stay neutral, so the agent gets no hints.

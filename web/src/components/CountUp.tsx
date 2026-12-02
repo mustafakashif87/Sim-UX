@@ -18,7 +18,7 @@ interface CountUpProps {
 export function CountUp({ to, duration = 900, delay = 0, start = true, className }: CountUpProps) {
   const reduce = useReducedMotion() ?? false;
   const [value, setValue] = useState(reduce ? to : 0);
-  const frame = useRef<number>();
+  const frame = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (reduce || !start) {

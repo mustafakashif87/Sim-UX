@@ -63,7 +63,7 @@ function PersonaCard({
 }: {
   persona: ReturnType<typeof useDemoRun>["personas"][number];
   drift: number;
-  gridRef: React.RefObject<HTMLDivElement>;
+  gridRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const y = useParallax(gridRef, drift);
   // M6c: the restriction visuals used to render pre-blurred/static —

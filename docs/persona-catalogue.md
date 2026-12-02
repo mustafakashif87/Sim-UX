@@ -12,6 +12,15 @@ With P1 to P14 together:
 - **All 4 WCAG principles** have at least one behavioural signal (currently 1). Four of those criteria are new in WCAG 2.2: 2.4.11, 2.5.8, 3.2.6 and 3.3.7.
 - Every persona still passes the spec's rule: **delete the system prompt and the persona's limits still hold.**
 
+## Persona groups: human and condition
+
+The 14 personas are shown in two groups. This is a team decision (2026-12-02); keep every new persona in one of them.
+
+- **Human personas** are whole people, defined by how they behave: pace, habits, attention and mistakes. P1 Error-prone, P2 Memoryless first-time user, P8 Skimmer, P9 Interrupted, P11 Help-seeker, P12 Habitual returning user, P13 Expert power user, P14 Older adult.
+- **Condition personas** each have one access condition that anyone can have: how someone reads, sees, types, taps or connects. P3 Low-literacy reader, P4 Screen-reader, P5 Keyboard-only, P6 Mobile touch, P7 Low-vision magnifier, P10 Slow connection.
+
+The group is a label for people reading the results. It changes no limit: human personas are still constraints enforced in code, never roleplay. It lives in one place, the `group` field of `PERSONAS` in `web/src/lib/api.ts`, with the group titles in `PERSONA_GROUPS`.
+
 ## The rule, restated for new personas
 
 A persona is acceptable only if:

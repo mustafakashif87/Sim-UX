@@ -11,8 +11,10 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useOptions } from "@/hooks/useRun";
 import {
   API_URL,
+  PERSONA_GROUPS,
   PERSONA_ORDER,
   PERSONAS,
+  type PersonaGroup,
   startRun,
   type Condition,
   type PersonaId,
@@ -151,13 +153,26 @@ export default function NewRun() {
                 className="mt-4 grid gap-5 md:grid-cols-3"
                 aria-label="Persona"
               >
-                {[...options.personas]
-                  .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
-                  .map((p) => (
-                  <ToggleGroupItem key={p.id} value={p.id} disabled={!p.built} className="h-full">
-                    <PersonaCard id={p.id} reason={p.reason} />
-                  </ToggleGroupItem>
-                ))}
+                {(Object.keys(PERSONA_GROUPS) as PersonaGroup[]).map((group) => [
+                  <h3
+                    key={group}
+                    className="col-span-full mt-4 font-display text-lg font-bold text-ink first:mt-0"
+                  >
+                    {PERSONA_GROUPS[group].title}
+                    <span className="ml-3 text-sm font-normal text-ink-3">
+                      {PERSONA_GROUPS[group].blurb}
+                    </span>
+                  </h3>,
+                  ...options.personas
+                    // An ID the web does not know yet is listed with the conditions.
+                    .filter((p) => (PERSONAS[p.id]?.group ?? "condition") === group)
+                    .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
+                    .map((p) => (
+                      <ToggleGroupItem key={p.id} value={p.id} disabled={!p.built} className="h-full">
+                        <PersonaCard id={p.id} reason={p.reason} />
+                      </ToggleGroupItem>
+                    )),
+                ])}
               </ToggleGroup>
             </section>
 
@@ -379,7 +394,7 @@ export default function NewRun() {
 }
 
 function PersonaCard({ id, reason }: { id: PersonaId; reason: string | null }) {
-  const info = PERSONAS[id] ?? { code: "", name: id, axis: "", restriction: "", core: false };
+  const info = PERSONAS[id] ?? { code: "", name: id, axis: "", restriction: "", core: false, group: "condition" as const };
   return (
     <div
       className={cn(

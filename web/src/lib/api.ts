@@ -238,7 +238,23 @@ export interface PersonaInfo {
   axis: string;
   restriction: string;
   core: boolean;
+  group: PersonaGroup;
 }
+
+/** Two kinds of persona. Human personas are whole people, defined by how
+ *  they behave; condition personas are one access limit (reading, sight,
+ *  input, device or network) that anyone can have. */
+export type PersonaGroup = "human" | "condition";
+export const PERSONA_GROUPS: Record<PersonaGroup, { title: string; blurb: string }> = {
+  human: {
+    title: "Human personas",
+    blurb: "Whole people, defined by how they behave: their pace, habits, attention and mistakes.",
+  },
+  condition: {
+    title: "Condition personas",
+    blurb: "One access condition each: how someone reads, sees, types, taps or connects.",
+  },
+};
 
 export const PERSONAS: Record<PersonaId, PersonaInfo> = {
   error_prone: {
@@ -247,6 +263,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Perturbation",
     restriction:
       "Makes seeded slips between intent and action: typos, skipped fields, double presses and a stray Back.",
+    group: "human",
     core: true,
   },
   memoryless: {
@@ -254,6 +271,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     name: "Memoryless first-time user",
     axis: "Memory",
     restriction: "Sees only the current page. Nothing from earlier steps is remembered.",
+    group: "human",
     core: true,
   },
   low_literacy: {
@@ -262,6 +280,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Perception",
     restriction:
       "Any word outside the 2,809 most common English headwords (NGSL) reads as [unknown].",
+    group: "condition",
     core: true,
   },
   screen_reader: {
@@ -270,6 +289,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Perception and actions",
     restriction:
       "Reads about 15 items at a time in reading order, with a headings and landmarks list, and can only operate real controls.",
+    group: "condition",
     core: false,
   },
   keyboard_only: {
@@ -278,6 +298,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Actions and perception",
     restriction:
       "Keys only, no mouse. Where focus is invisible, it does not know where it is.",
+    group: "condition",
     core: false,
   },
   touch_imprecise: {
@@ -286,6 +307,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Environment and perturbation",
     restriction:
       "On a phone; taps on small targets can land on a neighbour or miss, more often the smaller the target.",
+    group: "condition",
     core: false,
   },
   low_vision_zoom: {
@@ -293,6 +315,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     name: "Low-vision magnifier user",
     axis: "Environment and perception",
     restriction: "400% zoom with text at 200%: sees only what fits in a 320 by 256 window.",
+    group: "condition",
     core: false,
   },
   skimmer: {
@@ -301,6 +324,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Perception and budget",
     restriction:
       "Reads above the fold and the first 8 words of any text, with 10 steps to finish.",
+    group: "human",
     core: false,
   },
   interrupted: {
@@ -309,6 +333,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Environment and memory",
     restriction:
       "Leaves for 15 minutes, comes back to a reloaded page, and remembers nothing from before.",
+    group: "human",
     core: false,
   },
   slow_network: {
@@ -317,6 +342,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Environment and perturbation",
     restriction:
       "Every submission takes 3 seconds and one in five fails; presses again when nothing seems to happen.",
+    group: "condition",
     core: false,
   },
   help_seeker: {
@@ -324,6 +350,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     name: "Help-seeker",
     axis: "Actions",
     restriction: "Once stuck, can only look for help, contact or FAQ until it finds some.",
+    group: "human",
     core: false,
   },
   habitual: {
@@ -332,6 +359,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Memory and perturbation",
     restriction:
       "Remembers where it clicked last time, and sometimes clicks there again out of habit.",
+    group: "human",
     core: false,
   },
   power_user: {
@@ -339,6 +367,7 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     name: "Expert power user",
     axis: "Budget",
     restriction: "Has one and a half times the shortest path in steps, and expects Enter to work.",
+    group: "human",
     core: false,
   },
   older_adult: {
@@ -347,12 +376,17 @@ export const PERSONAS: Record<PersonaId, PersonaInfo> = {
     axis: "Several at once",
     restriction:
       "Slower steps, larger text, the visible screen only, and less precise taps, all together.",
+    group: "human",
     core: false,
   },
 };
 
 /** P1 to P14 in order. */
 export const PERSONA_ORDER = Object.keys(PERSONAS) as PersonaId[];
+
+/** P1 to P14 in order, within one group. */
+export const personasIn = (group: PersonaGroup) =>
+  PERSONA_ORDER.filter((id) => PERSONAS[id].group === group);
 
 /** The spec's severity scale mapped onto the interface's three tags. */
 export function severityTag(severity: Finding["severity"]): "high" | "medium" | "low" {

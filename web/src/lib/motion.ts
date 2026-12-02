@@ -54,7 +54,7 @@ export const inView = { once: true, amount: 0.25 } as const;
  * small — past about 40px it stops feeling like depth and starts feeling
  * like the layout is broken.
  */
-export function useParallax(target: RefObject<HTMLElement>, distance = 24) {
+export function useParallax(target: RefObject<HTMLElement | null>, distance = 24) {
   const reduce = useReducedMotion() ?? false;
   const { scrollYProgress } = useScroll({
     target,

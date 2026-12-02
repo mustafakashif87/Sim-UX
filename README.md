@@ -6,6 +6,15 @@ A multi-persona UI/UX auditor. LLM agents attempt real tasks on a web page under
 
 FYP 2026–27, Department of AI & Data Science, FAST-NUCES. Supervisor: Ms. Saira Qamar.
 
+## Personas
+
+Fourteen personas in two groups ([catalogue](docs/persona-catalogue.md)). Every limit is enforced in code, never in the prompt.
+
+| Group | What it models | Personas |
+| --- | --- | --- |
+| **Human personas** | Whole people, defined by how they behave: pace, habits, attention and mistakes | P1 Error-prone, P2 Memoryless first-time user, P8 Skimmer, P9 Interrupted, P11 Help-seeker, P12 Habitual returning user, P13 Expert power user, P14 Older adult |
+| **Condition personas** | One access condition each: how someone reads, sees, types, taps or connects | P3 Low-literacy reader, P4 Screen-reader, P5 Keyboard-only, P6 Mobile touch, P7 Low-vision magnifier, P10 Slow connection |
+
 ## Status
 
 The P1 Error-prone user runs end to end: it attempts a task on a real page, makes seeded mistakes, and its detectors turn the run into findings. On the seeded test app it reports a duplicate order (B4) and lost form data (B1) on the buggy pages and nothing on the clean ones.

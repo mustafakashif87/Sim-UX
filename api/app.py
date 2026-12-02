@@ -6,8 +6,12 @@ Endpoints (spec: Delivery, Live interface):
 
     POST /runs                   {persona, page, condition, seed} -> 202 {run_id, status};
                                  or, for the user's own page, {html} or {url} in place of
-                                 page, with {task, goal_role, goal_name}
-    GET  /runs/{run_id}          status, run.json, step records and findings
+                                 page, with {task, goal_role, goal_name}. `mode`: task (the
+                                 default), explore (the persona looks around, no task) or
+                                 scan (no persona, no model: WCAG and Nielsen rule checks
+                                 over up to `max_pages` crawled pages, agent/scan.py)
+    GET  /runs/{run_id}          status, run.json, step records and findings (and a
+                                 scan's result as `scan`, its pages so far as `scanned`)
     GET  /runs/{run_id}/stream   server-sent events: one `step` per StepRecord as the
                                  loop writes it, then one `end` with status and findings
     GET  /options                personas, pages and conditions a client may choose
@@ -16,7 +20,7 @@ Endpoints (spec: Delivery, Live interface):
 The API holds the LLM key (`LLM_*` variables or the repo's `.env`); the browser
 never sees it. Each run drives a real Chromium, so runs go through a small
 worker pool (`SIMUX_WORKERS`, default 1) and a short queue (`SIMUX_MAX_QUEUED`,
-default 5); a full queue answers 429 rather than spending model calls. Logs go
+default 10); a full queue answers 429 rather than spending model calls. Logs go
 to `SIMUX_LOGS` (default `logs/api/`), so a finished run can still be read
 after a restart. Allowed browser origins: `SIMUX_CORS_ORIGINS`, comma-separated.
 Pasted HTML runs offline; URL runs need `SIMUX_ALLOW_URLS=1`, since the
@@ -33,6 +37,7 @@ import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -64,6 +69,8 @@ class RunRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     persona: str = "error_prone"
+    mode: Literal["task", "explore", "scan"] = "task"
+    max_pages: int = Field(default=5, ge=1, le=10, description="pages a scan crawls")
     page: str | None = Field(default=None, description="test-app page without .html, e.g. order-a")
     condition: Literal["persona", "baseline"] = "persona"
     seed: int | None = Field(default=None, ge=0, description="perturbation seed")
@@ -85,7 +92,7 @@ class RunRequest(BaseModel):
         given = [k for k in ("page", "html", "url") if getattr(self, k)]
         if len(given) != 1:
             raise ValueError("give exactly one of page, html and url")
-        if given[0] != "page" and not (self.task and self.goal_name):
+        if self.mode == "task" and given[0] != "page" and not (self.task and self.goal_name):
             raise ValueError("an own page needs a task and a goal_name")
         return self
 
@@ -96,22 +103,63 @@ Runner = Callable[[RunRequest, str, Path], None]
 
 def live_runner(req: RunRequest, run_id: str, logs: Path) -> None:
     """The real thing: the LLM client from the environment and a real Chromium."""
+    if req.mode == "scan":
+        from agent.scan import scan
+
+        started = datetime.now(UTC).isoformat()
+        log_dir = logs / run_id
+        log_dir.mkdir(parents=True, exist_ok=True)
+        with open(log_dir / "scan-progress.jsonl", "a", encoding="utf-8") as progress:
+
+            def checked(page: dict) -> None:  # one line per page, as each is done
+                progress.write(json.dumps(page) + "\n")
+                progress.flush()
+
+            result = scan(req.page, req.html, req.url, req.max_pages, checked)
+        write_scan(log_dir, run_id, result, started)
+        return
     from agent.llm import LLMClient
     from agent.run import execute
 
+    explore = req.mode == "explore"
     model = LLMClient.from_env(cache_dir=logs / "llm-cache")
     if req.page:
         execute(
-            req.page, req.seed, model, logs, req.persona, condition=req.condition, run_id=run_id
+            req.page,
+            req.seed,
+            model,
+            logs,
+            req.persona,
+            condition=req.condition,
+            run_id=run_id,
+            explore=explore,
         )
         return
     from agent.run import execute_own
     from agent.tasks import Goal
 
-    goal = Goal(req.goal_role, req.goal_name)
+    task = None if explore else req.task
+    goal = None if explore else Goal(req.goal_role, req.goal_name)
     execute_own(
-        req.task, goal, model, logs, req.persona, req.seed, req.condition, run_id, req.html, req.url
+        task, goal, model, logs, req.persona, req.seed, req.condition, run_id, req.html, req.url
     )
+
+
+def write_scan(log_dir: Path, run_id: str, result: dict, started: str) -> None:
+    """scan.json, then run.json last: its status is what marks the run ended."""
+    log_dir.mkdir(parents=True, exist_ok=True)
+    (log_dir / "scan.json").write_text(json.dumps(result), encoding="utf-8")
+    meta = {
+        "run_id": run_id,
+        "mode": "scan",
+        "persona": None,
+        "page": result["start"],
+        "status": "succeeded",
+        "steps": 0,
+        "started_at": started,
+        "finished_at": datetime.now(UTC).isoformat(),
+    }
+    (log_dir / "run.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
 
 def pages() -> dict[str, dict]:
@@ -165,7 +213,7 @@ class Busy(Exception):
 class Runs:
     """Jobs started by this process, and the log folders every run leaves."""
 
-    def __init__(self, logs: Path, runner: Runner, workers: int = 1, max_queued: int = 5):
+    def __init__(self, logs: Path, runner: Runner, workers: int = 1, max_queued: int = 10):
         self.logs = logs
         self._runner = runner
         self._workers = workers
@@ -180,7 +228,7 @@ class Runs:
             waiting = sum(j.state in ("queued", "running") for j in self._jobs.values())
             if waiting >= self._workers + self._max_queued:
                 raise Busy(f"{waiting} runs are already queued or running")
-            job = Job(new_run_id(req.persona), req)
+            job = Job(new_run_id("scan" if req.mode == "scan" else req.persona), req)
             self._jobs[job.run_id] = job
         self._pool.submit(self._work, job)
         return job
@@ -231,7 +279,21 @@ class Runs:
         text = path.read_text(encoding="utf-8")
         return [json.loads(line) for line in text.split("\n")[:-1] if line]
 
+    def scan(self, run_id: str) -> dict | None:
+        path = self.log_dir(run_id) / "scan.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+    def scanned(self, run_id: str) -> list[dict]:
+        """Pages a running scan has finished so far: whole lines only."""
+        path = self.log_dir(run_id) / "scan-progress.jsonl"
+        if not path.exists():
+            return []
+        text = path.read_text(encoding="utf-8")
+        return [json.loads(line) for line in text.split("\n")[:-1] if line]
+
     def findings(self, run_id: str) -> list[dict]:
+        if (self.meta(run_id) or {}).get("mode") == "scan":
+            return []  # a scan's results are in scan.json, not detector findings
         if run_id not in self._findings:
             log_dir = self.log_dir(run_id)
             self._findings[run_id] = explain(audit(log_dir), log_dir)
@@ -249,6 +311,8 @@ class Runs:
             "meta": self.meta(run_id),
             "steps": self.steps(run_id),
             "findings": self.findings(run_id) if ended_with_log else [],
+            "scan": self.scan(run_id) if ended_with_log else None,
+            "scanned": self.scanned(run_id),
         }
 
 
@@ -280,7 +344,7 @@ def create_app(
     logs = logs or Path(os.environ.get("SIMUX_LOGS", DEFAULT_LOGS))
     workers = workers or int(os.environ.get("SIMUX_WORKERS", "1"))
     if max_queued is None:
-        max_queued = int(os.environ.get("SIMUX_MAX_QUEUED", "5"))
+        max_queued = int(os.environ.get("SIMUX_MAX_QUEUED", "10"))
     if cors_origins is None:
         raw = os.environ.get("SIMUX_CORS_ORIGINS", DEFAULT_ORIGINS)
         cors_origins = [o.strip() for o in raw.split(",") if o.strip()]
@@ -315,13 +379,14 @@ def create_app(
 
     @app.post("/runs", status_code=202)
     def start_run(req: RunRequest) -> dict:
-        try:
-            persona = for_condition(load_persona(req.persona), req.condition)
-        except (FileNotFoundError, ValueError, ValidationError):
-            raise HTTPException(422, f"unknown persona {req.persona!r}") from None
-        reason = unbuilt_filter(persona)
-        if reason:
-            raise HTTPException(422, f"persona {req.persona!r} cannot run yet: {reason}")
+        if req.mode != "scan":  # a scan uses no persona
+            try:
+                persona = for_condition(load_persona(req.persona), req.condition)
+            except (FileNotFoundError, ValueError, ValidationError):
+                raise HTTPException(422, f"unknown persona {req.persona!r}") from None
+            reason = unbuilt_filter(persona)
+            if reason:
+                raise HTTPException(422, f"persona {req.persona!r} cannot run yet: {reason}")
         if req.page and req.page not in pages():
             raise HTTPException(422, f"no task for page {req.page!r}")
         if req.url:

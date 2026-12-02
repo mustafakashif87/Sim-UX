@@ -12,7 +12,7 @@ import { EASE } from "@/lib/motion";
 // motion (the full-bar-to-pill scroll transition) are unchanged.
 const SECTIONS = [
   { href: "#personas", label: "Personas" },
-  { href: "#how", label: "How it works" },
+  { href: "#check", label: "How it works" },
   { href: "/results", label: "Results" },
 ];
 
@@ -107,7 +107,7 @@ export function SiteNav({ variant = "landing" }: SiteNavProps) {
               </nav>
               <Button asChild size="sm" variant="inverse" className="group shrink-0">
                 <Link to="/new-run">
-                  See it in action
+                  Check a page
                   <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
               </Button>

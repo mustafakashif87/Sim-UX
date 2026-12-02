@@ -27,8 +27,8 @@ import { containerVariantsSlow, inView, transition } from "@/lib/motion";
 // pop/wipe beat, not a generic fade-in.
 const EXPLORE_LINKS = [
   { to: "/#personas", label: "Personas" },
-  { to: "/#how", label: "How it works" },
-  { to: "/new-run", label: "See it in action" },
+  { to: "/#check", label: "How it works" },
+  { to: "/new-run", label: "Check a page" },
   { to: "/results", label: "Results" },
 ];
 

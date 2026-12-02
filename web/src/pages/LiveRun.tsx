@@ -1,14 +1,13 @@
 import { Link, useParams } from "react-router-dom";
 import { SiteNav } from "@/components/SiteNav";
 import { Footer } from "@/components/Footer";
-import { SeverityTag } from "@/components/SeverityTag";
+import { Findings } from "@/components/FindingList";
+import { ScanSection } from "@/pages/Report";
 import { useRun } from "@/hooks/useRun";
 import {
   ENDED,
   PERSONAS,
-  severityTag,
   type Action,
-  type Finding,
   type PersonaId,
   type RunStatus,
   type StepRecord,
@@ -45,6 +44,12 @@ export default function LiveRun() {
     (run?.request?.task ? "your page" : run?.meta?.page?.replace(/\.html$/, ""));
   const condition = run?.request?.condition ?? run?.meta?.condition ?? "persona";
   const seed = run?.meta?.seed ?? run?.request?.seed;
+  const scan = run?.request?.mode === "scan" || run?.meta?.mode === "scan";
+  const exploring = run?.request?.mode === "explore" || run?.meta?.task === "explore";
+  const statusText =
+    status && exploring && (status === "gave_up" || status === "step_cap")
+      ? "Finished exploring"
+      : status && STATUS_TEXT[status];
 
   return (
     <>
@@ -52,7 +57,9 @@ export default function LiveRun() {
       <main className="container py-20 md:py-28">
         <p className="eyebrow-sans">{ended ? "Run finished" : "Running"}</p>
         <h1 className="mt-3 font-hero text-d2 text-ink">
-          {persona ? PERSONAS[persona]?.name ?? persona : "Run"} on {page ?? "…"}
+          {scan ? "Rule scan" : persona ? (PERSONAS[persona]?.name ?? persona) : "Run"}
+          {exploring ? " exploring " : " on "}
+          {page ?? "…"}
         </h1>
         <p className="mt-4 font-mono text-[0.8125rem] text-ink-3">
           {condition === "baseline" ? "Baseline (limits off)" : "Persona limits on"} · seed{" "}
@@ -69,7 +76,7 @@ export default function LiveRun() {
         {status && (
           <p className="mt-8 flex items-center gap-3 text-ink" aria-live="polite">
             {!ended && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-ink" aria-hidden />}
-            <span className="font-display text-xl font-bold">{STATUS_TEXT[status]}</span>
+            <span className="font-display text-xl font-bold">{statusText}</span>
             <span className="text-ink-3">
               after {steps.length} {steps.length === 1 ? "step" : "steps"}
             </span>
@@ -80,7 +87,8 @@ export default function LiveRun() {
 
         <StepTable steps={steps} />
 
-        {ended && <Findings findings={run?.findings ?? []} />}
+        {scan && run && <ScanSection scan={run.scan} status={run.status} error={run.error} />}
+        {ended && !scan && <Findings findings={run?.findings ?? []} />}
 
         <Link
           to="/new-run"
@@ -139,77 +147,5 @@ function StepTable({ steps }: { steps: StepRecord[] }) {
         </tbody>
       </table>
     </div>
-  );
-}
-
-function Findings({ findings }: { findings: Finding[] }) {
-  return (
-    <section aria-labelledby="findings-heading" className="mt-12">
-      <h2 id="findings-heading" className="font-display text-2xl font-bold text-ink">
-        Findings
-      </h2>
-      {findings.length === 0 && <p className="mt-3 text-ink-2">No findings on this run.</p>}
-      {findings.length > 0 && (
-        <p className="mt-3 text-ink-2">
-          {findings.length} {findings.length === 1 ? "change" : "changes"} to make, most severe
-          first. Each is tied to the step where it happened and cites the guideline it breaks.
-        </p>
-      )}
-      <ul className="mt-4 space-y-5">
-        {findings.map((f) => (
-          <li key={f.finding_id} className="card-chart p-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <SeverityTag severity={severityTag(f.severity)} />
-              <span className="font-mono text-sm text-ink">{f.signal}</span>
-              <span className="text-sm text-ink-3">
-                severity {f.severity} of 4 · confidence {f.confidence.toFixed(2)} · evidence step
-                {f.evidence_steps.length === 1 ? "" : "s"} {f.evidence_steps.join(", ")}
-              </span>
-            </div>
-            {f.problem && <p className="mt-3 font-display text-lg font-bold text-ink">{f.problem}</p>}
-            {f.where?.path && (
-              <p className="mt-2 text-sm text-ink-2">
-                Where:{" "}
-                <code className="font-mono text-ink">{f.where.element ?? "the whole page"}</code>
-                {" on "}
-                <code className="font-mono text-ink">{f.where.path}</code>
-                {f.where.thought && (
-                  <span className="text-ink-3"> · the persona was trying to: {f.where.thought}</span>
-                )}
-              </p>
-            )}
-            {f.fix && (
-              <div className="mt-3 rounded-lg border border-ink/20 bg-paper-raised p-4">
-                <p className="font-mono text-[0.6875rem] uppercase tracking-wide text-ink-3">
-                  Change on the page
-                </p>
-                <p className="mt-1 text-ink">{f.fix}</p>
-              </div>
-            )}
-            <p className="mt-2 font-mono text-[0.8125rem] text-ink-3">
-              Candidates: {f.candidate_criteria.join(" / ")}
-            </p>
-            {f.citations.length === 0 ? (
-              <p className="mt-3 text-sm text-ink-2">
-                Ungrounded: no quote passed verification, so confidence is halved.
-              </p>
-            ) : (
-              <ul className="mt-3 space-y-3">
-                {f.citations.map((c) => (
-                  <li key={c.criterion_id}>
-                    <blockquote className="border-l-2 border-ink pl-4 font-body text-ink-2">
-                      “{c.quote}”
-                    </blockquote>
-                    <p className="mt-1 pl-4 font-mono text-[0.75rem] text-ink-3">
-                      {c.criterion_id} · verified verbatim against the corpus
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

@@ -68,6 +68,22 @@
 
     --persona-motor: 335 50% 94%;
     --persona-motor-ink: 335 40% 30%;
+
+    /* --- Poster tints (FYP poster v5): identity colour for personas,
+       check types and WCAG principles. Never severity: severity keeps
+       critical/caution/minor and always carries a label. --- */
+    --lav: 255 45% 93%;
+    --lav-ink: 255 32% 36%;
+    --pink: 336 52% 94%;
+    --pink-ink: 336 38% 34%;
+    --sage: 133 25% 89%;
+    --sage-ink: 153 47% 24%;
+    --amber: 41 70% 88%;
+    --amber-ink: 38 90% 26%;
+    --blue: 208 41% 92%;
+    --blue-ink: 208 50% 30%;
+    --forest: 149 23% 18%;
+    --green: 153 47% 33%;
   }
 
   * { @apply border-rule; }

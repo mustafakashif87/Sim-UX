@@ -49,6 +49,14 @@ export default {
             ink: "hsl(var(--persona-motor-ink))",
           },
         },
+        // Poster tints: identity (persona, check type, WCAG principle), never severity.
+        lav: { DEFAULT: "hsl(var(--lav))", ink: "hsl(var(--lav-ink))" },
+        pink: { DEFAULT: "hsl(var(--pink))", ink: "hsl(var(--pink-ink))" },
+        sage: { DEFAULT: "hsl(var(--sage))", ink: "hsl(var(--sage-ink))" },
+        amber: { DEFAULT: "hsl(var(--amber))", ink: "hsl(var(--amber-ink))" },
+        blue: { DEFAULT: "hsl(var(--blue))", ink: "hsl(var(--blue-ink))" },
+        forest: "hsl(var(--forest))",
+        green: "hsl(var(--green))",
         // shadcn/ui compatibility aliases
         border: "hsl(var(--rule))",
         input: "hsl(var(--rule))",

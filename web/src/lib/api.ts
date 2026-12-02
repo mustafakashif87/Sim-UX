@@ -27,6 +27,9 @@ export type PersonaId =
   | "power_user"
   | "older_adult";
 export type Condition = "persona" | "baseline";
+/** What a run does: try a task, look around with no task, or check the
+ *  page's rules with no persona and no model (agent/scan.py). */
+export type Mode = "task" | "explore" | "scan";
 
 /** How the loop ended (agent.loop.RunStatus), or `failed` when the run
  *  broke before the loop could log anything. */
@@ -108,6 +111,9 @@ export interface Finding {
  *  `url`, with the task and the element (role and name) that shows success. */
 export interface RunRequest {
   persona: PersonaId;
+  mode?: Mode;
+  /** Pages a scan crawls, 1 to 10. */
+  max_pages?: number;
   page?: string | null;
   condition: Condition;
   seed: number | null;
@@ -121,7 +127,9 @@ export interface RunRequest {
 /** run.json, as the loop writes it. Only the fields the interface reads. */
 export interface RunMeta {
   run_id: string;
-  persona: string;
+  persona: string | null;
+  mode?: "scan";
+  task?: string;
   condition?: Condition;
   page: string;
   seed: number;
@@ -140,7 +148,69 @@ export interface RunSnapshot {
   meta: RunMeta | null;
   steps: StepRecord[];
   findings: Finding[];
+  /** A scan's result; null for a persona run. */
+  scan: ScanResult | null;
+  /** A scan's pages so far, as each finishes (empty for a persona run). */
+  scanned?: ScannedPage[];
 }
+
+/** One axe-core rule that failed on a page, with its WCAG criteria. */
+export interface AxeViolation {
+  rule: string;
+  impact: "minor" | "moderate" | "serious" | "critical" | null;
+  help: string;
+  help_url: string;
+  criteria: string[];
+  elements: string[];
+  count: number;
+}
+
+/** A heuristic or keyboard check that failed on a page. */
+export interface RuleCheck {
+  check: string;
+  criterion: string;
+  title: string;
+  fix?: string;
+  elements: string[];
+  count?: number;
+}
+
+export interface ScannedPage {
+  url: string;
+  title?: string;
+  error?: string;
+  axe?: AxeViolation[];
+  heuristics?: RuleCheck[];
+  keyboard?: RuleCheck[];
+}
+
+export interface ScanResult {
+  start: string;
+  pages: ScannedPage[];
+}
+
+/** Nielsen's ten heuristics, by the IDs grounding/ cites ("Nielsen 1"),
+ *  with a one-line gist in our own words for tooltips. */
+export const NIELSEN: [string, string, string][] = [
+  ["Nielsen 1", "Visibility of system status", "Users always know what is happening, through quick, clear feedback."],
+  ["Nielsen 2", "Match with the real world", "Words and ideas the user knows, not the system's jargon."],
+  ["Nielsen 3", "User control and freedom", "A clear way out: undo, back, cancel."],
+  ["Nielsen 4", "Consistency and standards", "The same thing looks and works the same everywhere."],
+  ["Nielsen 5", "Error prevention", "Stop mistakes before they happen: constraints and confirmations."],
+  ["Nielsen 6", "Recognition over recall", "Show options and context instead of making users remember them."],
+  ["Nielsen 7", "Flexibility and efficiency", "Shortcuts for experts without getting in a beginner's way."],
+  ["Nielsen 8", "Minimalist design", "Only what matters; everything extra competes for attention."],
+  ["Nielsen 9", "Recover from errors", "Error messages in plain words that say how to fix it."],
+  ["Nielsen 10", "Help and documentation", "Help that is easy to find when someone is stuck."],
+];
+
+/** WCAG's four principles, by the first digit of a criterion ("WCAG 1.4.3"). */
+export const WCAG_PRINCIPLES: [string, string, string][] = [
+  ["1", "Perceivable", "Everyone can see or hear the content: text alternatives, contrast, structure."],
+  ["2", "Operable", "Everyone can use it: keyboard, enough time, no traps, clear focus."],
+  ["3", "Understandable", "Readable text, predictable behaviour, help with input errors."],
+  ["4", "Robust", "Works with assistive technology: correct names, roles and states."],
+];
 
 export interface PersonaOption {
   id: PersonaId;

@@ -44,7 +44,7 @@ class Task:
     id: str
     url: str
     text: str  # what the user wants, as the model reads it; never names a bug
-    goal: Goal
+    goal: Goal | None  # None: explore mode, no success to reach (agent/run.py EXPLORE_TEXT)
     # URL glob of the form's submission endpoint, e.g. "**/api/orders". The
     # harness answers it with 200, so a run does not depend on where the page
     # is hosted (GitHub Pages rejects POSTs). Submissions are logged either way.

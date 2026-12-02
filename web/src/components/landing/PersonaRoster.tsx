@@ -1,6 +1,6 @@
 import { SectionHeading } from "@/components/SectionHeading";
 import { PERSONA_GROUPS, PERSONAS, personasIn, type PersonaGroup } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { PersonaIcon } from "@/components/PersonaIcon";
 
 /**
  * All fourteen personas, each named by the limit the harness enforces.
@@ -29,18 +29,24 @@ export function PersonaRoster() {
                 return (
                   <li
                     key={id}
-                    className={cn(
-                      "card-chart-lg flex h-full flex-col p-5",
-                      p.core && "ring-2 ring-ink ring-offset-2 ring-offset-paper",
-                    )}
+                    className="card-chart-lg flex h-full flex-col p-5 transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <p className="font-mono text-[0.75rem] uppercase tracking-wide text-ink-3">
-                      {p.code} · {p.axis}
-                      {p.core ? " · core" : ""}
-                    </p>
-                    <h4 className="mt-1 font-display text-lg font-bold tracking-tight text-ink">
-                      {p.name}
-                    </h4>
+                    <div className="flex items-start gap-3">
+                      <PersonaIcon id={id} />
+                      <div className="min-w-0 flex-1">
+                        <p className="flex flex-wrap items-center gap-x-2 font-mono text-[0.75rem] uppercase tracking-wide text-ink-3">
+                          {p.code} · {p.axis}
+                          {p.core && (
+                            <span className="rounded-full bg-green px-2 py-0.5 text-[0.625rem] text-paper-raised">
+                              core · fully evaluated
+                            </span>
+                          )}
+                        </p>
+                        <h4 className="mt-1 font-display text-lg font-bold tracking-tight text-ink">
+                          {p.name}
+                        </h4>
+                      </div>
+                    </div>
                     <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">{p.restriction}</p>
                   </li>
                 );

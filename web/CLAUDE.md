@@ -17,6 +17,31 @@
 > `/results/:id`, `/correction`) and the dev pages were removed; only the
 > landing page's illustrations still read the fixture through
 > `useDemoRun()`. The history below describes the original POC.
+>
+> **Update, 2 Dec 2026.** New Run is now "New check" in three steps (page,
+> what to check, who checks it). One check starts several runs: a rule scan
+> (`mode: "scan"`, no model, agent/scan.py), and each chosen persona (up to
+> 4) in task and/or explore mode. `/report?runs=…` (`pages/Report.tsx`,
+> `useRuns`) shows them together: a standards board (Nielsen 1–10, WCAG
+> principles 1–4, counted from finding candidates and scan results), persona
+> journeys as step squares, and the scan's pages. `components/FindingList.tsx`
+> is shared by the report and `/runs/:runId`. The landing page's
+> `CheckFlow` section explains the flow; its report sketch is labelled an
+> illustration.
+> While runs are live the report's dark header shows one lane per run:
+> each persona's latest thought, action and mistake, and the scan's pages
+> as each finishes (`scanned`, from `scan-progress.jsonl`). Choices and
+> criteria explain themselves in tooltips (`components/Tip.tsx`); persona
+> icons are in `components/PersonaIcon.tsx`.
+> Colour follows the FYP poster: tints `lav`, `pink`, `sage`, `amber`,
+> `blue` (index.css) mark identity only (each persona, each check type, WCAG
+> principles 1-4 as lav/pink/sage/amber), `forest` the dark bands, `green`
+> done states and heading bars. Severity stays critical/caution/minor, always
+> with a label.
+> `components/Backdrop.tsx` (soft tint shapes and a dot grid behind New
+> check, at the user's request; DESIGN.md's no-gradient rule is relaxed for
+> this decoration only). The report header lists one row per check with a
+> plain sentence of what happened (`summary()` in Report.tsx).
 
 ## Original POC context
 

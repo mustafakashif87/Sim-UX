@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from agent.contracts import Action, Observation, StepRecord  # noqa: E402
 from agent.ids import is_run_id  # noqa: E402
-from api.app import RunRequest, create_app  # noqa: E402
+from api.app import RunRequest, create_app, write_scan  # noqa: E402
 
 PLACE_ORDER = Action(thought="", action="click", ref="e3")
 TREE = '- heading "Your basket" [level=1] [ref=e1]\n- button "Place order" [ref=e3]'
@@ -109,6 +109,8 @@ def test_a_run_from_start_to_findings(tmp_path):
         "page": "order-a",
         "condition": "persona",
         "seed": 1,
+        "mode": "task",
+        "max_pages": 5,
     }
     assert [s["step"] for s in body["steps"]] == [0]
     assert body["steps"][0]["perturbation"] == "double_submit"
@@ -305,3 +307,30 @@ def test_url_runs_are_off_unless_allowed(tmp_path, monkeypatch):
     monkeypatch.setenv("SIMUX_ALLOW_URLS", "1")
     private = {**url_run, "url": "http://127.0.0.1:8000/"}
     assert "not a public address" in c.post("/runs", json=private).json()["detail"]
+
+
+SCAN = {"start": "order-a", "pages": [{"url": "http://x/order-a.html", "axe": [], "keyboard": []}]}
+
+
+def fake_scan(req: RunRequest, run_id: str, logs) -> None:
+    write_scan(logs / run_id, run_id, SCAN, "2026-12-02T00:00:00+00:00")
+
+
+def test_a_scan_needs_no_persona_and_returns_its_pages(tmp_path):
+    c = client(tmp_path, runner=fake_scan)
+    started = c.post("/runs", json={"mode": "scan", "page": "order-a", "persona": "nobody"})
+    assert started.status_code == 202
+    run_id = started.json()["run_id"]
+    assert "-scan-" in run_id
+    body = wait_until_ended(c, run_id)
+    assert body["status"] == "succeeded"
+    assert body["scan"] == SCAN and body["findings"] == []
+    assert body["scanned"] == []  # pages so far: only a live scan writes them
+
+
+def test_explore_on_an_own_page_needs_no_task(tmp_path):
+    c = client(tmp_path)
+    assert c.post("/runs", json={"mode": "explore", "html": "<h1>x</h1>"}).status_code == 202
+    assert c.post("/runs", json={"mode": "scan", "html": "<h1>x</h1>"}).status_code == 202
+    assert c.post("/runs", json={"mode": "task", "html": "<h1>x</h1>"}).status_code == 422
+    assert c.post("/runs", json={"mode": "scan", "page": "x", "max_pages": 50}).status_code == 422

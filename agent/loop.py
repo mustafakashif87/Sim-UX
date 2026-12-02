@@ -210,7 +210,7 @@ def _run(
                     # A held response arrived while the persona waited: the
                     # page may now show the goal with no further action.
                     settle(page)
-                    if goal_reached(page, task.goal.role, task.goal.name):
+                    if reached_goal(page, task):
                         status = "succeeded"
                         break
                 evidence: dict | None = {} if persona.needs_evidence else None
@@ -281,7 +281,7 @@ def _run(
                     if sent:
                         slips.feedback()
 
-                reached = goal_reached(page, task.goal.role, task.goal.name)
+                reached = reached_goal(page, task)
                 for sub in submissions:
                     if sub["step"] == step:
                         _append(net_log, sub)
@@ -337,6 +337,11 @@ def _run(
         (log_dir / "run.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
     return RunResult(run_id, status, steps, log_dir, meta)
+
+
+def reached_goal(page: Page, task: Task) -> bool:
+    """The harness's success check; an explore run has no goal, so never."""
+    return task.goal is not None and goal_reached(page, task.goal.role, task.goal.name)
 
 
 def _impatient_retry(page: Page, perturbed: Perturbed, refs: RefMap, server, rng, persona):

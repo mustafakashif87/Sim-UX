@@ -1,9 +1,23 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "motion/react";
-import { ArrowRight, Check } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  ArrowRight,
+  Check,
+  ClipboardPaste,
+  Compass,
+  FlaskConical,
+  Globe,
+  ListChecks,
+  Target,
+  Upload,
+  type LucideIcon,
+} from "lucide-react";
 import { SiteNav } from "@/components/SiteNav";
 import { Footer } from "@/components/Footer";
+import { InfoTip, Tip } from "@/components/Tip";
+import { Backdrop } from "@/components/Backdrop";
+import { PersonaIcon, TINT, tintOf, type Tint } from "@/components/PersonaIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,47 +28,83 @@ import {
   PERSONA_GROUPS,
   PERSONA_ORDER,
   PERSONAS,
-  type PersonaGroup,
   startRun,
   type Condition,
+  type Mode,
+  type PersonaGroup,
   type PersonaId,
+  type RunRequest,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { containerVariantsSlow, itemVariants, transition } from "@/lib/motion";
 
 /**
- * New Run, live. Choose a persona, a seeded test-app page, a condition and
- * a seed; Start sends `POST /runs` and opens the run's live screen. The
- * personas, pages and conditions all come from the API (`GET /options`),
- * so a persona that cannot run yet (P3 until its word list is chosen) is
- * shown with the API's reason and cannot be picked.
- *
- * Single-select: a run is one persona on one page (spec: Live interface).
- * The proposal's multi-persona aggregate report comes in a later iteration.
+ * New check, in three steps: the page, what to check, and which personas.
+ * One check starts several runs (a rule scan, and each chosen persona in
+ * each chosen mode); the report at /report follows them all together.
+ * Cards stay short; what each choice means is in its tooltip.
  */
 
-const SEEDS = [1, 2, 3, 4, 5];
 type Source = "test-app" | "html" | "file" | "url";
 // Roles the success check can match (agent.browser.goal_reached: role and name).
 const GOAL_ROLES = ["heading", "alert", "status", "button", "link", "dialog"];
 const MAX_HTML = 500_000;
-// Catalogue order: P1 to P14 (the API lists them by file name).
-const ORDER: PersonaId[] = PERSONA_ORDER;
+// The API queues 1 running + 10 waiting; 4 personas × 2 modes + a scan fits.
+const MAX_PERSONAS = 4;
+
+const MODES: { id: Mode; title: string; icon: LucideIcon; tint: Tint; line: string; tip: string; cost: string }[] = [
+  {
+    id: "scan",
+    title: "Rule scan",
+    icon: ListChecks,
+    tint: "blue",
+    line: "WCAG + Nielsen on every page",
+    tip: "Crawls the site and checks each page with axe-core (WCAG 2.2 A and AA), a keyboard sweep and Nielsen heuristic checks. No AI, so the same page always gives the same result.",
+    cost: "No AI · seconds",
+  },
+  {
+    id: "task",
+    title: "Persona task",
+    icon: Target,
+    tint: "lav",
+    line: "Tries one real task",
+    tip: "Each persona tries one task in a real browser under its limits. The harness decides success, so you see exactly where someone like them gets stuck.",
+    cost: "AI · ~1 min each",
+  },
+  {
+    id: "explore",
+    title: "Persona explore",
+    icon: Compass,
+    tint: "amber",
+    line: "Wanders like a first visitor",
+    tip: "No task: each persona looks around, follows links and tries forms, then reports what blocked or confused it.",
+    cost: "AI · ~1 min each",
+  },
+];
+
+const SOURCES: { id: Source; label: string; icon: LucideIcon; tint: Tint; tip: string }[] = [
+  { id: "test-app", tint: "sage", label: "Test app", icon: FlaskConical, tip: "Our seeded shop: each page has a buggy version A and a clean version B." },
+  { id: "html", tint: "lav", label: "Paste HTML", icon: ClipboardPaste, tip: "One self-contained page. It runs offline, so it cannot load other sites." },
+  { id: "file", tint: "pink", label: "Upload", icon: Upload, tip: "An .html file from your computer, up to 500 KB. Runs offline." },
+  { id: "url", tint: "amber", label: "Web address", icon: Globe, tip: "A public page. The scan can follow its links." },
+];
 
 export default function NewRun() {
   const navigate = useNavigate();
   const { options, error: optionsError } = useOptions();
-  const [persona, setPersona] = useState<PersonaId>("error_prone");
-  const [page, setPage] = useState("order-a");
-  const [condition, setCondition] = useState<Condition>("persona");
-  const [seed, setSeed] = useState("1");
   const [source, setSource] = useState<Source>("test-app");
+  const [page, setPage] = useState("order-a");
   const [html, setHtml] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const [url, setUrl] = useState("");
+  const [modes, setModes] = useState<Mode[]>(["scan", "task"]);
+  const [maxPages, setMaxPages] = useState(5);
   const [task, setTask] = useState("");
   const [goalRole, setGoalRole] = useState("heading");
   const [goalName, setGoalName] = useState("");
+  const [personas, setPersonas] = useState<PersonaId[]>(["older_adult", "screen_reader"]);
+  const [condition, setCondition] = useState<Condition>("persona");
+  const [seed, setSeed] = useState("1");
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
@@ -69,17 +119,34 @@ export default function NewRun() {
     return [...byTask.entries()];
   }, [options]);
 
-  const chosen = options?.personas.find((p) => p.id === persona);
+  const pageTask = tasks.find(([, t]) => t.pages.includes(page));
+  const own = source !== "test-app";
+  const personaModes = modes.filter((m) => m !== "scan");
+  const needsTask = own && modes.includes("task");
   const seedNumber = seed.trim() === "" ? null : Number(seed);
   const seedValid = seedNumber === null || (Number.isInteger(seedNumber) && seedNumber >= 0);
-  const own = source !== "test-app";
-  const htmlReady = html.trim().length > 0 && html.length <= MAX_HTML;
-  const sourceReady = !own
+  const pageReady = !own
     ? Boolean(page)
-    : Boolean(task.trim() && goalName.trim()) &&
-      (source === "url" ? /^https?:\/\//.test(url.trim()) : htmlReady);
-  const canStart = Boolean(options && chosen?.built && sourceReady && seedValid && !starting);
-  const target = !own ? page : source === "url" ? url.trim() : (fileName ?? "your page");
+    : source === "url"
+      ? /^https?:\/\//.test(url.trim())
+      : html.trim().length > 0 && html.length <= MAX_HTML;
+  const taskReady = !needsTask || Boolean(task.trim() && goalName.trim());
+  const personasReady = personaModes.length === 0 || personas.length > 0;
+  const runCount = (modes.includes("scan") ? 1 : 0) + personaModes.length * personas.length;
+  const canStart = Boolean(
+    options && pageReady && taskReady && personasReady && seedValid && runCount > 0 && !starting,
+  );
+  const target = !own ? page : source === "url" ? url.trim() || "your page" : (fileName ?? "your page");
+  const crawls = source === "test-app" || source === "url";
+  const missing = !pageReady
+    ? "Add your page"
+    : modes.length === 0
+      ? "Choose what to check"
+      : !personasReady
+        ? "Pick at least one persona"
+        : !taskReady
+          ? "Describe the task"
+          : null;
 
   async function readFile(file: File | undefined) {
     if (!file) return;
@@ -90,41 +157,57 @@ export default function NewRun() {
   async function start() {
     setStarting(true);
     setStartError(null);
+    const where = !own ? { page } : source === "url" ? { url: url.trim() } : { html };
+    const requests: RunRequest[] = [
+      ...(modes.includes("scan")
+        ? [{ persona: "error_prone" as PersonaId, mode: "scan" as Mode, max_pages: maxPages, condition, seed: null, ...where }]
+        : []),
+      ...personaModes.flatMap((mode) =>
+        personas.map((persona) => ({
+          persona,
+          mode,
+          condition,
+          seed: seedNumber,
+          ...where,
+          ...(mode === "task" && own
+            ? { task: task.trim(), goal_role: goalRole, goal_name: goalName.trim() }
+            : {}),
+        })),
+      ),
+    ];
+    const ids: string[] = [];
     try {
-      const ownPage = {
-        task: task.trim(),
-        goal_role: goalRole,
-        goal_name: goalName.trim(),
-        ...(source === "url" ? { url: url.trim() } : { html }),
-      };
-      const { run_id } = await startRun({
-        persona,
-        condition,
-        seed: seedNumber,
-        ...(own ? ownPage : { page }),
-      });
-      navigate(`/runs/${run_id}`);
+      for (const req of requests) ids.push((await startRun(req)).run_id);
     } catch (e) {
-      setStartError((e as Error).message);
-      setStarting(false);
+      if (ids.length === 0) {
+        setStartError((e as Error).message);
+        setStarting(false);
+        return;
+      }
+      // Some runs started: show those, and say what did not.
+      navigate(`/report?runs=${ids.join(",")}`, {
+        state: { note: `${requests.length - ids.length} of ${requests.length} checks could not start: ${(e as Error).message}` },
+      });
+      return;
     }
+    navigate(`/report?runs=${ids.join(",")}`);
   }
 
   return (
     <>
       <SiteNav variant="app" />
-      <main className="container py-20 md:py-28">
+      <div className="relative isolate overflow-x-clip">
+      <Backdrop />
+      <main className="container pb-16 pt-16 md:pt-24">
         <motion.div initial="hidden" animate="visible" variants={containerVariantsSlow}>
-          <motion.p variants={itemVariants} className="eyebrow-sans">
-            New run
+          <motion.p variants={itemVariants} className="eyebrow-sans text-green">
+            New check
           </motion.p>
           <motion.h1 variants={itemVariants} className="mt-3 font-hero text-d1 text-ink">
-            Choose who tests, and what.
+            Check a page.
           </motion.h1>
-          <motion.p variants={itemVariants} className="mt-4 max-w-[58ch] text-ink-2">
-            A real run: a language model attempts the task in a real browser, under the
-            persona's limits, and SimUX reports what failed and what to change. Use a page from
-            the seeded test app (each in a buggy version A and a clean version B), or your own.
+          <motion.p variants={itemVariants} className="mt-3 text-lg text-ink-2">
+            Your page, how to check it, who checks it.
           </motion.p>
         </motion.div>
 
@@ -140,138 +223,179 @@ export default function NewRun() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={transition(0.6, 0.1)}
-            className="mt-10 space-y-12"
+            className="mt-12 space-y-6"
           >
-            <section aria-labelledby="persona-heading">
-              <h2 id="persona-heading" className="font-display text-xl font-bold text-ink">
-                Persona
-              </h2>
-              <ToggleGroup
-                type="single"
-                value={persona}
-                onValueChange={(v) => v && setPersona(v as PersonaId)}
-                className="mt-4 grid gap-5 md:grid-cols-3"
-                aria-label="Persona"
-              >
-                {(Object.keys(PERSONA_GROUPS) as PersonaGroup[]).map((group) => [
-                  <h3
-                    key={group}
-                    className="col-span-full mt-4 font-display text-lg font-bold text-ink first:mt-0"
-                  >
-                    {PERSONA_GROUPS[group].title}
-                    <span className="ml-3 text-sm font-normal text-ink-3">
-                      {PERSONA_GROUPS[group].blurb}
-                    </span>
-                  </h3>,
-                  ...options.personas
-                    // An ID the web does not know yet is listed with the conditions.
-                    .filter((p) => (PERSONAS[p.id]?.group ?? "condition") === group)
-                    .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
-                    .map((p) => (
-                      <ToggleGroupItem key={p.id} value={p.id} disabled={!p.built} className="h-full">
-                        <PersonaCard id={p.id} reason={p.reason} />
-                      </ToggleGroupItem>
-                    )),
-                ])}
-              </ToggleGroup>
-            </section>
-
-            <section aria-labelledby="page-heading">
-              <h2 id="page-heading" className="font-display text-xl font-bold text-ink">
-                Task and page
-              </h2>
+            <Step n={1} title="Your page" done={pageReady}>
               <ToggleGroup
                 type="single"
                 value={source}
                 onValueChange={(v) => v && setSource(v as Source)}
-                className="mt-4 flex flex-wrap gap-3"
+                className="grid grid-cols-2 gap-3 sm:grid-cols-4"
                 aria-label="Page source"
               >
-                {(
-                  [
-                    ["test-app", "Seeded test app"],
-                    ["html", "Paste HTML"],
-                    ["file", "Upload .html"],
-                    ...(options.own_page?.url ? [["url", "Web address"]] : []),
-                  ] as [Source, string][]
-                ).map(([value, label]) => (
-                  <ToggleGroupItem
-                    key={value}
-                    value={value}
-                    className="w-auto rounded-full border border-rule px-4 py-2 font-mono text-sm data-[state=on]:bg-ink data-[state=on]:text-paper-raised"
-                  >
-                    {label}
-                  </ToggleGroupItem>
+                {SOURCES.filter((s) => s.id !== "url" || options.own_page?.url).map(({ id, label, icon: Icon, tint, tip }) => (
+                  <Tip key={id} content={tip}>
+                    <ToggleGroupItem value={id} className="h-full">
+                      <span className={cn(TILE, TINT[tint].on, "flex items-center gap-3 p-2.5 pr-4")}>
+                        <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg", TINT[tint].bg, TINT[tint].ink)}>
+                          <Icon className="h-[1.125rem] w-[1.125rem]" />
+                        </span>
+                        <span className="font-display text-sm font-bold">{label}</span>
+                      </span>
+                    </ToggleGroupItem>
+                  </Tip>
                 ))}
               </ToggleGroup>
 
-              {own && (
-                <div className="mt-6 grid gap-6 md:grid-cols-2">
-                  <div className="md:col-span-2">
-                    {source === "html" && (
-                      <>
-                        <Label htmlFor="html">Your page&apos;s HTML</Label>
-                        <textarea
-                          id="html"
-                          value={html}
-                          onChange={(e) => setHtml(e.target.value)}
-                          rows={10}
-                          spellCheck={false}
-                          placeholder="<!doctype html>"
-                          className="mt-2 w-full rounded-lg border border-rule bg-paper-raised p-3 font-mono text-[0.8125rem] text-ink"
-                        />
-                      </>
-                    )}
-                    {source === "file" && (
-                      <>
-                        <Label htmlFor="file">An .html file</Label>
-                        <Input
-                          id="file"
-                          type="file"
-                          accept=".html,.htm,text/html"
-                          onChange={(e) => readFile(e.target.files?.[0])}
-                          className="mt-2"
-                        />
-                      </>
-                    )}
-                    {source === "url" && (
-                      <>
-                        <Label htmlFor="url">Public web address</Label>
-                        <Input
-                          id="url"
-                          type="url"
-                          value={url}
-                          onChange={(e) => setUrl(e.target.value)}
-                          placeholder="https://example.com/checkout"
-                          className="mt-2"
-                        />
-                      </>
-                    )}
-                    {source !== "url" && (
-                      <p className="mt-2 text-xs text-ink-3">
-                        One self-contained page: inline CSS and scripts work. It runs offline, so
-                        it cannot load anything from other sites.
-                        {html.length > MAX_HTML && " This page is over the 500 KB limit."}
-                      </p>
-                    )}
-                  </div>
-                  <div className="md:col-span-2">
-                    <Label htmlFor="task">Task, as a user would say it</Label>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div
+                  key={source}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={transition(0.3)}
+                  className="mt-5"
+                >
+                  {source === "test-app" && (
+                    <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
+                      <select
+                        aria-label="Test-app page"
+                        value={pageTask?.[0] ?? ""}
+                        onChange={(e) => {
+                          const next = tasks.find(([id]) => id === e.target.value);
+                          if (next) setPage(next[1].pages[0]);
+                        }}
+                        className="h-11 w-full rounded-xl border border-rule bg-paper-raised px-3 text-sm text-ink"
+                      >
+                        {tasks.map(([id, { text }]) => (
+                          <option key={id} value={id}>
+                            {id}: {text}
+                          </option>
+                        ))}
+                      </select>
+                      <ToggleGroup
+                        type="single"
+                        value={page}
+                        onValueChange={(v) => v && setPage(v)}
+                        className="flex gap-2"
+                        aria-label="Version"
+                      >
+                        {pageTask?.[1].pages.map((name) => (
+                          <Tip
+                            key={name}
+                            content={name.endsWith("-a") ? "Has one seeded bug: SimUX should catch it." : "The same page, bug fixed: SimUX should stay quiet."}
+                          >
+                            <ToggleGroupItem value={name} className={PILL}>
+                              {name.endsWith("-a") ? "A · buggy" : "B · clean"}
+                            </ToggleGroupItem>
+                          </Tip>
+                        ))}
+                      </ToggleGroup>
+                    </div>
+                  )}
+                  {source === "html" && (
+                    <textarea
+                      aria-label="Your page's HTML"
+                      value={html}
+                      onChange={(e) => setHtml(e.target.value)}
+                      rows={7}
+                      spellCheck={false}
+                      placeholder="<!doctype html> …"
+                      className="w-full rounded-xl border border-rule bg-paper-raised p-3 font-mono text-[0.8125rem] text-ink"
+                    />
+                  )}
+                  {source === "file" && (
+                    <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-rule bg-paper-raised px-6 py-8 text-center transition-colors hover:border-ink/40">
+                      <Upload className="h-6 w-6 text-ink-3" />
+                      <span className="font-display text-sm font-bold text-ink">{fileName ?? "Choose an .html file"}</span>
+                      <input
+                        type="file"
+                        accept=".html,.htm,text/html"
+                        onChange={(e) => readFile(e.target.files?.[0])}
+                        className="sr-only"
+                      />
+                    </label>
+                  )}
+                  {source === "url" && (
+                    <Input
+                      aria-label="Public web address"
+                      type="url"
+                      value={url}
+                      onChange={(e) => setUrl(e.target.value)}
+                      placeholder="https://example.com"
+                      className="h-11"
+                    />
+                  )}
+                  {html.length > MAX_HTML && (
+                    <p className="mt-2 text-xs text-[hsl(var(--critical-ink))]">This page is over the 500 KB limit.</p>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </Step>
+
+            <Step n={2} title="What to check" done={modes.length > 0} aside="pick one or more">
+              <ToggleGroup
+                type="multiple"
+                value={modes}
+                onValueChange={(v) => setModes(v as Mode[])}
+                className="grid gap-4 md:grid-cols-3"
+                aria-label="What to check"
+              >
+                {MODES.map(({ id, title, icon: Icon, tint, line, tip, cost }) => (
+                  <Tip key={id} content={tip} wide>
+                    <ToggleGroupItem value={id} className="h-full">
+                      <span className={cn(TILE, TINT[tint].on, "flex h-full flex-col p-5")}>
+                        <Mark />
+                        <span className={cn("grid h-11 w-11 place-items-center rounded-xl transition-colors group-data-[state=on]:bg-paper-raised", TINT[tint].bg, TINT[tint].ink)}>
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <span className="mt-4 font-display text-lg font-bold tracking-tight text-ink">{title}</span>
+                        <span className="mt-1 text-[0.9375rem] text-ink-2">{line}</span>
+                        <span className="mt-4 font-mono text-[0.6875rem] uppercase tracking-wide text-ink-3">{cost}</span>
+                      </span>
+                    </ToggleGroupItem>
+                  </Tip>
+                ))}
+              </ToggleGroup>
+
+              {modes.includes("scan") && crawls && (
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <Label htmlFor="pages" className="text-sm">
+                    Pages to crawl
+                  </Label>
+                  <input
+                    id="pages"
+                    type="range"
+                    min={1}
+                    max={10}
+                    value={maxPages}
+                    onChange={(e) => setMaxPages(Number(e.target.value))}
+                    className="w-48 accent-[hsl(var(--ink))]"
+                  />
+                  <span className="font-mono text-sm text-ink">{maxPages}</span>
+                  <InfoTip content="The scan follows links on the same site, nearest pages first." />
+                </div>
+              )}
+
+              {needsTask && (
+                <div className="mt-5 grid gap-4 rounded-2xl border border-rule bg-paper-raised p-5 md:grid-cols-[2fr_1fr_1fr]">
+                  <div>
+                    <Label htmlFor="task">Task</Label>
                     <Input
                       id="task"
                       value={task}
                       onChange={(e) => setTask(e.target.value)}
-                      placeholder="Sign up with the name Sam Lee and the email sam@example.com"
+                      placeholder="Sign up as Sam Lee, sam@example.com"
                       className="mt-2"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="goal-role">Done when the page shows a</Label>
+                    <Label htmlFor="goal-role">Done when page shows a</Label>
                     <select
                       id="goal-role"
                       value={goalRole}
                       onChange={(e) => setGoalRole(e.target.value)}
-                      className="mt-2 h-10 w-full rounded-lg border border-rule bg-paper-raised px-3 font-mono text-sm text-ink"
+                      className="mt-2 h-10 w-full rounded-lg border border-rule bg-paper px-3 font-mono text-sm text-ink"
                     >
                       {GOAL_ROLES.map((r) => (
                         <option key={r} value={r}>
@@ -281,140 +405,244 @@ export default function NewRun() {
                     </select>
                   </div>
                   <div>
-                    <Label htmlFor="goal-name">with exactly this text</Label>
+                    <Label htmlFor="goal-name" className="flex items-center gap-1">
+                      saying <InfoTip content="The harness, not the AI, decides success: the task is done only when this text is on screen." />
+                    </Label>
                     <Input
                       id="goal-name"
                       value={goalName}
                       onChange={(e) => setGoalName(e.target.value)}
                       placeholder="Account created"
-                      className="mt-2"
+                      className="mt-1"
                     />
                   </div>
-                  <p className="text-xs text-ink-3 md:col-span-2">
-                    The harness, not the model, decides success: the run succeeds only when that
-                    element is visible. Your page has no answer key, so you get findings and fixes,
-                    not a recall score.
-                  </p>
                 </div>
               )}
+            </Step>
 
-              <div className={cn("mt-4 grid gap-3 md:grid-cols-2", own && "hidden")}>
-                {tasks.map(([task, { text, pages }]) => (
-                  <fieldset key={task} className="rounded-xl border border-rule p-4">
-                    <legend className="px-1 font-mono text-[0.75rem] uppercase tracking-wide text-ink-3">
-                      {task}
-                    </legend>
-                    <p className="text-[0.9375rem] text-ink-2">{text}</p>
-                    <div className="mt-3 flex gap-4">
-                      {pages.map((name) => (
-                        <label key={name} className="flex items-center gap-2 font-mono text-sm text-ink">
-                          <input
-                            type="radio"
-                            name="page"
-                            value={name}
-                            checked={page === name}
-                            onChange={() => setPage(name)}
-                          />
-                          {name}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                ))}
-              </div>
-            </section>
-
-            <section aria-labelledby="condition-heading" className="grid gap-8 md:grid-cols-2">
-              <div>
-                <h2 id="condition-heading" className="font-display text-xl font-bold text-ink">
-                  Condition
-                </h2>
-                <ToggleGroup
-                  type="single"
-                  value={condition}
-                  onValueChange={(v) => v && setCondition(v as Condition)}
-                  className="mt-4 flex gap-3"
-                  aria-label="Condition"
+            <AnimatePresence initial={false}>
+              {personaModes.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 12 }}
+                  transition={transition(0.35)}
                 >
-                  {options.conditions.map((c) => (
-                    <ToggleGroupItem
-                      key={c}
-                      value={c}
-                      className="w-auto rounded-full border border-rule px-4 py-2 font-mono text-sm data-[state=on]:bg-ink data-[state=on]:text-paper-raised"
+                  <Step n={3} title="Who checks it" done={personas.length > 0} aside={`${personas.length} / ${MAX_PERSONAS}`}>
+                    <ToggleGroup
+                      type="multiple"
+                      value={personas}
+                      onValueChange={(v) => setPersonas(v as PersonaId[])}
+                      className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4"
+                      aria-label="Personas"
                     >
-                      {c === "persona" ? "Persona limits on" : "Baseline: limits off"}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-                <p className="mt-2 text-xs text-ink-3">
-                  The baseline runs the same persona with full view, full memory, no injected
-                  mistakes and twice the steps, to show the limit caused a failure.
-                </p>
-              </div>
-              <div className="max-w-xs">
-                <Label htmlFor="seed">Seed</Label>
-                <Input
-                  id="seed"
-                  inputMode="numeric"
-                  list="seeds"
-                  value={seed}
-                  onChange={(e) => setSeed(e.target.value)}
-                  aria-invalid={!seedValid}
-                  className="mt-2"
-                />
-                <datalist id="seeds">
-                  {SEEDS.map((s) => (
-                    <option key={s} value={s} />
-                  ))}
-                </datalist>
-                <p className="mt-2 text-xs text-ink-3">
-                  Fixes which mistakes the persona makes. The evaluation uses seeds 1 to 5; empty
-                  uses the persona's own.
-                </p>
-              </div>
-            </section>
+                      {(Object.keys(PERSONA_GROUPS) as PersonaGroup[]).map((group) => [
+                        <h3 key={group} className="col-span-full mt-3 flex items-center gap-1 font-display text-base font-bold text-ink first:mt-0">
+                          {PERSONA_GROUPS[group].title}
+                          <InfoTip content={PERSONA_GROUPS[group].blurb} />
+                        </h3>,
+                        ...options.personas
+                          // An ID the web does not know yet is listed with the conditions.
+                          .filter((p) => (PERSONAS[p.id]?.group ?? "condition") === group)
+                          .sort((a, b) => PERSONA_ORDER.indexOf(a.id) - PERSONA_ORDER.indexOf(b.id))
+                          .map((p) => {
+                            const full = personas.length >= MAX_PERSONAS && !personas.includes(p.id);
+                            const info = PERSONAS[p.id];
+                            return (
+                              <Tip
+                                key={p.id}
+                                wide
+                                content={
+                                  <>
+                                    <span className="block font-display font-bold">{info?.name}</span>
+                                    {info?.restriction}
+                                    <span className="mt-1 block text-paper-raised/60">Limits: {info?.axis.toLowerCase()}</span>
+                                    {p.reason && <span className="mt-1 block">Not runnable yet: {p.reason}</span>}
+                                    {full && <span className="mt-1 block">Up to {MAX_PERSONAS} per check.</span>}
+                                  </>
+                                }
+                              >
+                                <ToggleGroupItem value={p.id} disabled={!p.built || full} className="h-full">
+                                  <span className={cn(TILE, TINT[tintOf(p.id)].on, "flex h-full items-center gap-3 p-3")}>
+                                    <Mark />
+                                    <PersonaIcon id={p.id} className="group-data-[state=on]:bg-paper-raised" />
+                                    <span className="min-w-0 pr-5">
+                                      <span className="block font-mono text-[0.6875rem] text-ink-3">{info?.code}</span>
+                                      <span className="block font-display text-sm font-bold leading-tight text-ink">
+                                        {shortName(info?.name ?? p.id)}
+                                      </span>
+                                    </span>
+                                  </span>
+                                </ToggleGroupItem>
+                              </Tip>
+                            );
+                          }),
+                      ])}
+                    </ToggleGroup>
+
+                    <details className="group/adv mt-5">
+                      <summary className="inline-flex cursor-pointer items-center gap-2 font-display text-sm font-medium text-ink-2 hover:text-ink">
+                        Advanced
+                        <span className="font-mono text-[0.75rem] text-ink-3">
+                          {condition === "baseline" ? "baseline" : "limits on"} · seed {seed || "default"}
+                        </span>
+                      </summary>
+                      <div className="mt-4 flex flex-wrap items-end gap-6 rounded-2xl border border-rule bg-paper-raised p-4">
+                        <div>
+                          <p className="mb-2 flex items-center gap-1 text-sm text-ink">
+                            Condition
+                            <InfoTip content="Baseline turns every limit off: full view, full memory, no mistakes, twice the steps. If the persona fails but its baseline succeeds, the limit caused it." />
+                          </p>
+                          <ToggleGroup
+                            type="single"
+                            value={condition}
+                            onValueChange={(v) => v && setCondition(v as Condition)}
+                            className="flex gap-2"
+                            aria-label="Condition"
+                          >
+                            {options.conditions.map((c) => (
+                              <ToggleGroupItem key={c} value={c} className={PILL}>
+                                {c === "persona" ? "Limits on" : "Baseline"}
+                              </ToggleGroupItem>
+                            ))}
+                          </ToggleGroup>
+                        </div>
+                        <div className="w-32">
+                          <Label htmlFor="seed" className="mb-2 flex items-center gap-1 text-sm">
+                            Seed <InfoTip content="Fixes which mistakes a persona makes, so a run can be repeated exactly. Empty uses the persona's own." />
+                          </Label>
+                          <Input
+                            id="seed"
+                            inputMode="numeric"
+                            value={seed}
+                            onChange={(e) => setSeed(e.target.value)}
+                            aria-invalid={!seedValid}
+                          />
+                        </div>
+                      </div>
+                    </details>
+                  </Step>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
         )}
-
-        <div className="mt-12 flex flex-wrap items-center gap-4">
-          <Button size="lg" className="group" disabled={!canStart} onClick={start}>
-            {starting ? "Starting…" : `Start ${condition === "baseline" ? "baseline" : "run"} on ${target}`}
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Button>
-          {startError && (
-            <p role="alert" className="text-sm text-[hsl(var(--critical-ink))]">
-              {startError}
-            </p>
-          )}
+      {options && (
+        <div className="sticky bottom-4 z-40 mt-10">
+          <div>
+            <div className="flex flex-wrap items-center gap-3 rounded-[2rem] bg-forest p-2.5 pl-6 text-paper-raised shadow-[0_24px_48px_-20px_hsl(var(--forest)/0.8)]">
+              <span className="font-display text-sm font-bold">{target}</span>
+              <span className="hidden h-4 w-px bg-paper-raised/20 sm:block" aria-hidden />
+              <ul className="flex flex-1 flex-wrap items-center gap-1.5" aria-label="What this check will run">
+                <AnimatePresence initial={false}>
+                  {modes.includes("scan") && <Chip key="scan" id="scan" label="Rule scan" />}
+                  {personaModes.flatMap((m) =>
+                    personas.map((p) => (
+                      <Chip key={`${m}-${p}`} id={p} label={`${PERSONAS[p]?.code ?? p} ${m === "task" ? "task" : "explore"}`} />
+                    )),
+                  )}
+                </AnimatePresence>
+              </ul>
+              {startError && (
+                <span role="alert" className="text-sm text-[hsl(var(--critical))]">
+                  {startError}
+                </span>
+              )}
+              <Button
+                size="lg"
+                variant="inverse"
+                className="group rounded-full px-6"
+                disabled={!canStart}
+                onClick={start}
+              >
+                {starting ? "Starting…" : (missing ?? `Run ${runCount} ${runCount === 1 ? "check" : "checks"}`)}
+                {!missing && !starting && (
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                )}
+              </Button>
+            </div>
+          </div>
         </div>
+      )}
       </main>
+      </div>
       <Footer />
     </>
   );
 }
 
-function PersonaCard({ id, reason }: { id: PersonaId; reason: string | null }) {
-  const info = PERSONAS[id] ?? { code: "", name: id, axis: "", restriction: "", core: false, group: "condition" as const };
+const PILL =
+  "w-auto rounded-full border border-rule bg-paper-raised px-4 py-2 font-mono text-sm data-[state=on]:border-ink data-[state=on]:bg-ink data-[state=on]:text-paper-raised";
+
+// A selectable tile: lifts on hover, rings when on, fades when disabled.
+const TILE = cn(
+  "relative rounded-2xl border border-rule bg-paper-raised text-left text-ink shadow-chart transition-all duration-200",
+  "group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_30px_-18px_hsl(var(--ink)/0.45)]",
+  "group-data-[state=on]:border-ink group-data-[state=on]:shadow-[0_0_0_1px_hsl(var(--ink))]",
+  "group-disabled:opacity-45 group-disabled:group-hover:translate-y-0",
+);
+
+/** "Older adult (composite)" -> "Older adult": the code and tooltip carry the rest. */
+const shortName = (name: string) => name.replace(/ \(.*\)$/, "");
+
+function Mark() {
   return (
-    <div
-      className={cn(
-        "card-chart-lg relative flex h-full flex-col p-6 text-left transition-all duration-200",
-        "group-data-[state=on]:ring-2 group-data-[state=on]:ring-ink group-data-[state=on]:ring-offset-2 group-data-[state=on]:ring-offset-paper",
-        "group-disabled:opacity-60",
-      )}
+    <span
+      aria-hidden="true"
+      className="absolute right-3 top-3 hidden h-5 w-5 place-items-center rounded-full bg-green text-paper-raised group-data-[state=on]:grid"
     >
-      <span
-        aria-hidden="true"
-        className="absolute right-4 top-4 hidden h-6 w-6 place-items-center rounded-full bg-ink text-paper-raised group-data-[state=on]:grid"
-      >
-        <Check className="h-3.5 w-3.5" strokeWidth={3} />
-      </span>
-      <p className="font-mono text-[0.75rem] uppercase tracking-wide text-ink-3">
-        {info.code} · {info.axis}
-      </p>
-      <h3 className="mt-1 pr-8 font-display text-lg font-bold tracking-tight text-ink">{info.name}</h3>
-      <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-2">{info.restriction}</p>
-      {reason && <p className="mt-3 text-xs text-ink-3">Not runnable yet: {reason}.</p>}
-    </div>
+      <Check className="h-3 w-3" strokeWidth={3} />
+    </span>
+  );
+}
+
+function Chip({ id, label }: { id: string; label: string }) {
+  return (
+    <motion.li
+      layout
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.8 }}
+      transition={transition(0.25)}
+      className="flex items-center gap-1.5 rounded-full bg-paper-raised/10 py-1 pl-1 pr-2.5 font-mono text-[0.75rem]"
+    >
+      <PersonaIcon id={id} size="sm" inverse className="h-5 w-5 rounded-full [&>svg]:h-3 [&>svg]:w-3" />
+      {label}
+    </motion.li>
+  );
+}
+
+function Step({
+  n,
+  title,
+  done,
+  aside,
+  children,
+}: {
+  n: number;
+  title: string;
+  done: boolean;
+  aside?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={`step-${n}`} className="rounded-3xl border border-rule bg-paper/85 p-5 shadow-[0_24px_48px_-36px_hsl(var(--ink)/0.35)] md:p-7">
+      <div className="mb-5 flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className={cn(
+            "grid h-8 w-8 place-items-center rounded-full font-mono text-sm transition-colors",
+            done ? "bg-green text-paper-raised" : "border border-rule text-ink-3",
+          )}
+        >
+          {done ? <Check className="h-4 w-4" strokeWidth={3} /> : n}
+        </span>
+        <h2 id={`step-${n}`} className="font-display text-xl font-bold text-ink">
+          {title}
+        </h2>
+        {aside && <span className="font-mono text-[0.75rem] text-ink-3">{aside}</span>}
+      </div>
+      {children}
+    </section>
   );
 }

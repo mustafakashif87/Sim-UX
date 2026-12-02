@@ -69,12 +69,12 @@ export function Hero() {
             <motion.div variants={itemVariants} className="mt-9 flex flex-wrap items-center gap-3">
               <Button asChild size="lg" className="group">
                 <Link to="/new-run">
-                  See it in action
+                  Check a page
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <a href="#how">How it works</a>
+                <a href="#check">How it works</a>
               </Button>
             </motion.div>
 

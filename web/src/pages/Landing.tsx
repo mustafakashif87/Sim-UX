@@ -9,6 +9,7 @@ import { PipelineStages } from "@/components/landing/PipelineStages";
 import { ConcernCloud } from "@/components/landing/ConcernCloud";
 import { CapabilityGrid } from "@/components/landing/CapabilityGrid";
 import { FinalCta } from "@/components/landing/FinalCta";
+import { CheckFlow } from "@/components/landing/CheckFlow";
 
 // M6b — landing v2, redesigned against a reference of wisprflow.ai's
 // actual marketing page. Section order: hero (now with a real toggle)
@@ -23,6 +24,7 @@ export default function Landing() {
       <SiteNav variant="landing" />
       <main>
         <Hero />
+        <CheckFlow />
         <GroundedInStandards />
         <PersonaShowcase />
         <PersonaRoster />

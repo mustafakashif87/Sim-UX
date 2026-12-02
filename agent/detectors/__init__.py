@@ -74,6 +74,9 @@ def load_run(log_dir: Path) -> RunLog:
     )
 
 
+EXPLORE = "explore"  # the task id of an explore run (agent/run.py)
+
+
 def make_finding(
     run: RunLog, signal: str, evidence_steps: list[int], *, data_loss: bool = False
 ) -> Finding:
@@ -91,7 +94,11 @@ def make_finding(
         signal=signal,
         evidence_steps=evidence_steps,
         candidate_criteria=signal_map().candidates(signal),
-        severity=severity(task_completed=run.meta["status"] == "succeeded", data_loss=data_loss),
+        # An explore run has no task to block, so its findings rate as friction.
+        severity=severity(
+            task_completed=run.meta["status"] == "succeeded" or run.meta.get("task") == EXPLORE,
+            data_loss=data_loss,
+        ),
         # Times the k/5 reproduction rate once runs are repeated.
         confidence=start_confidence(entry.type),
         # Unknown until the baseline condition runs on the same page.

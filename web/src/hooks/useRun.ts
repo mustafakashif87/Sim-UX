@@ -82,3 +82,56 @@ export function useOptions(): { options: Options | null; error: string | null } 
   }, []);
   return { options, error };
 }
+
+const POLL_MS = 2000;
+
+/**
+ * Several runs at once, for the report: polls each snapshot until it ends.
+ * Polling, not one stream per run: a report follows up to nine runs, and
+ * a browser allows only six open connections to one host.
+ */
+export function useRuns(runIds: string[]): {
+  runs: Record<string, RunSnapshot | undefined>;
+  errors: Record<string, string>;
+} {
+  const [runs, setRuns] = useState<Record<string, RunSnapshot | undefined>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const key = runIds.join(",");
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ended = new Set<string>();
+
+    const poll = async () => {
+      await Promise.all(
+        key
+          .split(",")
+          .filter((id) => id && !ended.has(id))
+          .map((id) =>
+            getRun(id)
+              .then((snap) => {
+                if (cancelled) return;
+                if (ENDED.has(snap.status)) ended.add(id);
+                setRuns((prev) => ({ ...prev, [id]: snap }));
+              })
+              .catch((e: Error) => {
+                if (cancelled) return;
+                ended.add(id); // an unknown run will not appear later
+                setErrors((prev) => ({ ...prev, [id]: e.message }));
+              }),
+          ),
+      );
+      if (!cancelled && ended.size < key.split(",").filter(Boolean).length) {
+        timer = setTimeout(poll, POLL_MS);
+      }
+    };
+    void poll();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [key]);
+
+  return { runs, errors };
+}

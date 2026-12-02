@@ -4,6 +4,7 @@ import Landing from "@/pages/Landing";
 import NewRun from "@/pages/NewRun";
 import LiveRun from "@/pages/LiveRun";
 import Results from "@/pages/Results";
+import Report from "@/pages/Report";
 
 /** Ported from site-doctor as-is: router doesn't handle hash targets or
  *  restore scroll on navigation, so do both here. */
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/new-run" element={<NewRun />} />
         <Route path="/runs/:runId" element={<LiveRun />} />
+        <Route path="/report" element={<Report />} />
         <Route path="/results" element={<Results />} />
 
         {/* Anything else is a mistyped URL; the landing page is the

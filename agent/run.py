@@ -22,11 +22,24 @@ from pathlib import Path
 from playwright.sync_api import Browser, sync_playwright
 
 from agent.contracts import Action, Finding
-from agent.detectors import audit
+from agent.detectors import EXPLORE, audit
 from agent.llm import LLMClient
 from agent.loop import Model, RunResult, run
 from agent.persona import CONDITIONS, Condition, for_condition, load_persona
 from agent.tasks import Goal, Task, check_public_url, load_tasks, serve
+
+# Explore mode: no task and no goal. The persona looks around until it gives
+# up or reaches its step cap; detectors still read everything it met.
+EXPLORE_TEXT = (
+    "Explore this website as a first-time visitor. Find out what it offers and try its "
+    "main features: menus, links, forms and buttons. Visit several pages. When you have "
+    "seen enough, or cannot go on, give up to finish."
+)
+
+
+def explore_task(task: Task) -> Task:
+    return Task(EXPLORE, task.url, EXPLORE_TEXT, None, task.endpoint)
+
 
 # Slows each browser action in --headed mode so the audience can follow it.
 HEADED_SLOW_MO_MS = 300
@@ -43,8 +56,10 @@ def execute(
     browser: Browser | None = None,
     condition: Condition = "persona",
     run_id: str | None = None,
+    explore: bool = False,
 ) -> tuple[RunResult, list[Finding]]:
     """One run of `persona` on `<page_name>.html`, and the findings from its log.
+    With `explore`, the persona gets no task: it looks around from that page.
     Launches Chromium unless given a `browser` (tests share one). The
     `baseline` condition runs the same persona with every constraint off."""
     with serve() if base is None else nullcontext(base) as url:
@@ -53,6 +68,8 @@ def execute(
         if task is None:
             names = sorted(name.removesuffix(".html") for name in tasks)
             raise SystemExit(f"no task for page {page_name!r}; pages: {', '.join(names)}")
+        if explore:
+            task = explore_task(task)
         p = for_condition(load_persona(persona), condition)
         if browser is not None:
             result = _run_in(browser, task, p, model, logs, seed, condition, run_id)
@@ -85,8 +102,8 @@ def serve_html(html: str) -> Iterator[str]:
 
 
 def execute_own(
-    task_text: str,
-    goal: Goal,
+    task_text: str | None,
+    goal: Goal | None,
     model: Model,
     logs: Path,
     persona: str = "error_prone",
@@ -97,7 +114,8 @@ def execute_own(
     url: str | None = None,
 ) -> tuple[RunResult, list[Finding]]:
     """One run on the user's own page: pasted `html` (served offline) or a
-    public `url`. Findings only: an own page has no seeded-bug ground truth."""
+    public `url`. Findings only: an own page has no seeded-bug ground truth.
+    With no `task_text`, the persona explores the page (EXPLORE_TEXT)."""
     if (html is None) == (url is None):
         raise ValueError("give exactly one of html and url")
     source = serve_html(html) if html is not None else nullcontext(check_public_url(url))
@@ -106,6 +124,8 @@ def execute_own(
         launched = pw.chromium.launch(proxy=OFFLINE if html is not None else None)
         try:
             task = Task("own-page", page_url, task_text, goal)
+            if task_text is None:
+                task = explore_task(task)
             result = _run_in(launched, task, p, model, logs, seed, condition, run_id)
         finally:
             launched.close()

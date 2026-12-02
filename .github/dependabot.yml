@@ -33,6 +33,21 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: web
+    # Packages that only install together come as one pull request, major
+    # updates too: alone, each half fails npm's peer check and every build.
     groups:
+      react:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+        update-types: [major]
+      vite:
+        patterns: [vite, "@vitejs/*"]
+        update-types: [major]
       web-minor-patch:
         update-types: [minor, patch]
+    # Tailwind 4 needs a hand migration (config and CSS), and tailwind-merge 3
+    # only supports Tailwind 4. Delete this block when the team migrates.
+    ignore:
+      - dependency-name: tailwindcss
+        update-types: [version-update:semver-major]
+      - dependency-name: tailwind-merge
+        update-types: [version-update:semver-major]

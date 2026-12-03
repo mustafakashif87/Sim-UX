@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Lumen Audio</title>
+<style>
+  :root { --ink: #0b0b0c; --ink-2: #6e6e73; --ink-3: #a1a1a6; --line: #e8e8ed; --bg: #ffffff; --soft: #f5f5f7; --red: #ff3b1f; --tint: #e9e9ee; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "SF Pro Display", "Helvetica Neue", Helvetica, "Segoe UI", Arial, ui-sans-serif, system-ui, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .bar { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 52px; padding: 0 clamp(16px, 4vw, 44px); background: #ffffffcc; backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); font-size: 13px; }
+  .word { font-weight: 700; font-size: 19px; letter-spacing: -0.04em; display: flex; align-items: center; gap: 8px; }
+  .word i { width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(from 200deg, #0b0b0c 0 50%, #ff3b1f 50% 62%, #0b0b0c 62%); }
+  .steps { display: flex; align-items: center; gap: 10px; color: var(--ink-3); }
+  .steps b { color: var(--ink); font-weight: 600; }
+  .steps span.dot { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
+  .secure { justify-self: end; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .stage { position: relative; top: 0; height: auto; } }
+  .stage { position: sticky; top: 52px; height: calc(100vh - 52px); min-height: 560px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: clamp(24px, 4vw, 52px); overflow: clip;
+           background: radial-gradient(60% 55% at 50% 52%, #ffffff 0%, var(--tint) 70%, color-mix(in srgb, var(--tint), #000 6%) 100%); transition: background .6s; }
+  .eyebrow { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+  .eyebrow b { color: var(--red); font-weight: 600; }
+  .stage h1 { font-size: clamp(40px, 4.6vw, 72px); font-weight: 700; letter-spacing: -0.055em; line-height: .95; margin: 10px 0 8px; }
+  .stage h1 span { color: var(--ink-3); font-weight: 600; }
+  .rating { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+  .stars { color: var(--ink); letter-spacing: 2px; font-size: 14px; }
+  .hero { position: relative; display: grid; place-items: center; min-height: 0; height: 100%; }
+  .hero::after { content: ""; position: absolute; width: 50%; height: 22px; bottom: 4%; border-radius: 50%; background: radial-gradient(closest-side, #0003, transparent); filter: blur(4px); }
+  .hero img { position: absolute; inset: 0; margin: auto; z-index: 1; max-width: min(520px, 92%); max-height: 100%; height: auto; width: auto; animation: float 8s ease-in-out infinite; }
+  .foot { display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .swatches { display: flex; align-items: center; gap: 12px; }
+  .swatches .name { font-size: 13px; color: var(--ink-2); margin-left: 6px; min-width: 70px; }
+  .sw { width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 1px #0002; transition: transform .15s; }
+  .sw:hover { transform: scale(1.1); }
+  .sw[aria-pressed=true] { box-shadow: inset 0 0 0 1px #0002, 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
+  .sw:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+  .specs { display: flex; gap: 0; }
+  .specs div { padding: 0 20px; border-left: 1px solid #0000001a; }
+  .specs div:first-child { border-left: 0; padding-left: 0; }
+  .specs b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .specs span { font-size: 11px; color: var(--ink-2); letter-spacing: .04em; }
+  .panel { padding: clamp(24px, 4vw, 52px); max-width: 600px; width: 100%; }
+  .panel > h2.bagt { font-size: 28px; font-weight: 700; letter-spacing: -0.04em; margin: 0 0 20px; }
+  .confirm { display: none; margin-bottom: 26px; padding: 22px 24px; border-radius: 18px; background: var(--ink); color: #fff; }
+  .confirm.show { display: block; animation: rise .5s cubic-bezier(.2,.9,.3,1.2); }
+  .confirm h2 { margin: 0 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -0.04em; display: flex; align-items: center; gap: 10px; }
+  .confirm h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 6px #ff3b1f33; }
+  .confirm p { margin: 0; color: #c7c7cc; }
+  .item { display: grid; grid-template-columns: 76px 1fr auto; gap: 16px; align-items: center; padding: 16px; border-radius: 18px; background: var(--soft); }
+  .thumb { width: 76px; height: 76px; border-radius: 14px; background: radial-gradient(circle at 50% 45%, #fff, var(--tint)); display: grid; place-items: center; }
+  .thumb i { width: 42px; height: 30px; border: 5px solid var(--ink); border-bottom: 0; border-radius: 30px 30px 0 0; position: relative; }
+  .thumb i::before, .thumb i::after { content: ""; position: absolute; bottom: -10px; width: 12px; height: 18px; border-radius: 6px; background: var(--ink); }
+  .thumb i::before { left: -9px; } .thumb i::after { right: -9px; }
+  .item b { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; display: block; }
+  .item small { color: var(--ink-2); }
+  .qty { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+  .qty button { width: 18px; height: 18px; padding: 0; border: 1px solid #d2d2d7; border-radius: 50%; background: #fff; font-size: 11px; line-height: 1; cursor: pointer; color: var(--ink); }
+  .qty output { min-width: 22px; text-align: center; font-size: 13px; font-weight: 600; }
+  .qty .bin { width: 16px; height: 16px; border: 0; background: transparent; color: var(--ink-3); display: grid; place-items: center; }
+  .qty .bin svg { width: 13px; height: 13px; }
+  .side { display: grid; gap: 10px; justify-items: end; }
+  .price { font-size: 17px; font-weight: 600; }
+  .icons { display: flex; gap: 6px; }
+  .icons button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #fff; cursor: pointer; display: grid; place-items: center; color: var(--ink); box-shadow: 0 1px 2px #0001; }
+  .icons svg { width: 14px; height: 14px; }
+  .empty { display: none; color: var(--ink-2); padding: 18px; border-radius: 18px; background: var(--soft); }
+  fieldset { border: 0; padding: 0; margin: 30px 0 0; }
+  legend { font-size: 19px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 14px; padding: 0; display: flex; align-items: center; gap: 10px; }
+  legend span { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; display: grid; place-items: center; letter-spacing: 0; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--ink-2); margin: 0 0 6px 2px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input[type=text] { width: 100%; font: inherit; font-size: 16px; padding: 15px 16px; border: 1px solid #d2d2d7; border-radius: 12px; background: #fff; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
+  input[type=text]:focus { outline: none; border-color: #0071e3; box-shadow: 0 0 0 4px #0071e329; }
+  input::placeholder { color: var(--ink-3); }
+  input[aria-invalid=true] { border-color: var(--red); box-shadow: 0 0 0 4px #ff3b1f1f; }
+  .hint { font-size: 11px; color: #d2d2d7; margin-left: 2px; }
+  .ship { border: 1px solid #d2d2d7; border-radius: 12px; overflow: clip; }
+  .ship label { display: flex; align-items: center; gap: 10px; height: 18px; padding: 0 12px; font-size: 11px; cursor: pointer; }
+  .ship label + label { border-top: 1px solid var(--line); }
+  .ship input { margin: 0; width: 12px; height: 12px; accent-color: var(--ink); }
+  .ship span:first-of-type { flex: 1; }
+  .alert { display: none; margin: 22px 0 0; padding: 14px 16px; border-radius: 12px; background: #fff1ee; color: #c4260d; font-weight: 500; }
+  .alert.show { display: block; animation: shake .35s; }
+  .lines { display: grid; gap: 10px; margin: 28px 0 18px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  .lines div { display: flex; justify-content: space-between; }
+  .lines .total { color: var(--ink); font-size: 24px; font-weight: 700; letter-spacing: -0.04em; padding-top: 10px; border-top: 1px solid var(--line); }
+  .place { width: 100%; border: 0; border-radius: 14px; padding: 18px; cursor: pointer; font: inherit; font-size: 17px; font-weight: 600; background: var(--ink); color: #fff; transition: background .2s, transform .1s; }
+  .place:hover { background: #2b2b2e; }
+  .place:active { transform: scale(.99); }
+  .place:focus-visible { outline: 2px solid #0071e3; outline-offset: 3px; }
+  .fine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; font-size: 12px; color: var(--ink-2); text-align: center; }
+  .fine div { padding: 12px 6px; border-radius: 12px; background: var(--soft); }
+  .fine b { display: block; color: var(--ink); font-weight: 600; font-size: 13px; }
+  @keyframes float { 50% { transform: translateY(-10px) rotate(-1.2deg); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="word"><i></i>lumen</span>
+  <div class="steps"><span>Bag</span><span class="dot"></span><b>Checkout</b><span class="dot"></span><span>Done</span></div>
+  <span class="secure"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure checkout</span>
+</div>
+
+<div class="grid">
+  <div class="stage" id="stage">
+    <div>
+      <div class="eyebrow"><b>New</b>Over-ear · Wireless · Active noise cancelling</div>
+      <h1>Lumen One. <span>Hear nothing else.</span></h1>
+      <div class="rating"><span class="stars">★★★★★</span>4.9 · 2,140 reviews</div>
+    </div>
+    <div class="hero"><img id="shot"></div>
+    <div class="foot">
+      <div class="swatches" id="swatches">
+        <button type="button" class="sw" data-c="silver" aria-pressed="true" style="background:linear-gradient(135deg,#fbfbfd,#c7c7cc)" aria-label="Silver"></button>
+        <button type="button" class="sw" data-c="midnight" aria-pressed="false" style="background:linear-gradient(135deg,#4a4d57,#111215)" aria-label="Midnight"></button>
+        <button type="button" class="sw" data-c="sand" aria-pressed="false" style="background:linear-gradient(135deg,#f1e6d6,#b9a183)" aria-label="Sand"></button>
+        <button type="button" class="sw" data-c="sage" aria-pressed="false" style="background:linear-gradient(135deg,#e2eadc,#8aa083)" aria-label="Sage"></button>
+        <span class="name" id="cname">Silver</span>
+      </div>
+      <div class="specs"><div><b>40 h</b><span>Battery</span></div><div><b>−38 dB</b><span>Noise cut</span></div><div><b>248 g</b><span>Weight</span></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="confirm" id="confirm"><h2>Order confirmed</h2><p id="confirm-text">A receipt is on its way to your inbox.</p></div>
+    <h2 class="bagt">Your bag</h2>
+
+    <div class="item" id="product">
+      <div class="thumb"><i></i></div>
+      <div>
+        <b>Lumen One</b><small id="iname">Silver · noise cancelling</small>
+        <div class="qty">
+          <button type="button" id="minus">−</button><output id="count">1</output><button type="button" id="plus">+</button>
+          <button type="button" class="bin" id="remove" aria-label="Remove item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        </div>
+      </div>
+      <div class="side">
+        <span class="price">$249</span>
+        <div class="icons">
+          <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/></svg></button>
+          <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <p class="empty" id="empty">Your bag is empty.</p>
+
+    <form id="checkout" novalidate>
+      <div class="alert" id="alert" role="alert"></div>
+      <fieldset>
+        <legend><span>1</span>Contact</legend>
+        <div class="field"><label for="name">Full name</label><input type="text" id="name" name="name" autocomplete="off"></div>
+        <div class="field"><label for="email">Email address</label><input type="text" id="email" name="email" autocomplete="off"><span class="hint">Only for your receipt.</span></div>
+      </fieldset>
+      <fieldset>
+        <legend><span>2</span>Delivery</legend>
+        <div class="ship" role="radiogroup" aria-label="Delivery speed">
+          <label><input type="radio" name="ship" value="standard" checked><span>Standard, 4 to 6 days</span><span>Free</span></label>
+          <label><input type="radio" name="ship" value="express"><span>Express, next day</span><span>$12.00</span></label>
+          <label><input type="radio" name="ship" value="pickup"><span>Pick up in store</span><span>Free</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><span>3</span>Payment</legend>
+        <div class="field"><input type="text" id="card" name="card" placeholder="Card number" inputmode="numeric" autocomplete="off"></div>
+        <div class="row">
+          <div class="field"><input type="text" id="exp" name="exp" placeholder="MM / YY" autocomplete="off"></div>
+          <div class="field"><input type="text" id="cvc" name="cvc" placeholder="CVC" autocomplete="off"></div>
+        </div>
+      </fieldset>
+      <div class="lines">
+        <div><span>Subtotal</span><span id="sub">$249.00</span></div>
+        <div><span>Delivery</span><span id="del">Free</span></div>
+        <div class="total"><span>Total</span><span id="tot">$249.00</span></div>
+      </div>
+      <button type="button" class="place" id="place">Place order</button>
+      <div class="fine"><div><b>60 days</b>free returns</div><div><b>2 years</b>warranty</div><div><b>Free</b>engraving</div></div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  // Colourways: headband, cup light, cup dark, cushion, stage tint
+  const COLOURS = {
+    silver: ["Silver", "#d6d6db", "#fbfbfd", "#b3b4ba", "#2a2a2e", "#e7e7ec"],
+    midnight: ["Midnight", "#2c2e35", "#5a5e6b", "#121317", "#0b0b0d", "#dcdde3"],
+    sand: ["Sand", "#cdb89b", "#f3e9da", "#b0957a", "#4b3d2e", "#efe6da"],
+    sage: ["Sage", "#a7b7a0", "#e6eee1", "#869b80", "#2f3a2c", "#e3ebdf"],
+  };
+  function headphones([, band, cupL, cupD, cushion]) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 470'>
+      <defs>
+        <linearGradient id='cup' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${cupL}'/><stop offset='1' stop-color='${cupD}'/></linearGradient>
+        <linearGradient id='band' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${cupL}'/><stop offset='1' stop-color='${band}'/></linearGradient>
+        <radialGradient id='mesh' cx='45%' cy='40%' r='70%'><stop offset='0' stop-color='${cushion}' stop-opacity='.65'/><stop offset='1' stop-color='${cushion}'/></radialGradient>
+        <linearGradient id='steel' x1='0' x2='1'><stop offset='0' stop-color='#8e8e93'/><stop offset='.5' stop-color='#f2f2f5'/><stop offset='1' stop-color='#8e8e93'/></linearGradient>
+      </defs>
+      <path d='M118 262 C104 118 196 44 262 44 C328 44 420 118 406 262' fill='none' stroke='url(#band)' stroke-width='30' stroke-linecap='round'/>
+      <path d='M140 236 C134 136 204 82 262 82 C320 82 390 136 384 236' fill='none' stroke='${cushion}' stroke-opacity='.85' stroke-width='16' stroke-linecap='round'/>
+      <path d='M150 120 C190 70 240 56 262 56' fill='none' stroke='#fff' stroke-opacity='.7' stroke-width='5' stroke-linecap='round'/>
+      <rect x='104' y='238' width='26' height='62' rx='9' fill='url(#steel)'/>
+      <rect x='394' y='238' width='26' height='62' rx='9' fill='url(#steel)'/>
+      <ellipse cx='120' cy='345' rx='74' ry='94' fill='url(#cup)'/>
+      <ellipse cx='120' cy='345' rx='56' ry='74' fill='none' stroke='#000' stroke-opacity='.08' stroke-width='2'/>
+      <path d='M78 290 C92 268 112 258 132 258' fill='none' stroke='#fff' stroke-opacity='.8' stroke-width='5' stroke-linecap='round'/>
+      <circle cx='120' cy='345' r='7' fill='#ff3b1f'/>
+      <ellipse cx='404' cy='345' rx='74' ry='94' fill='url(#cup)'/>
+      <ellipse cx='392' cy='345' rx='58' ry='80' fill='${cushion}'/>
+      <ellipse cx='388' cy='345' rx='38' ry='58' fill='url(#mesh)'/>
+      <path d='M360 285 C372 276 386 272 398 272' fill='none' stroke='#fff' stroke-opacity='.25' stroke-width='4' stroke-linecap='round'/>
+      <text x='262' y='462' text-anchor='middle' font-family='Helvetica, Arial' font-size='15' font-weight='700' letter-spacing='3' fill='#ff3b1f'>40% OFF WITH CODE LUMEN40</text>
+    </svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
+  function colour(key) {
+    const c = COLOURS[key];
+    $("shot").src = headphones(c);
+    document.documentElement.style.setProperty("--tint", c[5]);
+    $("cname").textContent = c[0];
+    $("iname").textContent = c[0] + " · noise cancelling";
+    document.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-pressed", b.dataset.c === key));
+  }
+  document.querySelectorAll(".sw").forEach((b) => b.addEventListener("click", () => colour(b.dataset.c)));
+  colour("silver");
+
+  const PRICE = 249, SHIP = { standard: 0, express: 12, pickup: 0 };
+  let qty = 1, inBasket = true;
+  const money = (n) => "$" + n.toFixed(2);
+  function totals() {
+    const ship = SHIP[document.querySelector("input[name=ship]:checked").value];
+    const sub = inBasket ? PRICE * qty : 0;
+    $("count").textContent = qty; $("sub").textContent = money(sub);
+    $("del").textContent = ship ? money(ship) : "Free";
+    $("tot").textContent = money(sub + (inBasket ? ship : 0));
+  }
+  $("plus").onclick = () => { qty = Math.min(9, qty + 1); totals(); };
+  $("minus").onclick = () => { qty = Math.max(1, qty - 1); totals(); };
+  $("remove").onclick = () => {
+    fetch("api/cart/remove", { method: "POST", body: "item=lumen-one" }).catch(() => {});
+    inBasket = false; $("product").style.display = "none"; $("empty").style.display = "block"; totals();
+  };
+  document.querySelectorAll("input[name=ship]").forEach((r) => r.addEventListener("change", totals));
+  $("place").onclick = () => {
+    const v = (id) => $(id).value.trim(), bad = [];
+    if (!/^[A-Za-z][A-Za-z .'-]+$/.test(v("name"))) bad.push("name");
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v("email"))) bad.push("email");
+    const digits = v("card").replace(/\s/g, "");
+    if (digits.length !== 16 || /\D/.test(digits)) bad.push("card");
+    if (!/^\d{2}\s*\/\s*\d{2}$/.test(v("exp"))) bad.push("exp");
+    if (!/^\d{3}$/.test(v("cvc"))) bad.push("cvc");
+    if (bad.length || !inBasket) {
+      $("checkout").reset(); totals();
+      document.querySelectorAll("input[type=text]").forEach((el) => el.removeAttribute("aria-invalid"));
+      bad.forEach((id) => $(id).setAttribute("aria-invalid", "true"));
+      $("alert").textContent = "Something went wrong. Please try again.";
+      $("alert").classList.remove("show"); void $("alert").offsetWidth; $("alert").classList.add("show");
+      return;
+    }
+    $("alert").classList.remove("show");
+    fetch("api/orders", { method: "POST", body: JSON.stringify({ item: "lumen-one", qty, ship: document.querySelector("input[name=ship]:checked").value }) }).catch(() => {});
+    $("confirm-text").textContent = "Thanks, " + v("name").split(" ")[0] + ". Order LM-" + (20931 + qty) + " ships tomorrow. Receipt sent to " + v("email") + ".";
+    $("confirm").classList.add("show");
+    $("confirm").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  totals();
+</script>
+</body>
+</html>

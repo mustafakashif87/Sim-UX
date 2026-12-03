@@ -37,6 +37,10 @@ def test_scan_reports_wcag_and_nielsen_problems():
     assert checks["placeholder_only_label"] == "Nielsen 6"
     assert checks["weak_input_type"] == "Nielsen 5"
     assert checks["no_help_near_form"] == "Nielsen 10"
+    assert rules["image-alt"]["severity"] == 4  # axe impact critical
+    assert {h["severity"] for h in page["heuristics"]} == {2}
+    severities = [v["severity"] for v in page["axe"]]
+    assert severities == sorted(severities, reverse=True)  # most severe first
     json.dumps(page)  # the API stores it as scan.json
 
 

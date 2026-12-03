@@ -158,6 +158,8 @@ export interface RunSnapshot {
 export interface AxeViolation {
   rule: string;
   impact: "minor" | "moderate" | "serious" | "critical" | null;
+  /** Nielsen's 1-4 scale, as on a Finding; missing on scans saved before it. */
+  severity?: Finding["severity"];
   help: string;
   help_url: string;
   criteria: string[];
@@ -173,6 +175,7 @@ export interface RuleCheck {
   fix?: string;
   elements: string[];
   count?: number;
+  severity?: Finding["severity"];
 }
 
 export interface ScannedPage {

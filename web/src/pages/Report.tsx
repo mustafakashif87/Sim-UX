@@ -27,6 +27,7 @@ import {
   WCAG_PRINCIPLES,
   severityTag,
   type Action,
+  type Finding,
   type PersonaId,
   type RunSnapshot,
   type RunStatus,
@@ -246,23 +247,60 @@ function collectIssues(runs: RunSnapshot[]): Issue[] {
       const source = PERSONAS[f.persona as PersonaId]?.name ?? f.persona;
       for (const c of f.candidate_criteria) out.push({ criterion: c, level: severityTag(f.severity), source });
     }
-    for (const p of r.scan?.pages ?? []) {
-      for (const v of p.axe ?? [])
-        for (const c of v.criteria) out.push({ criterion: c, level: IMPACT[v.impact ?? "minor"], source: "Rule scan" });
-      for (const h of p.heuristics ?? []) out.push({ criterion: h.criterion, level: "medium", source: "Rule scan" });
-      for (const k of p.keyboard ?? []) out.push({ criterion: k.criterion, level: "high", source: "Rule scan" });
-    }
+    for (const p of r.scan?.pages ?? [])
+      for (const item of scanItems(p))
+        for (const c of item.criteria) out.push({ criterion: c, level: item.level, source: "Rule scan" });
   }
   return out;
 }
 
+/** A scan problem's level from its severity; scans saved before the API sent
+ *  severity fall back to the old mapping. */
+function scanLevel(item: { severity?: Finding["severity"] }, fallback: Level): Level {
+  return item.severity ? severityTag(item.severity) : fallback;
+}
+
+type ScanItemProps = Parameters<typeof ScanItem>[0] & { key: string };
+
+/** Every problem on one scanned page, most severe first (keyboard, then axe-core,
+ *  then heuristics within a level). */
+function scanItems(p: ScannedPage): ScanItemProps[] {
+  const items: ScanItemProps[] = [
+    ...(p.keyboard ?? []).map((k) => ({
+      key: `k-${k.check}`,
+      level: scanLevel(k, "high"),
+      criteria: [k.criterion],
+      title: k.title,
+      elements: k.elements,
+      kind: "Keyboard",
+    })),
+    ...(p.axe ?? []).map((v) => ({
+      key: `a-${v.rule}`,
+      level: scanLevel(v, IMPACT[v.impact ?? "minor"]),
+      criteria: v.criteria,
+      title: v.help,
+      elements: v.elements,
+      count: v.count,
+      kind: "axe-core",
+      href: v.help_url,
+    })),
+    ...(p.heuristics ?? []).map((h) => ({
+      key: `h-${h.check}`,
+      level: scanLevel(h, "medium"),
+      criteria: [h.criterion],
+      title: h.title,
+      fix: h.fix,
+      elements: h.elements,
+      count: h.count,
+      kind: "Heuristic",
+    })),
+  ];
+  return items.sort((a, b) => RANK[b.level] - RANK[a.level]);
+}
+
 /** Problems on one scanned page, each counted once (not once per criterion). */
 function pageProblems(p: ScannedPage): Level[] {
-  return [
-    ...(p.axe ?? []).map((v) => IMPACT[v.impact ?? "minor"]),
-    ...(p.heuristics ?? []).map(() => "medium" as Level),
-    ...(p.keyboard ?? []).map(() => "high" as Level),
-  ];
+  return scanItems(p).map((i) => i.level);
 }
 
 function worst(levels: Level[]): Level | null {
@@ -932,32 +970,8 @@ export function ScanSection({
                 </summary>
                 {levels.length > 0 && (
                   <ul className="grid gap-2 px-4 pb-4 md:grid-cols-2">
-                    {p.keyboard?.map((k) => (
-                      <ScanItem key={k.check} level="high" criteria={[k.criterion]} title={k.title} elements={k.elements} kind="Keyboard" />
-                    ))}
-                    {p.axe?.map((v) => (
-                      <ScanItem
-                        key={v.rule}
-                        level={IMPACT[v.impact ?? "minor"]}
-                        criteria={v.criteria}
-                        title={v.help}
-                        elements={v.elements}
-                        count={v.count}
-                        kind="axe-core"
-                        href={v.help_url}
-                      />
-                    ))}
-                    {p.heuristics?.map((h) => (
-                      <ScanItem
-                        key={h.check}
-                        level="medium"
-                        criteria={[h.criterion]}
-                        title={h.title}
-                        fix={h.fix}
-                        elements={h.elements}
-                        count={h.count}
-                        kind="Heuristic"
-                      />
+                    {scanItems(p).map(({ key, ...item }) => (
+                      <ScanItem key={key} {...item} />
                     ))}
                   </ul>
                 )}

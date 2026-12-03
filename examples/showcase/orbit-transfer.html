@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit</title>
+<style>
+  :root { --ink: #ffffff; --ink-2: #ffffffb3; --ink-3: #ffffff73; --glass: #ffffff1f; --glass-2: #ffffff2e; --edge: #ffffff40; --violet: #7b5cff; --pink: #ff5fa2; --cyan: #3fe0ff; --lime: #c6ff4d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, sans-serif; color: var(--ink); min-height: 100vh; overflow-x: hidden;
+         background: #1a1040; display: grid; place-items: start center; padding: 28px 16px 40px; }
+  .mesh { position: fixed; inset: 0; z-index: -1; overflow: clip; background: linear-gradient(160deg, #2a1470, #120a33 60%, #07051c); }
+  .mesh i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; animation: drift 16s ease-in-out infinite alternate; }
+  .mesh i:nth-child(1) { width: 520px; height: 520px; background: var(--violet); left: -120px; top: -80px; }
+  .mesh i:nth-child(2) { width: 460px; height: 460px; background: var(--pink); right: -100px; top: 120px; animation-delay: -5s; }
+  .mesh i:nth-child(3) { width: 420px; height: 420px; background: #2b7bff; left: 30%; bottom: -160px; animation-delay: -9s; }
+  .app { width: min(440px, 100%); border-radius: 40px; padding: 22px 20px 96px; position: relative; background: #ffffff14; border: 1px solid var(--edge);
+         backdrop-filter: blur(30px) saturate(140%); -webkit-backdrop-filter: blur(30px) saturate(140%); box-shadow: 0 60px 120px -40px #000c, inset 0 1px 0 #ffffff55; }
+  .status { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; padding: 0 8px 16px; color: var(--ink-2); }
+  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .me { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--lime), var(--cyan)); display: grid; place-items: center; color: #12093a; font-weight: 800; }
+  .head small { display: block; color: var(--ink-3); font-size: 12px; }
+  .head b { font-size: 15px; }
+  .bell { margin-left: auto; width: 40px; height: 40px; border-radius: 14px; background: var(--glass); border: 1px solid var(--edge); display: grid; place-items: center; }
+  .cc { position: relative; height: 196px; border-radius: 26px; padding: 22px; margin-bottom: 22px; overflow: clip;
+        background: linear-gradient(125deg, #ff5fa2 0%, #7b5cff 45%, #3fe0ff 100%); box-shadow: 0 30px 60px -24px #7b5cffcc; }
+  .cc::before { content: ""; position: absolute; inset: 0; background: radial-gradient(18rem 10rem at 85% 0%, #ffffff66, transparent 60%), repeating-linear-gradient(115deg, #ffffff10 0 2px, transparent 2px 14px); }
+  .cc .row { position: relative; display: flex; justify-content: space-between; align-items: start; }
+  .cc .bal { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .cc .amt { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; margin-top: 4px; }
+  .cc .chip { width: 40px; height: 30px; border-radius: 7px; background: linear-gradient(135deg, #ffe7a3, #d9a93a); }
+  .cc .num { position: absolute; left: 22px; bottom: 20px; font-family: ui-monospace, "Cascadia Code", Menlo, monospace; letter-spacing: .18em; font-size: 15px; }
+  .cc .brand { position: absolute; right: 22px; bottom: 16px; font-weight: 900; font-size: 20px; letter-spacing: .06em; font-style: italic; }
+  h1 { font-size: 30px; letter-spacing: -0.03em; margin: 0 0 16px; font-weight: 700; }
+  .sheet { background: var(--glass); border: 1px solid var(--edge); border-radius: 28px; padding: 20px; }
+  .screen[hidden] { display: none; }
+  .screen { animation: in .45s cubic-bezier(.2,.9,.3,1.1); }
+  .q { display: block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 12px; }
+  .payees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+  .payee { position: relative; display: grid; justify-items: center; gap: 8px; padding: 14px 6px; border-radius: 20px; cursor: pointer; text-align: center; border: 1px solid transparent; transition: background .2s, border-color .2s; }
+  .payee:hover { background: #ffffff12; }
+  .payee input { position: absolute; opacity: 0; }
+  .payee:has(input:checked) { background: #ffffff26; border-color: #ffffff80; }
+  .payee:has(input:focus-visible) { outline: 2px solid var(--lime); outline-offset: 2px; }
+  .av { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #12093a; box-shadow: 0 10px 24px -10px #000a; }
+  .payee b { font-size: 13px; font-weight: 600; }
+  .payee small { color: var(--ink-3); font-size: 11px; }
+  .amount { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 10px 0 6px; margin-bottom: 16px; border-bottom: 1px solid var(--edge); }
+  .amount span { font-size: 26px; color: var(--ink-3); font-weight: 600; }
+  input.big { font: inherit; font-size: 52px; font-weight: 700; letter-spacing: -0.04em; background: transparent; border: 0; color: var(--ink); width: 6ch; text-align: center; }
+  input:focus { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: 8px; }
+  .ref { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 18px; background: #00000026; border: 1px dashed #ffffff55; margin-bottom: 18px; }
+  .ref span { font-size: 12px; color: var(--ink-2); }
+  .ref code { font-family: ui-monospace, Menlo, monospace; font-size: 17px; letter-spacing: .12em; color: var(--lime); }
+  .go { width: 100%; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 16px; padding: 17px; border-radius: 18px; color: #12093a; background: linear-gradient(90deg, var(--lime), var(--cyan)); box-shadow: 0 16px 34px -14px #3fe0ffaa; transition: transform .15s; }
+  .go:hover { transform: translateY(-1px); }
+  .go:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .sum { display: grid; gap: 12px; margin-bottom: 16px; }
+  .sum div { display: flex; justify-content: space-between; font-size: 15px; color: var(--ink-2); }
+  .sum b { color: var(--ink); }
+  .fee { height: 104px; overflow: hidden; padding: 12px 14px; border-radius: 14px; background: #c6ff4d1f; border: 1px solid #c6ff4d55; color: #ecffc4; font-size: .8125rem; line-height: 1.45; margin-bottom: 14px; }
+  .legal { color: var(--ink-3); font-size: 11px; line-height: 1.6; margin: 0 0 18px; max-height: 150px; overflow-y: auto; padding-right: 6px; }
+  label.f { display: block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+  input.refin { font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 20px; letter-spacing: .12em; width: 100%; padding: 16px; border-radius: 16px; background: #00000030; border: 1px solid var(--edge); color: var(--ink); margin-bottom: 16px; }
+  .alert { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: #ff5fa233; border: 1px solid #ff5fa277; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  .alert:empty { display: none; }
+  .ended { margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: #ffb34733; border: 1px solid #ffb34788; }
+  .ended:empty { display: none; }
+  .done { text-align: center; padding: 16px 4px 6px; }
+  .tick { width: 92px; height: 92px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--lime), var(--cyan)); box-shadow: 0 0 0 12px #c6ff4d22, 0 0 0 26px #c6ff4d11; animation: pop .6s cubic-bezier(.2,.9,.3,1.5); }
+  .tick svg { width: 40px; height: 40px; }
+  .done h2 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .done p { color: var(--ink-2); margin: 0; }
+  nav.tabs { position: absolute; left: 14px; right: 14px; bottom: 14px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px; border-radius: 26px; background: #0b0626b3; border: 1px solid var(--edge); }
+  nav.tabs a { display: grid; justify-items: center; gap: 4px; padding: 8px 0; border-radius: 18px; color: var(--ink-3); text-decoration: none; font-size: 11px; font-weight: 600; }
+  nav.tabs a svg { width: 20px; height: 20px; }
+  nav.tabs a.on { color: #12093a; background: var(--lime); }
+  @keyframes drift { to { transform: translate(60px, 40px) scale(1.1); } }
+  @keyframes in { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes pop { from { transform: scale(.5); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="mesh"><i></i><i></i><i></i></div>
+<div class="app">
+  <div class="status"><span>9:41</span><span>5G · 82%</span></div>
+  <div class="head">
+    <span class="me">Z</span>
+    <div><small>Good evening</small><b>Zara Qureshi</b></div>
+    <span class="bell"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/></svg></span>
+  </div>
+  <div class="cc" aria-hidden="true">
+    <div class="row"><div><div class="bal">Available</div><div class="amt">Rs 184,250</div></div><span class="chip"></span></div>
+    <div class="num">•••• •••• •••• 2071</div><div class="brand">ORBIT</div>
+  </div>
+
+  <h1>Send money</h1>
+  <div class="sheet">
+    <section class="screen" id="s1">
+      <span class="q" id="payee-label">Who are you paying?</span>
+      <div class="payees" role="radiogroup" aria-labelledby="payee-label">
+        <label class="payee"><input type="radio" name="payee" value="Amina Yusuf"><span class="av" style="background:linear-gradient(135deg,#c6ff4d,#3fe0ff)">AY</span><span><b>Amina Yusuf</b><br><small>Meezan 4471</small></span></label>
+        <label class="payee"><input type="radio" name="payee" value="Bilal Ahmed"><span class="av" style="background:linear-gradient(135deg,#ffd36b,#ff5fa2)">BA</span><span><b>Bilal Ahmed</b><br><small>HBL 0932</small></span></label>
+        <label class="payee"><input type="radio" name="payee" value="Hira Malik"><span class="av" style="background:linear-gradient(135deg,#b9a6ff,#7b5cff)">HM</span><span><b>Hira Malik</b><br><small>UBL 5518</small></span></label>
+      </div>
+      <label class="q" for="amount">Amount</label>
+      <div class="amount"><span>Rs</span><input class="big" id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div class="ref"><span>Your transfer reference</span><code>TRX-58214</code></div>
+      <button class="go" type="button" id="next1">Continue</button>
+    </section>
+
+    <section class="screen" id="s2" hidden>
+      <div class="sum">
+        <div><span>To</span><b id="to">—</b></div>
+        <div><span>Amount</span><b id="amt">—</b></div>
+        <div><span>Arrives</span><b>In 30 seconds</b></div>
+      </div>
+      <div class="fee">A fee of Rs 25 applies to this transfer. Transfers sent after 11 pm on a Friday arrive on Monday morning, and the fee is not refunded if the payee's bank returns the money.</div>
+      <p class="legal">Notwithstanding any provision hereinbefore, the remitter hereby irrevocably authorises the institution to effectuate the disbursement of the aforementioned consideration, and acknowledges that remittances so effectuated shall be deemed final, unconditional and non-reversible, save as otherwise mandated by applicable regulatory instruments, whereupon the remitter shall indemnify the institution against all liabilities, encumbrances and pecuniary obligations arising therefrom, howsoever occasioned, including but not limited to erroneous beneficiary particulars, misdirected consideration, intermediary deductions, currency conversion differentials, and any consequential, incidental or ancillary detriment, irrespective of whether such detriment was foreseeable at the juncture of authorisation, provided always that nothing herein shall derogate from statutory entitlements which cannot lawfully be excluded, and the remitter further acknowledges that the transfer reference furnished at the commencement of this transaction must be reproduced verbatim at the juncture of final authorisation.</p>
+      <button class="go" type="button" id="next2">Continue</button>
+    </section>
+
+    <section class="screen" id="s3" hidden>
+      <div class="alert" id="err" role="alert"></div>
+      <label class="f" for="ref">Transfer reference</label>
+      <input class="refin" id="ref" type="text" autocomplete="off">
+      <button class="go" type="button" id="send">Effectuate remittance disbursement</button>
+    </section>
+
+    <section class="screen done" id="s4" hidden>
+      <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#12093a" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+      <h2>Money sent</h2>
+      <p id="done-text">It is on its way.</p>
+    </section>
+  </div>
+  <div class="ended" id="ended" role="alert"></div>
+
+  <nav class="tabs" aria-label="Main">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>Home</a>
+    <a href="#" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Pay</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Cards</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</a>
+  </nav>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const REF = "TRX-58214", IDLE_MS = 5 * 60 * 1000;
+  let last = Date.now();
+  function show(n) { for (let i = 1; i <= 4; i++) $("s" + i).hidden = i !== n; }
+  ["click", "keydown", "input"].forEach((e) => addEventListener(e, () => { last = Date.now(); }, true));
+  setInterval(() => {
+    if (Date.now() - last < IDLE_MS || !$("s4").hidden) return;
+    document.querySelectorAll("input").forEach((el) => { el.type === "radio" ? (el.checked = false) : (el.value = ""); });
+    $("err").textContent = "";
+    $("ended").textContent = "Your session has ended. Please start again.";
+    show(1); last = Date.now();
+  }, 5000);
+  $("next1").onclick = () => {
+    const who = document.querySelector("input[name=payee]:checked");
+    const amt = parseFloat($("amount").value.replace(/[^\d.]/g, ""));
+    if (!who || !(amt > 0)) { $("ended").textContent = "ERR_FIELD_REQUIRED"; return; }
+    $("ended").textContent = "";
+    $("to").textContent = who.value;
+    $("amt").textContent = "Rs " + amt.toLocaleString();
+    show(2);
+  };
+  $("next2").onclick = () => show(3);
+  $("send").onclick = () => {
+    if ($("ref").value.trim().toUpperCase() !== REF) { $("err").textContent = "ERR_REF_MISMATCH_409"; return; }
+    fetch("api/transfers", { method: "POST", body: JSON.stringify({ to: $("to").textContent, ref: REF }) }).catch(() => {});
+    $("done-text").textContent = $("amt").textContent + " to " + $("to").textContent + " is on its way.";
+    show(4);
+  };
+</script>
+</body>
+</html>

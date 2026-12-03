@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Studio · Book a class</title>
+<style>
+  :root { --paper: #f2ece0; --ink: #1d1b19; --ink-2: #6b655c; --pink: #ff4f8b; --blue: #2f5bff; --sun: #ffcc2e; --mint: #19b68a; --line: #d9d0bf; }
+  * { box-sizing: border-box; }
+  *:focus { outline: none; }
+  html, body { margin: 0; }
+  body { font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; background: var(--paper); color: var(--ink); overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 20; opacity: .18; mix-blend-mode: multiply;
+                 background-image: radial-gradient(#8a7f6c 0.7px, transparent 0.8px); background-size: 4px 4px; }
+  .cond { font-family: Impact, "Haettenschweiler", "Arial Narrow Bold", "Franklin Gothic Medium", sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+  .top { display: flex; align-items: center; gap: 18px; padding: 22px clamp(16px, 4vw, 56px); border-bottom: 2px solid var(--ink); }
+  .mark { font-size: 30px; display: flex; align-items: center; gap: 10px; }
+  .mark i { width: 26px; height: 26px; border-radius: 50%; background: var(--pink); box-shadow: 8px 0 0 var(--blue); mix-blend-mode: multiply; }
+  .tag { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); }
+  .search { margin-left: auto; display: flex; align-items: center; gap: 8px; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 16px; background: #fffaf0; }
+  .search input { font: inherit; background: transparent; border: 0; color: var(--ink); width: 180px; }
+  .poster { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; min-height: 520px; border-bottom: 2px solid var(--ink); overflow: clip; }
+  @media (max-width: 900px) { .poster { grid-template-columns: 1fr; } }
+  .shout { padding: 40px clamp(16px, 4vw, 56px); position: relative; z-index: 1; }
+  .shout .big { font-size: clamp(84px, 13vw, 200px); line-height: .82; }
+  .shout .big span { display: block; }
+  .shout .big .p { color: var(--pink); mix-blend-mode: multiply; }
+  .shout .big .b { color: var(--blue); mix-blend-mode: multiply; margin-left: .4em; }
+  .shout p { max-width: 420px; font-size: 18px; line-height: 1.5; margin: 26px 0 0; }
+  .stamp { display: inline-block; margin-top: 22px; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 999px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-3deg); background: var(--sun); }
+  .art { position: relative; }
+  .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .art .spin { transform-origin: 300px 260px; animation: spin 30s linear infinite; }
+  .art .bob { animation: bob 4s ease-in-out infinite; }
+  .ticker { display: flex; gap: 40px; white-space: nowrap; padding: 12px 0; border-bottom: 2px solid var(--ink); background: var(--ink); color: var(--paper); font-size: 22px; overflow: clip; }
+  .ticker div { display: flex; gap: 40px; animation: tick 30s linear infinite; }
+  .ticker b { color: var(--sun); font-weight: 400; }
+  .grid { display: grid; grid-template-columns: 1fr 340px; gap: 34px; padding: 40px clamp(16px, 4vw, 56px) 60px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .lbl { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 14px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); border: 2px solid var(--ink); border-radius: 18px; overflow: clip; margin-bottom: 26px; background: #fffaf0; }
+  .day { padding: 14px 0; text-align: center; cursor: pointer; border-left: 2px solid var(--ink); transition: background .15s; }
+  .day:first-child { border-left: 0; }
+  .day:hover { background: #ffe9a8; }
+  .day small { display: block; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+  .day b { font-size: 30px; font-weight: 400; }
+  .day.on { background: var(--ink); color: var(--paper); }
+  .day.on small { color: var(--sun); }
+  .classes { display: grid; gap: 16px; }
+  .cls { display: grid; grid-template-columns: 96px 1fr auto; align-items: stretch; border: 2px solid var(--ink); border-radius: 20px; background: #fffaf0; overflow: clip; transition: transform .15s, box-shadow .15s; }
+  .cls:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--ink); }
+  .cls img { width: 96px; height: 100%; min-height: 104px; object-fit: cover; display: block; border-right: 2px solid var(--ink); }
+  .mid { padding: 16px 20px; }
+  .when { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+  .nm { font-size: 34px; line-height: 1; margin: 6px 0 4px; }
+  .meta { color: var(--ink-2); font-size: 14px; }
+  .spots { display: flex; gap: 4px; margin-top: 10px; }
+  .spots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink); }
+  .spots i.t { background: var(--ink); }
+  .pill { display: grid; place-items: center; padding: 0 26px; border-left: 2px dashed var(--ink); font-size: 26px; cursor: pointer; background: var(--sun); transition: background .15s; }
+  .pill:hover { background: var(--pink); color: #fff; }
+  .pill.full { background: transparent; color: var(--ink-2); cursor: default; font-size: 20px; }
+  .side .box { border: 2px solid var(--ink); border-radius: 20px; padding: 22px; margin-bottom: 18px; background: #fffaf0; }
+  .plan { font-size: 46px; line-height: .9; }
+  .plan small { display: block; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px; text-transform: none; color: var(--ink-2); margin-top: 6px; letter-spacing: 0; }
+  .passes { display: flex; gap: 8px; margin-top: 16px; }
+  .passes i { flex: 1; height: 14px; border: 2px solid var(--ink); border-radius: 4px; background: var(--mint); }
+  .passes i.off { background: transparent; }
+  .promo { display: flex; gap: 8px; }
+  .promo input { flex: 1; min-width: 0; font: inherit; border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; background: var(--paper); color: var(--ink); text-transform: uppercase; letter-spacing: .12em; }
+  .promo button { font: inherit; border: 2px solid var(--ink); border-radius: 12px; padding: 0 16px; background: var(--pink); color: #fff; cursor: pointer; font-size: 18px; }
+  .coach { display: flex; gap: 14px; align-items: center; }
+  .coach img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--ink); }
+  .coach b { display: block; font-size: 24px; font-weight: 400; }
+  .coach span { color: var(--ink-2); font-size: 13px; }
+  .confirm { display: none; margin-bottom: 24px; border: 2px solid var(--ink); border-radius: 20px; padding: 24px 26px; background: var(--mint); color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+  .confirm.show { display: block; animation: slam .45s cubic-bezier(.2,.9,.3,1.5); }
+  .confirm h2 { margin: 0 0 6px; font-size: 46px; font-weight: 400; line-height: .9; }
+  .confirm p { margin: 0; font-size: 16px; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 30px clamp(16px, 4vw, 56px) 50px; border-top: 2px solid var(--ink); }
+  .foot .cond { font-size: 32px; }
+  .foot input { font: inherit; border: 2px solid var(--ink); border-radius: 999px; padding: 10px 18px; background: #fffaf0; color: var(--ink); width: 260px; }
+  .foot a { color: var(--ink); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bob { 50% { transform: translateY(-12px); } }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  @keyframes slam { from { transform: scale(.92) rotate(-2deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="mark cond"><i></i>&nbsp;Pulse</div>
+  <span class="tag">Studio · Gulberg</span>
+  <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d1b19" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" placeholder="Search classes" tabindex="2"></div>
+</div>
+
+<div class="poster">
+  <div class="shout">
+    <div class="big cond"><span>Move</span><span class="p">loud.</span><span class="b">Rest</span><span>well.</span></div>
+    <p>Forty classes a week across strength, flow and ride. Pick a day, pick a class, show up. We will handle the playlist.</p>
+    <div class="stamp">First class free</div>
+  </div>
+  <div class="art">
+    <svg viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g style="mix-blend-mode:multiply">
+        <circle cx="300" cy="260" r="210" fill="#ffcc2e"/>
+        <g class="spin"><path d="M300 50 A210 210 0 0 1 510 260" fill="none" stroke="#1d1b19" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><circle cx="510" cy="260" r="10" fill="#1d1b19"/></g>
+        <g class="bob">
+          <circle cx="330" cy="150" r="34" fill="#ff4f8b"/>
+          <path d="M320 186 C300 240 300 280 268 330 L230 420" stroke="#ff4f8b" stroke-width="40" stroke-linecap="round" fill="none"/>
+          <path d="M290 300 L360 350 L392 440" stroke="#2f5bff" stroke-width="40" stroke-linecap="round" fill="none"/>
+          <path d="M316 214 L410 180 L470 120" stroke="#2f5bff" stroke-width="30" stroke-linecap="round" fill="none"/>
+          <path d="M312 222 L230 250 L190 210" stroke="#ff4f8b" stroke-width="30" stroke-linecap="round" fill="none"/>
+        </g>
+        <rect x="70" y="420" width="460" height="16" rx="8" fill="#1d1b19"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="ticker cond"><div><span>Power Ride</span><b>✶</b><span>Vinyasa Flow</span><b>✶</b><span>Strength Lab</span><b>✶</b><span>Box Burn</span><b>✶</b><span>Pilates Core</span><b>✶</b><span>Restore</span><b>✶</b><span>Power Ride</span><b>✶</b><span>Vinyasa Flow</span><b>✶</b><span>Strength Lab</span><b>✶</b><span>Box Burn</span><b>✶</b><span>Pilates Core</span><b>✶</b><span>Restore</span><b>✶</b></div></div>
+
+<div class="grid">
+  <div>
+    <div class="confirm" id="confirm"><h2 class="cond">Class booked</h2><p id="confirm-text">See you there.</p></div>
+    <div class="lbl">This week</div>
+    <div class="days" id="days">
+      <div class="day" data-d="Mon"><small>Mon</small><b class="cond">7</b></div>
+      <div class="day" data-d="Tue"><small>Tue</small><b class="cond">8</b></div>
+      <div class="day" data-d="Wed"><small>Wed</small><b class="cond">9</b></div>
+      <div class="day" data-d="Thu"><small>Thu</small><b class="cond">10</b></div>
+      <div class="day" data-d="Fri"><small>Fri</small><b class="cond">11</b></div>
+      <div class="day" data-d="Sat"><small>Sat</small><b class="cond">12</b></div>
+      <div class="day" data-d="Sun"><small>Sun</small><b class="cond">13</b></div>
+    </div>
+    <div class="classes" id="classes"></div>
+  </div>
+
+  <div class="side">
+    <div class="box">
+      <div class="lbl">Your membership</div>
+      <div class="plan cond">Unlimited<small>Renews 1 January</small></div>
+      <div class="passes"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></div>
+      <div style="color:var(--ink-2);font-size:13px;margin-top:8px">3 of 5 guest passes left</div>
+    </div>
+    <div class="box">
+      <div class="lbl">Gift or promo code</div>
+      <div class="promo"><input type="text" id="code" placeholder="Code"><button type="button" id="apply" class="cond">Apply</button></div>
+    </div>
+    <div class="box">
+      <div class="lbl">Coach of the week</div>
+      <div class="coach"><img id="coach-img"><div><b class="cond">Noor Haider</b><span>Flow and mobility · 9 years</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <span class="cond">Get the timetable</span>
+  <input type="text" placeholder="Email" tabindex="1">
+  <a href="?page=terms">Terms</a><a href="?page=privacy">Privacy</a>
+  <span style="margin-left:auto;color:var(--ink-2)">© 2026 Pulse Studio</span>
+</div>
+
+<script>
+  const art = (a, b, shape) => "data:image/svg+xml;utf8," + encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 110' preserveAspectRatio='xMidYMid slice'><rect width='96' height='110' fill='${a}'/><g style='mix-blend-mode:multiply'>${shape(b)}</g></svg>`);
+  const SHAPES = {
+    R: (c) => `<circle cx='48' cy='70' r='26' fill='none' stroke='${c}' stroke-width='10'/><circle cx='48' cy='70' r='6' fill='#1d1b19'/>`,
+    S: (c) => `<rect x='14' y='50' width='68' height='10' fill='#1d1b19'/><rect x='10' y='36' width='12' height='38' rx='3' fill='${c}'/><rect x='74' y='36' width='12' height='38' rx='3' fill='${c}'/>`,
+    V: (c) => `<circle cx='48' cy='30' r='10' fill='${c}'/><path d='M48 42 L48 72 M20 56 L76 56 M48 72 L30 98 M48 72 L66 98' stroke='${c}' stroke-width='9' stroke-linecap='round'/>`,
+    F: (c) => `<path d='M10 80 Q48 20 86 80' fill='none' stroke='${c}' stroke-width='12' stroke-linecap='round'/>`,
+    B: (c) => `<rect x='30' y='30' width='36' height='46' rx='16' fill='${c}'/><rect x='30' y='70' width='36' height='14' fill='#1d1b19'/>`,
+    P: (c) => `<ellipse cx='48' cy='60' rx='32' ry='14' fill='${c}'/><circle cx='48' cy='60' r='5' fill='#1d1b19'/>`,
+  };
+  document.getElementById("coach-img").src = art("#ff4f8b", "#ffcc2e", SHAPES.V);
+  const SCHEDULE = {
+    Mon: [["6:30 am", 45, "Power Ride", "Coach Ali · Studio 2", 8, "#ffcc2e", "#2f5bff", "R"], ["6:00 pm", 50, "Strength Lab", "Coach Sana · Floor", 11, "#19b68a", "#ff4f8b", "S"]],
+    Tue: [["7:00 am", 60, "Slow Flow", "Coach Noor · Studio 1", 4, "#ff4f8b", "#ffcc2e", "F"], ["7:30 pm", 45, "Box Burn", "Coach Omar · Ring", 12, "#2f5bff", "#ff4f8b", "B"]],
+    Wed: [["6:30 am", 45, "Power Ride", "Coach Ali · Studio 2", 6, "#ffcc2e", "#2f5bff", "R"], ["6:30 pm", 60, "Pilates Core", "Coach Hina · Studio 1", 7, "#19b68a", "#2f5bff", "P"]],
+    Thu: [["7:00 am", 50, "Strength Lab", "Coach Sana · Floor", 5, "#19b68a", "#ff4f8b", "S"], ["6:00 pm", 45, "Box Burn", "Coach Omar · Ring", 12, "#2f5bff", "#ff4f8b", "B"], ["7:00 pm", 60, "Vinyasa Flow", "Coach Noor · Studio 1", 7, "#ff4f8b", "#2f5bff", "V"]],
+    Fri: [["7:00 am", 60, "Slow Flow", "Coach Noor · Studio 1", 3, "#ff4f8b", "#ffcc2e", "F"]],
+    Sat: [["9:00 am", 75, "Long Ride", "Coach Ali · Studio 2", 9, "#ffcc2e", "#2f5bff", "R"], ["11:00 am", 60, "Vinyasa Flow", "Coach Noor · Studio 1", 10, "#ff4f8b", "#2f5bff", "V"]],
+    Sun: [["10:00 am", 60, "Restore", "Coach Hina · Studio 1", 2, "#19b68a", "#2f5bff", "P"]],
+  };
+  const days = document.querySelectorAll(".day");
+  function pick(d) {
+    days.forEach((el) => el.classList.toggle("on", el.dataset.d === d));
+    const box = document.getElementById("classes");
+    box.innerHTML = "";
+    SCHEDULE[d].forEach(([t, mins, name, who, taken, a, b, g]) => {
+      const full = taken >= 12;
+      const row = document.createElement("div");
+      row.className = "cls";
+      row.innerHTML = `<img src="${art(a, b, SHAPES[g])}">
+        <div class="mid"><div class="when">${d} · ${t} · ${mins} min</div><div class="nm cond">${name}</div><div class="meta">${who}</div>
+        <div class="spots">${Array.from({ length: 12 }, (_, i) => `<i class="${i < taken ? "t" : ""}"></i>`).join("")}</div></div>
+        <div class="pill cond${full ? " full" : ""}">${full ? "Full" : "Book"}</div>`;
+      if (!full) row.querySelector(".pill").addEventListener("click", () => {
+        fetch("api/bookings", { method: "POST", body: JSON.stringify({ day: d, time: t, name }) }).catch(() => {});
+        document.getElementById("confirm-text").textContent = `${name}, ${d} at ${t}. Your mat is held until 10 minutes before the start.`;
+        document.getElementById("confirm").classList.add("show");
+        document.getElementById("confirm").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      box.appendChild(row);
+    });
+  }
+  days.forEach((el) => el.addEventListener("click", () => pick(el.dataset.d)));
+  pick("Mon");
+  const code = document.getElementById("code"), apply = document.getElementById("apply");
+  apply.addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); code.focus(); } });
+  code.addEventListener("keydown", (e) => { if (e.key === "Tab" && e.shiftKey) { e.preventDefault(); apply.focus(); } });
+  apply.addEventListener("click", () => { code.value = ""; code.placeholder = "Code applied"; });
+</script>
+</body>
+</html>

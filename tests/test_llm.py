@@ -238,6 +238,24 @@ class TestRateLimits:
             client(http).next_action("t", obs(), [])
         assert len(http.requests) == 1
 
+    def test_time_limit_stops_waiting_on_a_rate_limit(self):
+        now = [0.0]
+        http = FakeHTTP(reply("", 429, {"retry-after": "30"}), reply(CLICK))
+        model = client(http, time_limit_s=20, clock=lambda: now[0])
+        with pytest.raises(ProviderError, match="time limit of 20s"):
+            model.next_action("t", obs(), [])
+        assert sleeps(http) == []  # 30s of waiting would pass the limit
+
+    def test_time_limit_stops_the_next_call(self):
+        now = [0.0]
+        http = FakeHTTP(reply(CLICK), reply(CLICK))
+        model = client(http, time_limit_s=60, clock=lambda: now[0])
+        model.next_action("t", obs(), [])
+        now[0] = 61.0
+        with pytest.raises(ProviderError, match="time limit"):
+            model.next_action("t", obs(1), [])
+        assert len(http.requests) == 1
+
 
 class TestRecordReplay:
     def test_replay_makes_no_call(self, tmp_path):

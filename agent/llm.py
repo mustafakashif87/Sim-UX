@@ -13,8 +13,11 @@ only ever sees the Observation and its own history.
 Free tiers fail in two ways, and neither may count against a page: a rate
 limit (HTTP 429) is retried with backoff, honouring `Retry-After`; anything
 that cannot be retried raises `ProviderError`, which the loop records as
-`aborted_provider`. With `cache_dir` every live reply is recorded by request
-hash, and `replay=True` serves a recorded run with no network call.
+`aborted_provider`. `time_limit_s` caps a run's time from when the client is
+made: once it is up, the next call or retry raises `ProviderError` instead of
+waiting, so a rate-limited run cannot hold an API worker for long. With
+`cache_dir` every live reply is recorded by request hash, and `replay=True`
+serves a recorded run with no network call.
 """
 
 import functools
@@ -180,10 +183,12 @@ class LLMClient:
         max_invalid: int = 2,
         max_wait_s: float = 60.0,
         timeout_s: float = 60.0,
+        time_limit_s: float | None = None,
         max_tokens: int | None = 300,
         reasoning_effort: str | None = None,
         post: Post | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
     ):
         if provider not in PROVIDERS:
             raise ValueError(f"unknown provider {provider!r}; choose from {sorted(PROVIDERS)}")
@@ -206,6 +211,9 @@ class LLMClient:
         self._reasoning_effort = reasoning_effort
         self._post = post or functools.partial(_urllib_post, timeout=timeout_s)
         self._sleep = sleep
+        self._clock = clock
+        self._time_limit_s = time_limit_s
+        self._deadline = clock() + time_limit_s if time_limit_s else None
 
     @classmethod
     def from_env(cls, env_file: Path = ENV_FILE, **kwargs) -> "LLMClient":
@@ -273,6 +281,10 @@ class LLMClient:
             cached.write_text(json.dumps(entry, indent=1) + "\n", encoding="utf-8")
         return content
 
+    def _check_time_left(self, wait: float) -> None:
+        if self._deadline is not None and self._clock() + wait > self._deadline:
+            raise ProviderError(f"run time limit of {self._time_limit_s:.0f}s reached")
+
     def _call(self, request: dict) -> str:
         # Cloudflare in front of Groq rejects urllib's default User-Agent (error 1010).
         headers = {"Content-Type": "application/json", "User-Agent": "simux/0.1"}
@@ -281,6 +293,7 @@ class LLMClient:
         body = json.dumps(request).encode()
         delay = 2.0
         for attempt in range(1, self._max_attempts + 1):
+            self._check_time_left(0)
             try:
                 status, reply_headers, raw = self._post(self._url, headers, body)
             except OSError as e:  # connection refused, timeout, DNS
@@ -296,6 +309,7 @@ class LLMClient:
             if wait > self._max_wait_s:  # a daily quota, not a per-minute limit
                 raise ProviderError(f"HTTP {status}: retry after {wait:.0f}s; quota spent")
             if attempt < self._max_attempts:
+                self._check_time_left(wait)
                 self._sleep(wait)
                 delay *= 2
         raise ProviderError(f"HTTP {status} after {self._max_attempts} attempts")

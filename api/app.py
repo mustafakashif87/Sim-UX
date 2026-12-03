@@ -20,7 +20,10 @@ Endpoints (spec: Delivery, Live interface):
 The API holds the LLM key (`LLM_*` variables or the repo's `.env`); the browser
 never sees it. Each run drives a real Chromium, so runs go through a small
 worker pool (`SIMUX_WORKERS`, default 1) and a short queue (`SIMUX_MAX_QUEUED`,
-default 10); a full queue answers 429 rather than spending model calls. Logs go
+default 10); a full queue answers 429 rather than spending model calls. A
+persona run that passes `SIMUX_RUN_TIME_LIMIT` seconds (default 600; the longest
+evaluation run took about 360) ends as `aborted_provider` at its next model
+call instead of waiting out a rate limit, so it frees its worker. Logs go
 to `SIMUX_LOGS` (default `logs/api/`), so a finished run can still be read
 after a restart. Allowed browser origins: `SIMUX_CORS_ORIGINS`, comma-separated.
 Pasted HTML runs offline; URL runs need `SIMUX_ALLOW_URLS=1`, since the
@@ -56,6 +59,7 @@ from agent.tasks import check_public_url, load_entries
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LOGS = ROOT / "logs" / "api"
 DEFAULT_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+RUN_TIME_LIMIT_S = "600"
 
 # What the loop writes to run.json when it ends (agent.loop.RunStatus), plus
 # `failed` for a run that broke before the loop could log anything.
@@ -122,7 +126,10 @@ def live_runner(req: RunRequest, run_id: str, logs: Path) -> None:
     from agent.run import execute
 
     explore = req.mode == "explore"
-    model = LLMClient.from_env(cache_dir=logs / "llm-cache")
+    model = LLMClient.from_env(
+        cache_dir=logs / "llm-cache",
+        time_limit_s=float(os.environ.get("SIMUX_RUN_TIME_LIMIT", RUN_TIME_LIMIT_S)),
+    )
     if req.page:
         execute(
             req.page,

@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "runs": 28,
+    "excluded": 18,
+    "recall": 0.0,
+    "found_recall": 0.0,
+    "precision": 0.6,
+    "false_positive_rate": 0.0,
+    "citation_validity": 1.0,
+    "mean_steps": 10.9,
+    "mean_seconds": 83.62,
+    "stable_bugs": 0,
+    "attributed_bugs": 0,
+    "found_bugs": 0,
+    "bugs": 1
+  },
+  "bugs": [
+    {
+      "bug": "B36",
+      "signal": "data_lost_on_timeout",
+      "rates": {
+        "persona_buggy": [
+          3,
+          4
+        ],
+        "baseline_buggy": [
+          0,
+          2
+        ],
+        "persona_clean": [
+          0,
+          4
+        ]
+      },
+      "triggered": [
+        4,
+        4
+      ],
+      "detected_given_trigger": [
+        3,
+        4
+      ],
+      "stable": false,
+      "attributed": false,
+      "found": false,
+      "forced": [
+        0,
+        0
+      ]
+    }
+  ]
+}

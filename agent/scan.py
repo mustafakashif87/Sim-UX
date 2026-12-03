@@ -54,6 +54,13 @@ KEYBOARD = {
     ),
 }
 
+# Severity on Nielsen's 1-4 scale, as persona findings have it (grounding.severity):
+# axe's impact maps across; a keyboard trap or an unreachable control blocks a
+# keyboard user (4); a heuristic check is friction (2). Lists are most severe first.
+AXE_SEVERITY = {"critical": 4, "serious": 3, "moderate": 2, "minor": 1}
+KEYBOARD_SEVERITY = 4
+HEURISTIC_SEVERITY = 2
+
 # Each check returns the elements (as a person would name them) that break it.
 # `when` is a page-level condition: an empty list means it passed.
 HEURISTICS_JS = r"""() => {
@@ -175,6 +182,7 @@ def check_page(page: Page) -> dict:
         {
             "rule": v["id"],
             "impact": v.get("impact"),
+            "severity": AXE_SEVERITY.get(v.get("impact"), 1),
             "help": v["help"],
             "help_url": v["helpUrl"],
             "criteria": wcag_criteria(v["tags"]),
@@ -186,6 +194,7 @@ def check_page(page: Page) -> dict:
         }
         for v in result["violations"]
     ]
+    axe.sort(key=lambda v: -v["severity"])
     facts = page.evaluate(HEURISTICS_JS)
     links = facts.pop("links")
     heuristics = [
@@ -194,6 +203,7 @@ def check_page(page: Page) -> dict:
             "criterion": crit,
             "title": title,
             "fix": fix,
+            "severity": HEURISTIC_SEVERITY,
             "elements": facts[check][:5],
             "count": len(facts[check]),
         }
@@ -205,6 +215,7 @@ def check_page(page: Page) -> dict:
             "check": issue.signal,
             "criterion": KEYBOARD[issue.signal][0],
             "title": KEYBOARD[issue.signal][1],
+            "severity": KEYBOARD_SEVERITY,
             "elements": issue.labels[:5],
         }
         for issue in sweep(page)

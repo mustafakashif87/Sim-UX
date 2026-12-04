@@ -7,7 +7,7 @@ Model: groq/openai/gpt-oss-120b. Every run is counted; k/n per condition.
 | B18 | `mis_tap_consequence` | 2/3 | 0/3 | 0/3 | 2/3 | 2/2 | no | no |
 | B19 | `target_too_small` | 1/2 | 0/2 | 0/2 | 1/2 | 1/1 | no | no |
 
-- Runs: 24 (9 excluded: provider or harness failure)
+- Runs: 32 (17 excluded: provider or harness failure)
 - Recall, found (stable on buggy, silent on clean): 0.0 (0/2)
 - Recall, attributed to the persona (baseline silent too): 0.0 (0/2)
 - Precision (expected signal / all persona findings): 0.5

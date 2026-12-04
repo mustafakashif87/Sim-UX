@@ -8,7 +8,7 @@ Model: groq/openai/gpt-oss-120b. Every run is counted; k/n per condition.
 | B14 | `non_semantic_control` | 4/4 | 4/4 | 0/4 | 4/4 | 4/4 | yes | no |
 | B15 | `no_structure` | 4/4 | 0/4 | 0/3 | 4/4 | 4/4 | yes | yes |
 
-- Runs: 44 (9 excluded: provider or harness failure)
+- Runs: 52 (17 excluded: provider or harness failure)
 - Recall, found (stable on buggy, silent on clean): 1.0 (3/3)
 - Recall, attributed to the persona (baseline silent too): 0.667 (2/3)
 - Precision (expected signal / all persona findings): 1.0

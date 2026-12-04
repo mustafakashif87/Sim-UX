@@ -1,0 +1,6 @@
+run_id,persona,bug,page,condition,seed,status,steps,seconds,signals,expected_signal,detected,perturbations,triggered,quotes_generated,quotes_verified,model_id,log_dir,error
+20261204T011248Z-power_user-9e9c38,power_user,B34,quickadd-a.html,persona_buggy,1,aborted_provider,0,0.7,,no_enter_submit,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261204T011248Z-power_user-9e9c38,HTTP 429: retry after 188s; quota spent
+20261204T011248Z-power_user-587480,power_user,B34,quickadd-a.html,persona_buggy,1,aborted_provider,0,0.6,,no_enter_submit,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261204T011248Z-power_user-587480,HTTP 429: retry after 75s; quota spent
+20261204T011249Z-power_user-206600,power_user,B34,quickadd-a.html,persona_buggy,1,aborted_provider,0,0.6,,no_enter_submit,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261204T011249Z-power_user-206600,HTTP 429: retry after 182s; quota spent
+20261204T011250Z-power_user-580ecb,power_user,B34,quickadd-a.html,persona_buggy,1,aborted_provider,1,48.5,,no_enter_submit,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261204T011250Z-power_user-580ecb,HTTP 429: retry after 232s; quota spent
+20261204T011338Z-power_user-61fe63,power_user,B34,quickadd-a.html,persona_buggy,1,aborted_provider,0,0.6,,no_enter_submit,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261204T011338Z-power_user-61fe63,HTTP 429: retry after 150s; quota spent

@@ -1,0 +1,85 @@
+{
+  "summary": {
+    "runs": 31,
+    "excluded": 6,
+    "recall": 0.0,
+    "found_recall": 1.0,
+    "precision": 0.444,
+    "false_positive_rate": 0.5,
+    "citation_validity": 1.0,
+    "mean_steps": 7.68,
+    "mean_seconds": 46.38,
+    "stable_bugs": 2,
+    "attributed_bugs": 0,
+    "found_bugs": 2,
+    "bugs": 2
+  },
+  "bugs": [
+    {
+      "bug": "B26",
+      "signal": "timeout_no_warning",
+      "rates": {
+        "persona_buggy": [
+          5,
+          5
+        ],
+        "baseline_buggy": [
+          5,
+          5
+        ],
+        "persona_clean": [
+          0,
+          5
+        ]
+      },
+      "triggered": [
+        5,
+        5
+      ],
+      "detected_given_trigger": [
+        5,
+        5
+      ],
+      "stable": true,
+      "attributed": false,
+      "found": true,
+      "forced": [
+        0,
+        0
+      ]
+    },
+    {
+      "bug": "B27",
+      "signal": "state_lost_on_reload",
+      "rates": {
+        "persona_buggy": [
+          3,
+          3
+        ],
+        "baseline_buggy": [
+          2,
+          2
+        ],
+        "persona_clean": [
+          0,
+          5
+        ]
+      },
+      "triggered": [
+        3,
+        3
+      ],
+      "detected_given_trigger": [
+        3,
+        3
+      ],
+      "stable": true,
+      "attributed": false,
+      "found": true,
+      "forced": [
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+run_id,persona,bug,page,condition,seed,status,steps,seconds,signals,expected_signal,detected,perturbations,triggered,quotes_generated,quotes_verified,model_id,log_dir,error
+20261203T161112Z-habitual-80028a,habitual,B32,settings-b.html,persona_clean,1,aborted_provider,0,0.6,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161112Z-habitual-80028a,HTTP 429: retry after 238s; quota spent
+20261203T161113Z-habitual-a1c3bd,habitual,B32,settings-b.html,persona_clean,1,succeeded,6,20.6,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161113Z-habitual-a1c3bd,
+20261203T161133Z-habitual-7f9647,habitual,B33,store-a.html,persona_buggy,1,succeeded,3,14.7,inconsistent_navigation,inconsistent_navigation,1,,1,2,2,groq/openai/gpt-oss-120b,runs/20261203T161133Z-habitual-7f9647,
+20261203T161148Z-habitual-ec8003,habitual,B33,store-a.html,baseline_buggy,1,succeeded,3,14.2,,inconsistent_navigation,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161148Z-habitual-ec8003,
+20261203T161202Z-habitual-8267f0,habitual,B33,store-b.html,persona_clean,1,succeeded,3,16.5,,inconsistent_navigation,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161202Z-habitual-8267f0,
+20261203T161230Z-habitual-3f6003,habitual,B32,settings-b.html,persona_clean,2,succeeded,6,38.3,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161230Z-habitual-3f6003,
+20261203T161309Z-habitual-8ebbf1,habitual,B33,store-a.html,persona_buggy,2,succeeded,3,12.6,inconsistent_navigation,inconsistent_navigation,1,,1,2,2,groq/openai/gpt-oss-120b,runs/20261203T161309Z-habitual-8ebbf1,
+20261203T161321Z-habitual-3d295e,habitual,B33,store-a.html,baseline_buggy,2,succeeded,3,15.4,,inconsistent_navigation,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161321Z-habitual-3d295e,
+20261203T161337Z-habitual-1aa490,habitual,B33,store-b.html,persona_clean,2,succeeded,3,14.7,,inconsistent_navigation,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161337Z-habitual-1aa490,
+20261203T161353Z-habitual-784e96,habitual,B32,settings-a.html,baseline_buggy,3,succeeded,6,43.4,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161353Z-habitual-784e96,
+20261203T161437Z-habitual-947074,habitual,B32,settings-b.html,persona_clean,3,succeeded,6,31.7,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161437Z-habitual-947074,
+20261203T161508Z-habitual-687143,habitual,B33,store-a.html,persona_buggy,3,succeeded,3,5.5,inconsistent_navigation,inconsistent_navigation,1,,1,2,2,groq/openai/gpt-oss-120b,runs/20261203T161508Z-habitual-687143,
+20261203T161514Z-habitual-d19c56,habitual,B33,store-a.html,baseline_buggy,3,succeeded,3,17.4,,inconsistent_navigation,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161514Z-habitual-d19c56,
+20261203T161531Z-habitual-45452b,habitual,B33,store-b.html,persona_clean,3,succeeded,3,11.9,,inconsistent_navigation,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161531Z-habitual-45452b,
+20261203T161545Z-habitual-bafd4b,habitual,B32,settings-a.html,baseline_buggy,4,succeeded,6,33.9,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261203T161545Z-habitual-bafd4b,
+20261204T012045Z-habitual-f6cc5f,habitual,B32,settings-a.html,persona_buggy,1,aborted_provider,1,35.2,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261204T012045Z-habitual-f6cc5f,HTTP 429: retry after 290s; quota spent
+20261204T012121Z-habitual-4ac942,habitual,B32,settings-a.html,persona_buggy,1,aborted_provider,1,1.8,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261204T012121Z-habitual-4ac942,HTTP 429: retry after 329s; quota spent
+20261204T012122Z-habitual-c8376c,habitual,B32,settings-a.html,persona_buggy,1,aborted_provider,0,0.5,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261204T012122Z-habitual-c8376c,HTTP 429: retry after 97s; quota spent
+20261204T012123Z-habitual-779870,habitual,B32,settings-a.html,persona_buggy,1,aborted_provider,0,0.5,,inconsistent_identification,0,,1,0,0,groq/openai/gpt-oss-120b,runs/20261204T012123Z-habitual-779870,HTTP 429: retry after 139s; quota spent

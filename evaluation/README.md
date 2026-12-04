@@ -14,6 +14,32 @@ new detectors needs those logs: `python -m agent.evaluate ... --rescore`.
 `run_evals.sh` reruns P2, P3 and the P4 to P14 smoke runs until done, waiting
 out spent quotas.
 
+## 2026-12-04-p4-p14 (in progress)
+
+The full 5-seed evaluation of P4 to P14 (5 seeds × 3 conditions, from `main`
+at 2646f98, `groq/openai/gpt-oss-120b`), replacing the one-seed smoke rows.
+A snapshot: 239 of 360 runs kept so far; the rest wait on Groq quota.
+Rerunning `evaluation/run_evals_full_p4_p14.sh` resumes it.
+
+| Persona | Runs kept | Found (stable, silent on clean) | Attributed |
+| --- | --- | --- | --- |
+| skimmer | 45/45 | B23, B24, B25 | none (baseline finds them too) |
+| touch_imprecise | 30/30 | none: B18, B19 detected 1 of 5 | none |
+| low_vision_zoom | 39/45 | B20, B21, B22 | none |
+| screen_reader | 35/45 | B13, B15 | B13, B15 |
+| interrupted | 25/30 | B26, B27 | none |
+| slow_network | 24/30 | B28 | none |
+| help_seeker | 21/30 | B30, B31 | B31 |
+| habitual | 14/30 | B33 | B33 |
+| keyboard_only | 6/30 | B16 (1 run) | B16 |
+| power_user | 0/30 | | |
+| older_adult | 0/15 | | |
+
+No false alarms in any clean-page run so far. B14 has no kept runs yet:
+Groq's JSON mode rejects its replies with HTTP 400, which counts as a
+provider failure. Not final: quote these only once each persona is 45/45 or
+30/30 (15/15 for older_adult).
+
 ## 2026-11-25-p1-slips
 
 P1 rerun (60 runs, 5 seeds, same model) after the change that hides the

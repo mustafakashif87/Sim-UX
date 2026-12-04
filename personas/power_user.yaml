@@ -1,6 +1,8 @@
 # P13 Expert power user. Catalogue: "P13 Expert power user".
 # Step cap = ceil(optimal_steps x 1.5) for tasks with optimal_steps in
 # tasks.yaml (max_steps otherwise); every run also gets a KLM time estimate.
+# Submits from the keyboard: a click on a button while focus is in a text
+# field is done as Enter there (once per run), the accelerator an expert uses.
 id: power_user
 perception:
   filters: [full_tree]
@@ -11,4 +13,7 @@ memory:
   history_turns: 6
   max_steps: 20
   max_steps_factor: 1.5
+perturbation:
+  seed: 1234
+  enter_submit_rate: 1.0
 task_types: [complete_form, bulk_task]

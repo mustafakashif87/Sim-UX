@@ -108,8 +108,12 @@ def help_unreachable(run: RunLog) -> Finding | None:
 
 def help_inconsistent(run: RunLog) -> Finding | None:
     """Across the screens of one flow, the help control moves in reading
-    order or disappears (WCAG 3.2.6)."""
+    order or disappears (WCAG 3.2.6), for a persona that turns to help when
+    stuck (its runs log help evidence)."""
     from agent.behaviour import is_help
+
+    if not any("help" in e for e in run.entries):
+        return None
 
     positions: dict[tuple, float | None] = {}
     first_step: dict[tuple, int] = {}
@@ -142,9 +146,18 @@ def _clicked_name(run: RunLog, step) -> str | None:
     return next((n.name for n in walk(_tree(run, step.step)) if n.ref == ex.ref), None)
 
 
+def _expects_sameness(run: RunLog) -> bool:
+    """The persona carries what it learned on the first screen to the next
+    (P12's prior knowledge): a change it meets is a broken expectation."""
+    return run.meta.get("prior_knowledge") is not None
+
+
 def inconsistent_identification(run: RunLog) -> Finding | None:
     """Controls that send the same request (method and URL) carry different
-    names on different screens (WCAG 3.2.4). Slipped clicks do not count."""
+    names on different screens, for a persona that expects sameness
+    (WCAG 3.2.4). Slipped clicks do not count."""
+    if not _expects_sameness(run):
+        return None
     names: dict[tuple, set] = defaultdict(set)
     steps: dict[tuple, list] = defaultdict(list)
     by_step = {s.step: s for s in run.steps}
@@ -164,7 +177,9 @@ def inconsistent_identification(run: RunLog) -> Finding | None:
 
 def inconsistent_navigation(run: RunLog) -> Finding | None:
     """The links of a navigation landmark come in a different order on a
-    later screen (WCAG 3.2.3)."""
+    later screen, for a persona that expects sameness (WCAG 3.2.3)."""
+    if not _expects_sameness(run):
+        return None
     orders: dict[str, tuple] = {}
     for i in range(len(run.observations)):
         for nav in (n for n in walk(_tree(run, i)) if n.role == "navigation"):

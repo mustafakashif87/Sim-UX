@@ -147,6 +147,8 @@ def _run(
         "task": task.id,
         "critical_text": task.critical_text,
         "optimal_steps": task.optimal_steps,
+        # P12's learned expectation, for the consistency detectors
+        "prior_knowledge": persona.memory.prior_knowledge,
         "page": page_name,
         "seed": perturber.seed,
         "model_id": model.model_id,
@@ -269,7 +271,7 @@ def _run(
                     notes = [f"That action was not possible: {reason}."]
                 else:
                     boxes = (evidence or {}).get("page", {}).get("boxes")
-                    perturbed = perturber.apply(action, refs, boxes, habit.learned)
+                    perturbed = perturber.apply(action, refs, boxes, habit.learned, focused_ref)
                     server.before_click()
                     result = _execute(page, perturbed, refs)
                     perturbed = _impatient_retry(page, perturbed, refs, server, retry_rng, persona)
@@ -408,13 +410,15 @@ def _title(page: Page) -> str | None:
 class Server:
     """Answers the task's submission endpoint as the Environment's network
     would: at once by default; after `latency_ms` (held, so the persona sees
-    the page while it waits); or not at all, failing at `fail_rate` from a
-    seeded draw. Held requests are answered at the start of the first step
-    after they fall due, and all of them when the run ends."""
+    the page while it waits); or not at all: the first `fail_first`
+    submissions, then each at `fail_rate` from a seeded draw. Held requests
+    are answered at the start of the first step after they fall due, and all
+    of them when the run ends."""
 
     def __init__(self, network, seed: int):
         self.latency_s = network.latency_ms / 1000
         self.fail_rate = network.fail_rate
+        self.fail_first = network.fail_first
         self._rng = random.Random(f"network-{seed}")
         self._held: list[tuple[float, object]] = []
         self.failed = 0
@@ -426,7 +430,7 @@ class Server:
 
     def answer(self, route) -> None:
         self.sent += 1
-        if self.fail_rate and self._rng.random() < self.fail_rate:
+        if self.sent <= self.fail_first or (self.fail_rate and self._rng.random() < self.fail_rate):
             self.failed += 1
             route.abort("failed")
         elif self.latency_s:

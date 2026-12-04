@@ -15,11 +15,15 @@ Mistakes follow Reason's error taxonomy (spec: P1 Error-prone user):
 | back_press    | slip  | any but back      | a back press happens instead            |
 | mis_tap       | slip  | click, with boxes | lands on the nearest neighbour, or misses |
 | capture       | slip  | click, with habit | goes to the control at the habitual spot  |
+| enter_submit  | habit | click on a button, focus in a field | Enter there instead, once |
 
-`mis_tap` (P6) needs the targets' bounding boxes, which the loop passes for
-extension personas. Its chance grows as the target shrinks:
-p = min(cap, base_rate * 44 / smaller side in CSS px) (Fitts's law; 44 px is
-the platform guideline size). `impatient_retry` (P10) depends on what the
+`mis_tap` (P6, P14) needs the targets' bounding boxes, which the loop passes
+for extension personas. Its chance follows FFitts law (Bi, Li and Zhai, CHI
+2013): touch points fall around the aim with Gaussian spread sigma, so a
+w x h target is hit with probability erf(w / (2 sqrt2 sigma)) *
+erf(h / (2 sqrt2 sigma)), and missed otherwise, capped at `mis_tap_cap`.
+`enter_submit` (P13) is an expert's accelerator: submit from the keyboard,
+and reach for the pointer only after Enter did nothing. `impatient_retry` (P10) depends on what the
 page did after the click, so the loop applies it (agent/loop.py).
 
 At most one mistake per step, because a StepRecord has one `perturbation`.
@@ -28,6 +32,7 @@ so each mistake fires at exactly its configured rate among the actions it
 applies to.
 """
 
+import math
 import random
 import re
 from dataclasses import dataclass
@@ -42,8 +47,9 @@ DOUBLE_SUBMIT = "double_submit"
 BACK_PRESS = "back_press"
 MIS_TAP = "mis_tap"
 CAPTURE = "capture"
+ENTER_SUBMIT = "enter_submit"
+TEXT_FIELDS = {"textbox", "searchbox", "spinbutton", "combobox"}
 IMPATIENT_RETRY = "impatient_retry"
-GUIDELINE_PX = 44
 
 
 @dataclass(frozen=True)
@@ -68,17 +74,28 @@ class Perturber:
         self.config = config
         self.seed = config.seed if seed is None else seed
         self._rng = random.Random(self.seed)
+        self._enter_tried = False
 
     def apply(
-        self, action: Action, refs: RefMap, boxes: dict | None = None, habit: dict | None = None
+        self,
+        action: Action,
+        refs: RefMap,
+        boxes: dict | None = None,
+        habit: dict | None = None,
+        focused: str | None = None,
     ) -> Perturbed:
         """`boxes` maps refs to [x, y, width, height] (extension runs only);
-        `habit` is P12's learned control: {"name", "center": [x, y]}."""
+        `habit` is P12's learned control: {"name", "center": [x, y]};
+        `focused` is the ref that has focus, if the persona can see it."""
         if action.action == "give_up":
             return Perturbed(action)
         draw = self._rng.random()
-        for name, rate in self._candidates(action, refs, boxes, habit):
+        for name, rate in self._candidates(action, refs, boxes, habit, focused):
             if draw < rate:
+                if name == ENTER_SUBMIT:
+                    self._enter_tried = True
+                    press = Action(thought=action.thought, action="press", ref=focused, key="Enter")
+                    return Perturbed(press, ENTER_SUBMIT)
                 if name == MIS_TAP:
                     return self._mis_tap(action, refs, boxes)
                 if name == CAPTURE:
@@ -93,9 +110,9 @@ class Perturber:
     def _mis_tap_rate(self, action: Action, boxes: dict | None) -> float:
         c = self.config
         box = (boxes or {}).get(action.ref)
-        if not c.mis_tap_base_rate or not box or min(box[2], box[3]) <= 0:
+        if not c.mis_tap_sigma_px or not box or min(box[2], box[3]) <= 0:
             return 0.0
-        return min(c.mis_tap_cap, c.mis_tap_base_rate * GUIDELINE_PX / min(box[2], box[3]))
+        return min(c.mis_tap_cap, ffitts_miss(box[2], box[3], c.mis_tap_sigma_px))
 
     def _mis_tap(self, action: Action, refs: RefMap, boxes: dict) -> Perturbed:
         """The tap lands on the nearest other operable element within reach,
@@ -119,16 +136,31 @@ class Perturber:
         return Perturbed(action.model_copy(update={"ref": best[2]}), MIS_TAP)
 
     def _candidates(
-        self, action: Action, refs: RefMap, boxes: dict | None = None, habit: dict | None = None
+        self,
+        action: Action,
+        refs: RefMap,
+        boxes: dict | None = None,
+        habit: dict | None = None,
+        focused: str | None = None,
     ) -> list[tuple[str, float]]:
         """The mistakes that apply to this action, in a fixed order."""
         c = self.config
         out = []
+        target = refs.get(action.ref) if action.ref else None
+        field = refs.get(focused) if focused else None
+        if (
+            action.action == "click"
+            and target is not None
+            and target.role == "button"
+            and field is not None
+            and field.role in TEXT_FIELDS
+            and not self._enter_tried
+        ):
+            out.append((ENTER_SUBMIT, c.enter_submit_rate))
         if action.action != "back":
             out.append((BACK_PRESS, c.back_press_rate))
         if action.action == "type":
             out += [(SKIP_FIELD, c.skip_field_rate), (TYPO, c.typo_rate)]
-        target = refs.get(action.ref) if action.ref else None
         if action.action == "click" and target is not None and target.role == "button":
             out.append((DOUBLE_SUBMIT, c.double_submit_rate))
         if action.action == "click":
@@ -151,6 +183,13 @@ class Perturber:
                     return Perturbed(action)  # nothing to swap, e.g. "a" or "aa"
                 return Perturbed(action.model_copy(update={"text": typed}), TYPO)
         raise ValueError(f"unknown perturbation: {name}")
+
+
+def ffitts_miss(width: float, height: float, sigma: float) -> float:
+    """Chance a touch aimed at the centre of a width x height box lands
+    outside it, for Gaussian touch spread `sigma` in each axis (FFitts law)."""
+    k = 2 * math.sqrt(2) * sigma
+    return 1 - math.erf(width / k) * math.erf(height / k)
 
 
 def _at_habit(action: Action, refs: RefMap, boxes: dict | None, habit: dict | None) -> str | None:

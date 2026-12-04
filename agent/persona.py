@@ -122,9 +122,12 @@ class Perturbation(Config):
     skip_field_rate: float = Rate
     double_submit_rate: float = Rate
     back_press_rate: float = Rate
-    # P6 mis_tap: p = min(cap, base_rate * 44 / smaller side in CSS px); the tap
-    # lands on the nearest other interactive element within reach_px, or misses.
-    mis_tap_base_rate: float = Rate
+    # P6, P14 mis_tap (FFitts law, Bi, Li and Zhai, CHI 2013): touch points
+    # spread around the aim as a Gaussian with this sigma in CSS px, so a w x h
+    # target is missed with p = 1 - erf(w / (2 sqrt2 sigma)) * erf(h / (2 sqrt2
+    # sigma)), at most `mis_tap_cap`. The tap lands on the nearest other
+    # interactive element within reach_px, or on empty space. 0 is off.
+    mis_tap_sigma_px: float = Field(default=0.0, ge=0.0)
     mis_tap_cap: float = Rate
     mis_tap_reach_px: int = Field(default=12, ge=0)
     # P12 capture slip (Norman): a click meant for one control goes to the
@@ -133,6 +136,10 @@ class Perturbation(Config):
     # P10: when a click that sent a request leaves the page unchanged, click
     # again (the slip of a user who thinks the first press did not register).
     impatient_retry_rate: float = Rate
+    # P13 accelerator habit (Card, Moran and Newell's K vs P+B): a click on a
+    # button while focus is in a text field is done as Enter in that field
+    # instead, once per run; an expert who finds Enter does nothing clicks.
+    enter_submit_rate: float = Rate
 
     @model_validator(mode="after")
     def _one_mistake_per_step(self) -> Self:
@@ -140,7 +147,11 @@ class Perturbation(Config):
         # can hit the same action must fit in one draw.
         typing = self.back_press_rate + self.skip_field_rate + self.typo_rate
         clicking = (
-            self.back_press_rate + self.double_submit_rate + self.mis_tap_cap + self.capture_rate
+            self.back_press_rate
+            + self.double_submit_rate
+            + self.mis_tap_cap
+            + self.capture_rate
+            + self.enter_submit_rate
         )
         if max(typing, clicking) > 1 + 1e-9:  # tolerance: 0.33 + 0.56 + 0.11 > 1 in floats
             raise ValueError("rates that apply to the same action add up to more than 1")
@@ -157,6 +168,9 @@ class Network(Config):
 
     latency_ms: int = Field(default=0, ge=0, le=60_000)
     fail_rate: float = Rate  # chance a submission fails (network error)
+    # The first N submissions fail whatever the draw: the connection drops,
+    # scheduled like P9's interruptions, so every run meets a failure.
+    fail_first: int = Field(default=0, ge=0, le=10)
 
 
 class Interruption(Config):
@@ -169,8 +183,10 @@ class Interruption(Config):
 
 class Environment(Config):
     """The fifth axis: what the world does to the user (persona catalogue,
-    Framework changes). Enforced in browser.py and loop.py. The baseline keeps
-    it: the world stays the same, only the persona's limits come off."""
+    Framework changes). Enforced in browser.py and loop.py. The baseline runs
+    in the default world: for a condition persona (P6, P7, P10) the condition
+    is the constraint, so attribution asks whether a user without it would
+    meet the failure too."""
 
     device: str | None = None  # a Playwright device name, e.g. "iPhone 13"
     viewport: Viewport | None = None
@@ -203,6 +219,8 @@ class Persona(Config):
     perturbation: Perturbation = Perturbation()
     environment: Environment = Environment()
     task_types: list[str] = Field(min_length=1)
+    # Set by baseline(): log the evidence its persona's detectors read.
+    log_evidence: bool = False
 
     @property
     def action_policy(self) -> ActionPolicy:
@@ -220,11 +238,13 @@ class Persona(Config):
         filters = set(self.perception.filters) - {"full_tree", "vocab_filter"}
         p = self.perturbation
         return bool(
-            filters
+            self.log_evidence
+            or filters
             or self.actions.interactive_roles_only
             or self.actions.type_focused_only
             or self.environment != Environment()
-            or p.mis_tap_base_rate
+            or p.mis_tap_sigma_px
+            or p.enter_submit_rate
             or p.impatient_retry_rate
             or p.capture_rate
             or self.actions.escalation is not None
@@ -256,9 +276,12 @@ BASELINE_KEYS = ("Tab", "Enter", "Escape")
 def baseline(persona: Persona) -> Persona:
     """The same persona with every constraint off, for the Baseline condition.
 
-    Full tree, every browser action, the whole run in memory, no perturbation
-    and twice the steps. The id and the perturbation seed stay the same, so a
-    baseline run differs from the persona run only in its constraints; the
+    Full tree, every browser action, the whole run in memory, no perturbation,
+    twice the steps and an ordinary world: a desktop window, normal text, a
+    fast reliable network, no think time and no interruptions. It logs the
+    same evidence as the persona, so a page fact the persona's detectors read
+    is in the baseline's log too and attribution is decided by behaviour, not
+    by what was logged. The id and the perturbation seed stay the same; the
     config hash changes, so the log shows which config ran.
     """
     steps = persona.memory.max_steps * BASELINE_STEP_FACTOR
@@ -270,6 +293,8 @@ def baseline(persona: Persona) -> Persona:
     }
     data["memory"] = {"history_turns": steps, "max_steps": steps}
     data["perturbation"] = {"seed": persona.perturbation.seed}  # every rate 0
+    data["environment"] = {}
+    data["log_evidence"] = persona.needs_evidence
     return Persona.model_validate(data)
 
 

@@ -1,6 +1,9 @@
 # P6 Mobile touch user. Catalogue: "P6 Mobile touch user".
 # A phone (iPhone 13 viewport, touch, mobile user agent); taps on small
-# targets can land on a neighbour or miss (mis_tap, Fitts's law).
+# targets can land on a neighbour or miss (mis_tap). Touch points spread as a
+# Gaussian with sigma 1.5 mm (FFitts law, Bi, Li and Zhai, CHI 2013), 9 CSS px
+# at the iPhone 13's ~6 CSS px per mm: a 44 px target is missed 3% of the
+# time, a 16 px one 61%.
 id: touch_imprecise
 environment:
   device: "iPhone 13"
@@ -13,7 +16,7 @@ memory:
   max_steps: 20
 perturbation:
   seed: 1234
-  mis_tap_base_rate: 0.05
-  mis_tap_cap: 0.40
+  mis_tap_sigma_px: 9
+  mis_tap_cap: 0.70
   mis_tap_reach_px: 12
 task_types: [complete_form]

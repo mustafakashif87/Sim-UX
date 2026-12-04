@@ -16,6 +16,7 @@
     <p>Total: $44.00, paid with your saved card ending 4242.</p>
     <form id="form"><button type="submit" id="pay">Pay now</button></form>
     <p id="busy" role="status"></p>
+    <p id="error" class="error" role="alert"></p>
     <div id="result"></div>
   </main>
   <script>
@@ -23,7 +24,15 @@
       e.preventDefault();
       document.getElementById('pay').disabled = true;
       document.getElementById('busy').textContent = 'Processing payment…';
-      await fetch('api/payment', { method: 'POST', body: 'order-5512' });
+      try {
+        await fetch('api/payment', { method: 'POST', body: 'order-5512' });
+      } catch (err) {
+        document.getElementById('busy').textContent = '';
+        document.getElementById('pay').disabled = false;
+        document.getElementById('error').textContent = "Payment didn't go through. Check your connection and try again.";
+        return;
+      }
+      document.getElementById('error').textContent = '';
       document.getElementById('busy').textContent = '';
       document.getElementById('form').hidden = true;
       document.getElementById('result').innerHTML = '<h2>Payment received</h2>';

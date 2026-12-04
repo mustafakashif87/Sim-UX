@@ -51,6 +51,12 @@
       }, 8 * 60 * 1000);
       timer = setTimeout(endSession, 10 * 60 * 1000);
     }
+    function restore() {
+      for (const id of ['name', 'nid']) {
+        document.getElementById(id).value = sessionStorage.getItem('app-' + id) || '';
+      }
+    }
+    restore();  // the answers survive a reload as well as a timeout
     function endSession() {
       document.getElementById('warn').innerHTML = '';
       document.getElementById('form').hidden = true;
@@ -60,9 +66,7 @@
       document.getElementById('again').addEventListener('click', () => {
         document.getElementById('ended').innerHTML = '';
         document.getElementById('form').reset();
-      for (const id of ['name', 'nid']) {
-        document.getElementById(id).value = sessionStorage.getItem('app-' + id) || '';
-      }
+        restore();
         document.getElementById('form').hidden = false;
         arm();
       });

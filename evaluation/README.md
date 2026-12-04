@@ -14,6 +14,36 @@ new detectors needs those logs: `python -m agent.evaluate ... --rescore`.
 `run_evals.sh` reruns P2, P3 and the P4 to P14 smoke runs until done, waiting
 out spent quotas.
 
+## 2026-12-04-p4-p14-final
+
+The final P4 to P14 evaluation (5 seeds × 3 conditions, from `main` at
+cb2a514, `groq/openai/gpt-oss-120b`), on the code from `fix/persona-quality`
+(PR #121). **A snapshot taken at 18:00 on 4 Dec while the runs continue:
+163 of 360 runs kept**; the rest wait on Groq quota. Rerunning
+`evaluation/run_evals_full_p4_p14.sh` resumes it into `eval-runs/final-<persona>`.
+Runs a provider cut short (HTTP 429) are listed in `runs.csv` as
+`aborted_provider` and excluded from every rate.
+
+| Persona | Runs kept | Found (stable, silent on clean) | Attributed |
+| --- | --- | --- | --- |
+| keyboard_only | 30/30 | B16, B17 | B16, B17 |
+| interrupted | 30/30 | B26, B27 | B26, B27 |
+| slow_network | 30/30 | B28, B29 | B28, B29 |
+| screen_reader | 35/45 | B13, B14, B15 | B13, B15 |
+| help_seeker | 19/30 | B30, B31 | B30, B31 |
+| touch_imprecise | 15/30 | not yet stable (B18 2/3, B19 1/2 seeds) | |
+| habitual | 4/30 | B32 (1 seed) | B32 |
+| low_vision_zoom | 0/45 | | |
+| skimmer | 0/45 | | |
+| power_user | 0/30 | | |
+| older_adult | 0/15 | | |
+
+No false alarms: no clean-page run so far reported its bug's signal. B14 is
+found but not attributed: the baseline also stalls on the `div` picker,
+which is missing from the accessibility tree, so the page fact shows without
+the persona. Not final: quote a row only once its
+persona is 45/45 or 30/30 (15/15 for older_adult).
+
 ## 2026-12-04-p4-p14 (superseded)
 
 **Do not quote these numbers.** A review of the runs on 4 Dec found faults

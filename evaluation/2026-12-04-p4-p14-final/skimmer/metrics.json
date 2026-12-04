@@ -1,0 +1,18 @@
+{
+  "summary": {
+    "runs": 9,
+    "excluded": 9,
+    "recall": null,
+    "found_recall": null,
+    "precision": null,
+    "false_positive_rate": null,
+    "citation_validity": null,
+    "mean_steps": null,
+    "mean_seconds": null,
+    "stable_bugs": 0,
+    "attributed_bugs": 0,
+    "found_bugs": 0,
+    "bugs": 0
+  },
+  "bugs": []
+}

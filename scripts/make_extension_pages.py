@@ -362,13 +362,14 @@ def invoice(bug):
     return body, script, style, HEADER
 
 
-# B21 profile: a fixed cookie banner covers the lower 40% (P7 focus_obscured)
+# B21 profile: a fixed 180 px cookie banner covers 70% of the zoomed window,
+# a quarter of a desktop one (P7 focus_obscured)
 def profile(bug):
     if bug:
         banner = """    <div class="cookies">We use cookies to keep you signed in and to remember your basket.
       By using SimShop you agree to this.</div>
 """
-        style = "    .cookies { position: fixed; left: 0; right: 0; bottom: 0; height: 70vh; background: #222; color: #fff; padding: 12px; }\n"
+        style = "    .cookies { position: fixed; left: 0; right: 0; bottom: 0; height: 180px; background: #222; color: #fff; padding: 12px; }\n"
     else:
         banner = """    <div class="cookies">We use cookies to keep you signed in and to remember your basket.
       By using SimShop you agree to this.</div>
@@ -720,12 +721,21 @@ def payment(bug):
     <p>Total: $44.00, paid with your saved card ending 4242.</p>
     <form id="form"><button type="submit" id="pay">Pay now</button></form>
     <p id="busy" role="status"></p>
+    <p id="error" class="error" role="alert"></p>
     <div id="result"></div>
   </main>
 """
     script = f"""    document.getElementById('form').addEventListener('submit', async (e) => {{
       e.preventDefault();
-{start}      await fetch('api/payment', {{ method: 'POST', body: 'order-5512' }});
+{start}      try {{
+        await fetch('api/payment', {{ method: 'POST', body: 'order-5512' }});
+      }} catch (err) {{
+        document.getElementById('busy').textContent = '';
+        document.getElementById('pay').disabled = false;
+        document.getElementById('error').textContent = "Payment didn't go through. Check your connection and try again.";
+        return;
+      }}
+      document.getElementById('error').textContent = '';
       document.getElementById('busy').textContent = '';
       document.getElementById('form').hidden = true;
       document.getElementById('result').innerHTML = '<h2>Payment received</h2>';
@@ -783,7 +793,7 @@ def upload(bug):
 # B26 application: a 10-minute inactivity timeout with no warning, answers lost (P9)
 def application(bug):
     if bug:
-        warn, ended, restore = "", "All your answers have been cleared.", ""
+        warn, ended, restore, restore_fn = "", "All your answers have been cleared.", "", ""
     else:
         warn = """      warnTimer = setTimeout(() => {
         document.getElementById('warn').innerHTML =
@@ -795,9 +805,13 @@ def application(bug):
       }, 8 * 60 * 1000);
 """
         ended = "Your answers are saved."
-        restore = """      for (const id of ['name', 'nid']) {
+        restore = "        restore();\n"
+        restore_fn = """    function restore() {
+      for (const id of ['name', 'nid']) {
         document.getElementById(id).value = sessionStorage.getItem('app-' + id) || '';
       }
+    }
+    restore();  // the answers survive a reload as well as a timeout
 """
     save = "" if bug else "        sessionStorage.setItem('app-' + e.target.id, e.target.value);\n"
     body = """  <main>
@@ -826,7 +840,7 @@ def application(bug):
       clearTimeout(timer); clearTimeout(warnTimer);
 {warn}      timer = setTimeout(endSession, 10 * 60 * 1000);
     }}
-    function endSession() {{
+{restore_fn}    function endSession() {{
       document.getElementById('warn').innerHTML = '';
       document.getElementById('form').hidden = true;
       document.getElementById('ended').innerHTML =

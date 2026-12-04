@@ -230,11 +230,15 @@ class LLMClient:
 
     def next_action(self, task: str, observation: Observation, history: list) -> Action:
         messages = build_messages(task, observation, history)
+        budget = self._max_tokens
         for _ in range(self._max_invalid + 1):
-            content = self._complete(messages, max_tokens=self._max_tokens)
+            content = self._complete(messages, max_tokens=budget)
             try:
                 return parse_action(content)
             except ValidationError as e:
+                # An empty or cut-off reply usually means the reasoning used
+                # up the budget, so the retry gets twice as many tokens.
+                budget = budget * 2 if budget else budget
                 problem = "; ".join(err["msg"] for err in e.errors())
                 messages = [
                     *messages,
@@ -303,6 +307,14 @@ class LLMClient:
                     return json.loads(raw)["choices"][0]["message"]["content"] or ""
                 except (ValueError, KeyError, IndexError, TypeError) as e:
                     raise ProviderError(f"unexpected reply shape: {raw[:200]!r}") from e
+            if status == 400 and b"json_validate_failed" in raw:
+                # The provider's JSON mode rejected the model's reply. That is
+                # an invalid reply, not a provider failure: next_action sends
+                # it back with the error, as for any other invalid reply.
+                try:
+                    return json.loads(raw)["error"].get("failed_generation") or ""
+                except (ValueError, KeyError, AttributeError):
+                    return ""
             if status not in RETRY_STATUS and status != 0:
                 raise ProviderError(f"HTTP {status}: {raw[:200].decode(errors='replace')}")
             wait = _retry_after(reply_headers) or delay

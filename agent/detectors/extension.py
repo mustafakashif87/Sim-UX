@@ -42,6 +42,22 @@ def _tree(run: RunLog, i: int) -> list[Node]:
     return parse_snapshot(text) if text else []
 
 
+def _limited_view(run: RunLog, i: int) -> bool:
+    """The persona saw less than the whole page at observation `i`: its
+    filters (window, viewport, skim) left something out. A page fact only
+    costs a user who cannot take in the whole page at once, so the
+    baseline, which reads the full tree, is not affected by it."""
+    full = run.full_trees[i] if i < len(run.full_trees) else None
+    return bool(full) and i < len(run.observations) and run.observations[i].tree != full
+
+
+def _unseen(run: RunLog, i: int, text: str) -> bool:
+    """`text` is on the page at observation `i` but not in what the persona
+    was shown."""
+    full = run.full_trees[i] if i < len(run.full_trees) else None
+    return bool(full) and text in full and text not in run.observations[i].tree
+
+
 def _facts(run: RunLog) -> list[tuple[int, dict]]:
     return [(i, f) for i, f in enumerate(run.facts) if f]
 
@@ -60,6 +76,9 @@ def _texts_outside_live(nodes: list[Node], live: bool = False) -> set[str]:
 # text, call to action, headings) report whether or not the persona finished:
 # the fact is in the log either way. Severity says which: 4 when the task was
 # blocked, 2 when the persona got through with friction (grounding.severity).
+# A persona's own facts (status, structure, buried text, call to action,
+# headings, focus indicator) also need the persona's limit to be in play:
+# a limited view, or a keyboard move. The baseline logs the same facts.
 
 # --- P4 screen reader ----------------------------------------------------------
 
@@ -70,7 +89,7 @@ def status_not_announced(run: RunLog) -> Finding | None:
     sent = sorted({s.step for s in run.submissions})
     for k in sent:
         before, after = _tree(run, k), _tree(run, k + 1)
-        if not before or not after:
+        if not before or not after or not _limited_view(run, k + 1):
             continue
         if _texts_outside_live(after) - _texts_outside_live(before):
             return make_finding(run, "status_not_announced", [k])
@@ -93,9 +112,10 @@ def _pointer_only(run: RunLog, signal: str) -> Finding | None:
 
 
 def no_structure(run: RunLog) -> Finding | None:
-    """No headings and no landmarks to move by (WCAG 1.3.1, 2.4.1)."""
+    """No headings and no landmarks to move by, for a persona that reads
+    the page a part at a time (WCAG 1.3.1, 2.4.1)."""
     nodes = _tree(run, 0)
-    if not nodes:
+    if not nodes or not _limited_view(run, 0):
         return None
     if any(n.role == "heading" or n.role in LANDMARKS for n in walk(nodes)):
         return None
@@ -122,9 +142,16 @@ def image_only_info(run: RunLog) -> Finding | None:
 
 
 def focus_not_visible(run: RunLog) -> Finding | None:
-    """Focus sat on an element with no visible indicator (WCAG 2.4.7)."""
+    """A key press moved focus to an element with no visible indicator
+    (WCAG 2.4.7). A click also focuses, but a pointer user knows where they
+    clicked; only keyboard focus needs the indicator."""
+    by_key = {
+        s.step + 1
+        for s in run.steps
+        if s.executed_action is not None and s.executed_action.action == "press"
+    }
     for i, f in _facts(run):
-        if f.get("focus_visible") is False:
+        if i in by_key and f.get("focus_visible") is False:
             return make_finding(run, "focus_not_visible", [i])
     return None
 
@@ -237,7 +264,7 @@ def key_info_buried(run: RunLog) -> Finding | None:
     """The task's critical text starts past the words a skimmer reads in its
     node (WCAG 2.4.6)."""
     critical = run.meta.get("critical_text")
-    if not critical:
+    if not critical or not _unseen(run, 0, critical):
         return None
     for n in walk(_tree(run, 0)):
         text = n.text or ""
@@ -249,9 +276,9 @@ def key_info_buried(run: RunLog) -> Finding | None:
 
 def cta_below_fold(run: RunLog) -> Finding | None:
     """The control named by the task's critical text starts below the first
-    viewport (Nielsen #8)."""
+    viewport, so the persona's first look did not include it (Nielsen #8)."""
     critical = run.meta.get("critical_text")
-    if not critical or not run.facts or not run.facts[0]:
+    if not critical or not run.facts or not run.facts[0] or not _unseen(run, 0, critical):
         return None
     f = run.facts[0]
     for n in walk(_tree(run, 0)):
@@ -272,7 +299,9 @@ GENERIC_HEADING = re.compile(
 
 def headings_not_descriptive(run: RunLog) -> Finding | None:
     """Two or more section headings name no topic ("Section 1", "More info",
-    "Other") (WCAG 2.4.6)."""
+    "Other"), for a persona whose view cut the text under them (WCAG 2.4.6)."""
+    if not _limited_view(run, 0):
+        return None
     vague = [
         n
         for n in walk(_tree(run, 0))

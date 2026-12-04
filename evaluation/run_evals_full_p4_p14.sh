@@ -11,7 +11,8 @@
 # second copy from running at the same time.
 #
 # Spec: persona|output folder|extra arguments. P2 and P3 get the full 5-seed
-# protocol; P4 to P14 get a smoke run (1 seed, buggy and clean pages).
+# protocol. P4 to P14 run the full protocol into final-<persona> (the code
+# from fix/persona-quality; the older full-<persona> folders are superseded).
 cd "$(dirname "$0")/.." || exit 1
 PY="${PY:-python}"
 OUT="${OUT:-eval-runs}"
@@ -26,7 +27,7 @@ FULL="--seeds 5"
 EVALS=()
 for p in screen_reader keyboard_only touch_imprecise low_vision_zoom skimmer \
          interrupted slow_network help_seeker habitual power_user older_adult; do
-  EVALS+=("$p|full-$p|$FULL")
+  EVALS+=("$p|final-$p|$FULL")
 done
 
 for pass in $(seq 1 80); do

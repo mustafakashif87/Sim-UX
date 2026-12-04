@@ -19,7 +19,9 @@ memory:
 perturbation:
   seed: 1234
   typo_rate: 0.10
-  mis_tap_base_rate: 0.05
-  mis_tap_cap: 0.25
+  # Our assumption, labelled in the report: P6's FFitts model with a third
+  # more spread (2 mm), for age-related loss of motor precision.
+  mis_tap_sigma_px: 12
+  mis_tap_cap: 0.40
   mis_tap_reach_px: 8
 task_types: [complete_form, multi_step_form]

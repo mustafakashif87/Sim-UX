@@ -1,11 +1,14 @@
 # P10 Slow-connection user. Catalogue: "P10 Slow-connection user".
-# Submissions take 3 s and one in five fails; a press that shows no change
-# while the request waits is pressed again (impatient_retry).
+# Submissions take 3 s; the connection drops on the first one (scheduled,
+# like P9's interruptions, so every run meets a failure) and one in five
+# fails after that. A press that shows no change while the request waits is
+# pressed again (impatient_retry).
 id: slow_network
 environment:
   network:
     latency_ms: 3000
     fail_rate: 0.2
+    fail_first: 1
 perception:
   filters: [full_tree]
 actions:

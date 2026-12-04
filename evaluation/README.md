@@ -14,7 +14,20 @@ new detectors needs those logs: `python -m agent.evaluate ... --rescore`.
 `run_evals.sh` reruns P2, P3 and the P4 to P14 smoke runs until done, waiting
 out spent quotas.
 
-## 2026-12-04-p4-p14 (in progress)
+## 2026-12-04-p4-p14 (superseded)
+
+**Do not quote these numbers.** A review of the runs on 4 Dec found faults
+fixed on `fix/persona-quality` before the final P4 to P14 evaluation: the
+baseline logged page facts only for personas with a non-default environment
+(so B13, B15, B31 and B33 looked attributed when the baseline had simply
+logged nothing); the clean `application-b.html` lost its answers on reload, a
+real data loss that `data_lost_on_timeout` reported on all 5 clean runs
+(the "no false alarms" line below counted only each bug's own signal); P10's
+connection never actually failed in a B29 run, though the runs counted as
+triggered; P6's linear mis-tap model missed B18 and B19's tiny targets too
+rarely; P13 never pressed Enter, so B34 could not show; B14 never ran
+(Groq JSON-mode HTTP 400). The rows are kept as a record of the old code.
+
 
 The full 5-seed evaluation of P4 to P14 (5 seeds × 3 conditions, from `main`
 at 2646f98, `groq/openai/gpt-oss-120b`), replacing the one-seed smoke rows.

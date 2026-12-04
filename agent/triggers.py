@@ -12,6 +12,9 @@ the mistake had its effect:
 - duplicate_submission: a doubled press (double_submit or impatient_retry)
   on a click that sent a request.
 - no_way_back: a back press happened (the slip or the model's own).
+- target_too_small, mis_tap_consequence: a mis-tap happened.
+- network_failure_silent: a submission failed.
+- no_enter_submit: Enter was pressed in a text field.
 - Every other signal needs no mistake: every run counts.
 
 Read from the run log only, so `evaluate --rescore` recomputes it.
@@ -31,6 +34,17 @@ def triggered(signal: str, run: RunLog) -> bool:
     if signal == "duplicate_submission":
         sent = {s.step for s in run.submissions}
         return any(s.perturbation in DOUBLE_PRESSES and s.step in sent for s in run.steps)
+    if signal in ("target_too_small", "mis_tap_consequence"):
+        return any(s.perturbation == "mis_tap" for s in run.steps)
+    if signal == "network_failure_silent":
+        return any((n or {}).get("failed", 0) for n in run.network)
+    if signal == "no_enter_submit":
+        return any(
+            s.executed_action is not None
+            and s.executed_action.action == "press"
+            and s.executed_action.key == "Enter"
+            for s in run.steps
+        )
     if signal == "no_way_back":
         return any(
             s.executed_action is not None and s.executed_action.action == "back" for s in run.steps

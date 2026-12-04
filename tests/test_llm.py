@@ -199,6 +199,22 @@ class TestOutput:
         assert client(http).next_action("t", obs(), []).ref == "e2"
         assert "needs a ref" in http.requests[1][2]["messages"][-1]["content"]
 
+    def test_json_mode_rejection_is_an_invalid_reply(self):
+        # Groq's JSON mode answers 400 json_validate_failed when the model's
+        # reply is not JSON (often empty: reasoning used the whole budget).
+        error = {"error": {"code": "json_validate_failed", "failed_generation": ""}}
+        rejected = (400, {}, json.dumps(error).encode())
+        http = FakeHTTP(rejected, reply(CLICK))
+        assert client(http, max_tokens=300).next_action("t", obs(), []).ref == "e2"
+        retry = http.requests[1][2]
+        assert retry["messages"][-1]["content"].startswith("Invalid reply:")
+        assert retry["max_tokens"] == 600  # the retry gets twice the budget
+
+    def test_other_400s_still_end_the_run(self):
+        http = FakeHTTP((400, {}, b'{"error": {"code": "model_not_found"}}'))
+        with pytest.raises(ProviderError, match="HTTP 400"):
+            client(http).next_action("t", obs(), [])
+
     def test_invalid_every_time_aborts(self):
         http = FakeHTTP(*[reply("nope")] * 3)
         with pytest.raises(ProviderError, match="no valid action after 3"):

@@ -181,7 +181,7 @@ It is also run on SB-04 and SB-05, so the keyboard sweep and the persona can be 
 **Constraint:**
 
 - Environment: a Playwright mobile device (for example `iPhone 13`: 390×844 viewport, touch enabled, mobile user agent).
-- Perturbation `mis_tap`: when the model clicks a target whose smaller side is `s` CSS px, the tap is redirected with probability `p = min(cap, base_rate × 44 / s)`. It lands on the nearest other interactive element within `reach_px` of the target's edge; if there is none, it lands on empty space (a miss). Intended and executed targets are both logged, as with every perturbation. The seeded RNG means runs replay exactly.
+- Perturbation `mis_tap`: touch points spread around the aim as a Gaussian with σ = 1.5 mm (FFitts law: Bi, Li and Zhai, CHI 2013), 9 CSS px at the iPhone 13's ~6 CSS px per mm. A `w × h` target is missed with probability `p = min(cap, 1 − erf(w / (2√2σ)) · erf(h / (2√2σ)))`: 3% at the 44 px guideline size, 61% for a 16 px icon, 32% for an 18 px row. It lands on the nearest other interactive element within `reach_px` of the target's edge; if there is none, it lands on empty space (a miss). Intended and executed targets are both logged, as with every perturbation. The seeded RNG means runs replay exactly.
 
 ```yaml
 id: touch_imprecise
@@ -196,13 +196,13 @@ memory:
   max_steps: 20
 perturbation:
   seed: 1234
-  mis_tap_base_rate: 0.05      # at 44 px and above
-  mis_tap_cap: 0.40
+  mis_tap_sigma_px: 9          # 1.5 mm (FFitts law)
+  mis_tap_cap: 0.70
   mis_tap_reach_px: 12
 task_types: [complete_form]
 ```
 
-**Realism basis:** Fitts's law (Fitts, 1954); Parhi, Karlson and Bederson (2006), a target-size study for one-handed thumb use on small touchscreens; platform guidance (Apple's 44 pt, Material's 48 dp); and the WCAG 2.5.8 Understanding document.
+**Realism basis:** FFitts law (Bi, Li and Zhai, CHI 2013), which models touch-point spread rather than Fitts's movement time; Fitts's law (Fitts, 1954); Parhi, Karlson and Bederson (2006), a target-size study for one-handed thumb use on small touchscreens; platform guidance (Apple's 44 pt, Material's 48 dp); and the WCAG 2.5.8 Understanding document.
 
 | Signal | Detector | Type | Nielsen | WCAG 2.2 |
 | --- | --- | --- | --- | --- |
@@ -263,7 +263,7 @@ task_types: [complete_form]
 | ID | Pages | Bug | Clean version |
 | --- | --- | --- | --- |
 | B20 | `invoice-a/b` | The form is in a fixed 1000 px wide layout; "Pay" is at the far right | Responsive single column |
-| B21 | `profile-a/b` | A fixed cookie banner covers the bottom 70% of the viewport at 400% zoom, including the focused field | Banner that doesn't cover content, or can be closed |
+| B21 | `profile-a/b` | A fixed 180 px cookie banner covers the bottom 70% of the window at 400% zoom, including the focused field (a quarter of a desktop window, below the form) | Banner that doesn't cover content, or can be closed |
 | B22 | `notice-a/b` | The instruction box has a fixed height and `overflow: hidden`, so at 200% text the deadline is cut off | Height grows with content |
 
 ---
@@ -380,13 +380,15 @@ task_types: [multi_step_form]
 
 - Environment `network`: the harness adds latency to its own answer to the task's submission endpoint (it already answers it in `loop.py`), and can fail a set share of submissions (timeout or 503). Chromium network throttling (CDP `Network.emulateNetworkConditions`) is an option for whole-page slowness.
 - Perturbation `impatient_retry`: if a submit click produces **no change in the tree within `after_ms`**, the harness clicks again at `rate`. The model didn't decide this; it is the slip people make.
+- `fail_first: 1`: the connection drops on the first submission of every run, scheduled like P9's interruptions; after that, submissions fail at `fail_rate`. At 20% alone, a task with one submission meets a failure in about one run in five, too rarely to measure the page's failure handling.
 
 ```yaml
 id: slow_network
 environment:
   network:
-    submit_latency_ms: 3000
-    failure_rate: 0.2
+    latency_ms: 3000
+    fail_rate: 0.2
+    fail_first: 1
 perception:
   filters: [full_tree]
 actions:
@@ -530,6 +532,7 @@ The spec notes that #4 "can be checked deterministically, without a persona". Th
 
 - `budget: optimal_x`: each task in `tasks.yaml` gets `optimal_steps`, measured once by a scripted run on the clean page. The step cap is `ceil(optimal_steps × factor)`. The baseline keeps twice the persona's cap, as now.
 - Actions include `press` with Enter and Tab, so an expert can submit from the keyboard if the page allows it.
+- Perturbation `enter_submit` (the accelerator habit, rate 1.0): a click on a button while focus is in a text field is executed as Enter in that field, once per run. The model asked for the click; the harness does what an expert's hands do (K is cheaper than P + B in the KLM). If Enter does nothing, the next click goes through. Intended and executed actions are both logged.
 - Cost reporting: each run is also scored with a Keystroke-Level Model time estimate (K, P, H, M operators), which gives an "expert seconds" figure for the report.
 
 ```yaml
@@ -541,7 +544,10 @@ actions:
   keys: [Tab, Shift+Tab, Enter, Escape, Space]
 memory:
   history_turns: 6
-  max_steps_factor: 1.5        # proposed key; max_steps = ceil(optimal_steps × 1.5)
+  max_steps_factor: 1.5        # max_steps = ceil(optimal_steps × 1.5)
+perturbation:
+  seed: 1234
+  enter_submit_rate: 1.0
 task_types: [complete_form, bulk_task]
 ```
 
@@ -591,8 +597,8 @@ memory:
 perturbation:
   seed: 1234
   typo_rate: 0.10
-  mis_tap_base_rate: 0.05
-  mis_tap_cap: 0.25
+  mis_tap_sigma_px: 12         # our assumption: P6's spread plus a third (2 mm)
+  mis_tap_cap: 0.40
   mis_tap_reach_px: 8
 task_types: [complete_form, multi_step_form]
 ```
@@ -652,7 +658,7 @@ Criteria in **bold** are new in WCAG 2.2, which is a good point for the report's
 
 ## Changes to the evaluation protocol
 
-The spec's protocol is unchanged: 3 conditions × 5 seeds, the attribution rule, k/5 stability. Additions:
+The spec's protocol is unchanged: 3 conditions × 5 seeds, the attribution rule, k/5 stability. The baseline runs in an ordinary world (the default environment) and logs the same evidence as the persona (decided 4 Dec 2026: before, it kept the persona's environment and logged page facts only when that environment was not the default, so some "attributed" results came from a baseline that logged nothing). A run counts as triggered only when the persona's mechanism happened: a mis-tap (B18, B19), a failed submission (B29), Enter in a text field (B34). Additions:
 
 1. **Persona-versus-static comparison (P4, P5).** On SB-01 to SB-05, report a "blocks task" column alongside axe-core and the keyboard sweep: of the static violations, how many stop a persona?
 2. **Composition experiment (P14).** On B36, run each of P1 to P13 plus P14. Hypothesis: only P14 detects it.

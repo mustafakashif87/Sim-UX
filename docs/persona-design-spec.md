@@ -223,10 +223,10 @@ Each seeded page exists in two versions: **buggy** and **clean** (the same page 
 | Condition | Persona constraints | Page | What it shows |
 | --- | --- | --- | --- |
 | Persona on buggy | On | Buggy | Whether the bug is detected |
-| Baseline on buggy | Off (full tree, full memory, no perturbation, generous budget) | Buggy | Whether the constraint, not model randomness, caused the failure |
+| Baseline on buggy | Off (full tree, full memory, no perturbation, generous budget, an ordinary world: desktop window, normal text, fast reliable network, no think time or interruptions); it logs the same evidence as the persona | Buggy | Whether the constraint, not model randomness, caused the failure |
 | Persona on clean | On | Clean | False-positive rate |
 
-**Attribution rule:** a detection is attributed to the persona only when it fires in Persona on buggy, does not fire in Baseline on buggy, and does not fire in Persona on clean. For P1, the baseline uses the same seed with perturbation turned off, so the only difference is the injected mistakes.
+**Attribution rule:** a detection is attributed to the persona only when it fires in Persona on buggy, does not fire in Baseline on buggy, and does not fire in Persona on clean. For P1, the baseline uses the same seed with perturbation turned off, so the only difference is the injected mistakes. For a condition persona (P6, P7, P10) the condition is the constraint, so its baseline runs without it. A detector that reads a page fact (structure, headings, buried text, help or navigation placement) also needs the persona's own limit to be in play (a limited view, a keyboard move, help-seeking, a learned habit), so such a fact is attributed by construction; the report separates these from signals attributed by behaviour (mis-taps, network failures, interruptions, Enter, capture slips).
 
 ### Repetition and determinism
 

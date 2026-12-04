@@ -15,7 +15,7 @@ from agent.contracts import Action
 from agent.detectors import detect, load_run
 from agent.fake_model import FakeModel, click, find_ref, press, type_into
 from agent.loop import run
-from agent.persona import Persona, load_persona
+from agent.persona import Persona, baseline, load_persona
 from agent.tasks import load_seeded_bugs, load_tasks, serve
 
 BUGS = {b.id: b for b in load_seeded_bugs()}
@@ -208,11 +208,11 @@ SCENARIOS = {
     "B25": (load_persona("skimmer"), [click("Choose Family, $7 a month")]),
     # P6 Mobile touch (B18, B19): every tap is imprecise here
     "B18": (
-        forced("touch_imprecise", {"mis_tap_base_rate": 1.0, "mis_tap_cap": 1.0}),
+        forced("touch_imprecise", {"mis_tap_sigma_px": 1000, "mis_tap_cap": 1.0}),
         [click("Increase quantity"), click("Go to checkout")],
     ),
     "B19": (
-        forced("touch_imprecise", {"mis_tap_base_rate": 1.0, "mis_tap_cap": 1.0}),
+        forced("touch_imprecise", {"mis_tap_sigma_px": 1000, "mis_tap_cap": 1.0}),
         [click("Standard (free)", role="radio"), click("Pay now")],
     ),
     # P10 Slow connection (B28, B29)
@@ -294,7 +294,7 @@ SCENARIOS = {
     "B36": (
         forced(
             "older_adult",
-            {"mis_tap_base_rate": 1.0, "mis_tap_cap": 1.0, "mis_tap_reach_px": 8},
+            {"mis_tap_sigma_px": 1000, "mis_tap_cap": 1.0, "mis_tap_reach_px": 8},
         ),
         [
             type_into("Full name", "Sam Khan"),
@@ -312,6 +312,49 @@ SCENARIOS = {
 def test_detector_fires_on_buggy_only(browser, tasks, bug_id, version):
     bug = BUGS[bug_id]
     persona, script = SCENARIOS[bug_id]
+    page = bug.buggy if version == "buggy" else bug.clean
+    found, _ = findings(browser, tasks[page], persona, script)
+    assert (bug.signal in found) == (version == "buggy"), found
+
+
+# Left out: the script itself is the persona's behaviour (B16, B17: Tab
+# presses; B34: Enter), or the baseline would take another path than the
+# persona's script (B14: it may click the size <div>s; B35: its step cap is
+# twice the persona's, enough to archive ten items one by one).
+SCRIPT_IS_THE_BEHAVIOUR = {"B14", "B16", "B17", "B34", "B35"}
+BASELINE_SILENT = [b for b in SCENARIOS if int(b[1:]) >= 13 and b not in SCRIPT_IS_THE_BEHAVIOUR]
+
+
+@pytest.mark.parametrize("bug_id", BASELINE_SILENT)
+def test_baseline_is_silent_on_the_buggy_page(browser, tasks, bug_id):
+    """Attribution: the baseline (every limit off, an ordinary world, the same
+    evidence logged) doing the same thing does not meet the failure."""
+    bug = BUGS[bug_id]
+    persona, script = SCENARIOS[bug_id]
+    found, _ = findings(browser, tasks[bug.buggy], baseline(persona), script)
+    assert bug.signal not in found, found
+
+
+# The configured personas, nothing forced: their own mechanism reaches the bug.
+AS_CONFIGURED = {
+    # P10's connection drops on the first submission (fail_first)
+    "B29": (
+        load_persona("slow_network"),
+        [type_into("Meter reading", "48213"), click("Send reading")],
+    ),
+    # P13 submits with Enter even when the model asks for a click
+    "B34": (
+        load_persona("power_user"),
+        [type_into("Item name", "Kettle"), type_into("Quantity", "3"), click("Add item")],
+    ),
+}
+
+
+@pytest.mark.parametrize("bug_id", AS_CONFIGURED)
+@pytest.mark.parametrize("version", ["buggy", "clean"])
+def test_configured_persona_reaches_its_bug(browser, tasks, bug_id, version):
+    bug = BUGS[bug_id]
+    persona, script = AS_CONFIGURED[bug_id]
     page = bug.buggy if version == "buggy" else bug.clean
     found, _ = findings(browser, tasks[page], persona, script)
     assert (bug.signal in found) == (version == "buggy"), found

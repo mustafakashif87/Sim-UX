@@ -1,7 +1,7 @@
 {
   "summary": {
-    "runs": 44,
-    "excluded": 9,
+    "runs": 52,
+    "excluded": 17,
     "recall": 0.667,
     "found_recall": 1.0,
     "precision": 1.0,

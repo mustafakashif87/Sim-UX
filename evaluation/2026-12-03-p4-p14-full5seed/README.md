@@ -1,5 +1,10 @@
 # P4-P14 full 5-seed evaluation (2026-12-03)
 
+> **Superseded; do not quote these numbers.** These runs used the persona
+> code from before PR #121, which fixed faults that made several rows
+> misleading (see `evaluation/README.md`, section 2026-12-04-p4-p14). The
+> current results are in `evaluation/2026-12-04-p4-p14-final/`.
+
 The full evaluation protocol (--seeds 5, no --conditions override, matching
 P1-P3's existing runs) for the 11 extension personas, closing the gap the
 2026-11-25-rescore snapshot flagged: those personas had only run a 1-seed

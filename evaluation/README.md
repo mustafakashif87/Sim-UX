@@ -18,8 +18,10 @@ out spent quotas.
 
 The final P4 to P14 evaluation (5 seeds × 3 conditions, from `main` at
 cb2a514, `groq/openai/gpt-oss-120b`), on the code from `fix/persona-quality`
-(PR #121). **A snapshot taken at 18:00 on 4 Dec while the runs continue:
-163 of 360 runs kept**; the rest wait on Groq quota. Rerunning
+(PR #121). **Paused at 19:30 on 4 Dec with 163 of 360 runs kept**: every
+Groq account had reached its 200k tokens-per-day cap, and retrying on the
+trickle of returning quota only started runs that were cut off after a step.
+The rest run from 5 Dec. Rerunning
 `evaluation/run_evals_full_p4_p14.sh` resumes it into `eval-runs/final-<persona>`.
 Runs a provider cut short (HTTP 429) are listed in `runs.csv` as
 `aborted_provider` and excluded from every rate.
@@ -57,6 +59,7 @@ connection never actually failed in a B29 run, though the runs counted as
 triggered; P6's linear mis-tap model missed B18 and B19's tiny targets too
 rarely; P13 never pressed Enter, so B34 could not show; B14 never ran
 (Groq JSON-mode HTTP 400). The rows are kept as a record of the old code.
+The same holds for `2026-12-03-p4-p14-full5seed/`, an earlier run of that code.
 
 
 The full 5-seed evaluation of P4 to P14 (5 seeds × 3 conditions, from `main`

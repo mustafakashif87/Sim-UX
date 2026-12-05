@@ -97,13 +97,13 @@ with known faults (fixed in PR #121): **do not quote them.**
 
 | # | Task | Status / notes |
 | --- | --- | --- |
-| 1 | Deploy the latest API image to Azure | The Container App does not pull `:latest` by itself. It still runs `1f4372e`, so scan severity (#117) and the run time limit (#118) are not live. Needs a new revision on the hosting account. |
+| 1 | Deploy the latest API image to Azure | Done 5 Dec: new revision live; a scan on the hosted API returns the scan severity (#117). |
 | 2 | W3C BAD external benchmark | Done 5 Dec (`evaluation/2026-12-05-w3c-bad/`). Scan: 22 of 110 W3C failures (axe 18), 0 false alarms. Personas: screen_reader 8 hits, 0 false alarms; low_vision_zoom 0 hits, 4 false alarms on 1.4.4 (its 320 px + 2× text setting is stricter than 1.4.4). Full-tree personas hit HTTP 413 on these pages. **Do not commit W3C page copies** (licence). |
 | – | Statistics and ablation | Done 5 Dec: `evaluation/2026-12-05-statistics/` (Wilson CIs, McNemar p = 1.4e-06 vs axe, seed agreement 95%, cost per run) and `evaluation/2026-12-05-ablation/` (7 attributed bugs, one constraint off: every one 5/5 or 4/5 → 0/5). |
-| 3 | Module A remediation loop | Apply a fix, rerun, measure Verified Resolution Rate. B4, B1, B5 first. |
-| 4 | Final report | Update the LaTeX report with the final numbers and the comparison table. |
-| 5 | Release tag, backup demo, rehearsal | Demo script: `docs/demo-script.md`. Record a backup video in case the hosted API is slow. |
-| 6 | Cleanup | Delete merged remote branches. |
+| 3 | Module A remediation loop | FYP-2 scope, not needed for FYP-1. Apply a fix, rerun, measure Verified Resolution Rate. B4, B1, B5 first. |
+| 4 | Final report | Update the LaTeX report with the final numbers: comparison, statistics, ablation and W3C BAD are all in `evaluation/README.md`. |
+| 5 | Release tag, backup demo, rehearsal | `v1.0` released 5 Dec (tag on `50ac3ed`). Left: backup video in case the hosted API is slow, and a rehearsal with `docs/demo-script.md`. |
+| 6 | Cleanup | Done 5 Dec: only `main` remains (each PR deletes its branch on merge). |
 
 ---
 

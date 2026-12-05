@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { LoaderCircle } from "lucide-react";
+import { MessageSquareText, Search } from "lucide-react";
 import { SectionHeading } from "@/components/SectionHeading";
 import { PersonaIcon, TINT, tintOf } from "@/components/PersonaIcon";
 import { PERSONA_GROUPS, PERSONAS, personasIn, type PersonaGroup, type PersonaId } from "@/lib/api";
@@ -102,7 +102,23 @@ export function PersonaExplorer() {
                 <div className="relative mt-5 h-[19rem] overflow-hidden rounded-2xl bg-paper/70 p-4">
                   <Lens id={active} />
                 </div>
-                <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-2">{p.restriction}</p>
+                <div className="mt-4 min-h-[9.5rem] space-y-2.5">
+                  <p className="flex gap-2 font-body text-[0.9375rem] italic leading-snug text-ink">
+                    <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden />
+                    &ldquo;{DETAIL[active].thought}&rdquo;
+                  </p>
+                  <p className="text-[0.9375rem] leading-relaxed text-ink-2">
+                    <span className="font-display font-semibold text-ink">The limit: </span>
+                    {p.restriction}
+                  </p>
+                  <p className="flex gap-2 text-[0.9375rem] leading-relaxed text-ink-2">
+                    <Search className="mt-1 h-4 w-4 shrink-0 text-ink-3" aria-hidden />
+                    <span>
+                      <span className="font-display font-semibold text-ink">It catches: </span>
+                      {DETAIL[active].catches}
+                    </span>
+                  </p>
+                </div>
               </motion.div>
             </AnimatePresence>
           </div>
@@ -111,6 +127,67 @@ export function PersonaExplorer() {
     </section>
   );
 }
+
+/* ---- what each persona says, and what it catches (grounding/signal_map.yaml, by source) ---- */
+
+const DETAIL: Record<PersonaId, { thought: string; catches: string }> = {
+  error_prone: {
+    thought: "I typed it and pressed it. Why are there two orders?",
+    catches: "errors that do not say what went wrong or how to fix it, data lost on an error, double submissions, deletes with no confirm, no way back.",
+  },
+  memoryless: {
+    thought: "What code? It is not on this page.",
+    catches: "pages that make you remember something from an earlier step, losing your place, no sign of how far along you are.",
+  },
+  low_literacy: {
+    thought: "I can't tell what this is asking me to do.",
+    catches: "labels and instructions in words most readers do not know, and pages in the wrong language.",
+  },
+  screen_reader: {
+    thought: "A button… but what does it do?",
+    catches: "buttons with no name, images that carry information, pages with no headings, fake buttons, updates that are never announced.",
+  },
+  keyboard_only: {
+    thought: "Where is the focus now? I can't see it.",
+    catches: "focus you cannot see, focus that jumps around, controls Tab cannot reach, and keyboard traps.",
+  },
+  touch_imprecise: {
+    thought: "I tapped the button. Why did something else open?",
+    catches: "targets too small or too close together, and taps that do damage when they miss.",
+  },
+  low_vision_zoom: {
+    thought: "Half the form is off the side of the screen.",
+    catches: "pages that do not reflow when zoomed, clipped text, and focus hidden behind sticky bars.",
+  },
+  skimmer: {
+    thought: "Where do I click? I'm not reading all that.",
+    catches: "key information buried in text, the main button below the fold, and headings that say nothing.",
+  },
+  interrupted: {
+    thought: "I was halfway through. Where did it all go?",
+    catches: "timeouts with no warning, work lost on a timeout or reload, and no cue for where you left off.",
+  },
+  slow_network: {
+    thought: "Did that work? I'll press it again.",
+    catches: "no loading feedback, and network failures the page never mentions.",
+  },
+  help_seeker: {
+    thought: "I'm stuck. Is there any help on this page?",
+    catches: "help that cannot be reached from where you are stuck, or that moves from page to page.",
+  },
+  habitual: {
+    thought: "The button was right here last time.",
+    catches: "the same thing named or placed differently across pages, and clicks that land on something new.",
+  },
+  power_user: {
+    thought: "Enter should submit this. Why doesn't it?",
+    catches: "Enter that does not submit, no way to act on many items at once, and flows with more steps than they need.",
+  },
+  older_adult: {
+    thought: "Everything is slower, bigger, and I keep missing.",
+    catches: "the problems that pile up when several limits meet: small targets at large text, slow pages, content off screen.",
+  },
+};
 
 /* ---- what each persona meets on the same page ---- */
 
@@ -194,6 +271,62 @@ function TapLens({ zoom = false }: { zoom?: boolean }) {
   );
 }
 
+function MemorylessLens() {
+  const at = useTick(2, 2400);
+  const chip = (n: number, on: boolean, gone: boolean) => (
+    <span
+      className={cn(
+        "rounded-full px-2 py-0.5 transition-colors duration-300",
+        on ? "bg-ink text-paper-raised" : "border border-dashed border-ink/25 text-ink-3",
+        gone && "line-through",
+      )}
+    >
+      step {n}
+      {on && ": now"}
+    </span>
+  );
+  return (
+    <>
+      <div className="mb-2 flex gap-1.5 font-mono text-[0.625rem]">
+        {chip(1, at === 0, at === 1)}
+        {chip(2, at === 1, false)}
+      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={at}
+          initial={{ opacity: 0, x: 12 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -12 }}
+          transition={{ duration: 0.25 }}
+          className="rounded-lg border border-ink/10 bg-paper-raised p-4 text-ink"
+        >
+          <span className="font-display text-[0.8125rem] font-bold">SimShop</span>
+          {at === 0 ? (
+            <>
+              <p className="mt-3 font-display text-base font-bold">Check your email</p>
+              <p className="mt-1 text-[0.75rem] text-ink-2">We sent you a code. Your code is:</p>
+              <p className="mt-3 font-mono text-2xl tracking-[0.3em]">4821</p>
+              <div className="mt-4 inline-flex h-8 items-center rounded-md bg-ink px-3 font-display text-[0.75rem] font-semibold text-paper-raised">
+                Continue
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 font-display text-base font-bold">Enter your code</p>
+              <p className="mt-1 text-[0.75rem] text-ink-2">Type the code from the previous page.</p>
+              <div className="mt-3 h-8 w-32 rounded border border-ink/25 shadow-[0_0_0_2px_hsl(212_90%_52%),0_0_0_5px_hsl(212_90%_52%/0.2)]" />
+              <div className="mt-4 inline-flex h-8 items-center rounded-md bg-ink px-3 font-display text-[0.75rem] font-semibold text-paper-raised">
+                Verify
+              </div>
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
+      <Note className="bottom-3 right-3">{at === 0 ? "sees the code…" : "…then forgets it"}</Note>
+    </>
+  );
+}
+
 function Lens({ id }: { id: PersonaId }) {
   switch (id) {
     case "error_prone":
@@ -212,17 +345,7 @@ function Lens({ id }: { id: PersonaId }) {
         </>
       );
     case "memoryless":
-      return (
-        <>
-          <div className="mb-2 flex gap-1.5 font-mono text-[0.625rem]">
-            <span className="rounded-full border border-dashed border-ink/25 px-2 py-0.5 text-ink-3 line-through">step 1</span>
-            <span className="rounded-full border border-dashed border-ink/25 px-2 py-0.5 text-ink-3 line-through">step 2</span>
-            <span className="rounded-full bg-ink px-2 py-0.5 text-paper-raised">step 3: now</span>
-          </div>
-          <SignupMock name="Ada Lovelace" ring={1} />
-          <Note className="bottom-3 right-3">earlier steps: forgotten</Note>
-        </>
-      );
+      return <MemorylessLens />;
     case "low_literacy":
       return (
         <SignupMock
@@ -272,13 +395,8 @@ function Lens({ id }: { id: PersonaId }) {
             name="Ada Lovelace"
             email="ada@example.com"
             ring={2}
-            button={
-              <span className="flex items-center gap-1.5">
-                <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden /> Create account
-              </span>
-            }
           />
-          <Note className="bottom-3 right-3">no sign it is working · presses again</Note>
+          <Note className="bottom-3 right-3">pressed · 3 s, nothing on screen changes</Note>
         </>
       );
     case "help_seeker":

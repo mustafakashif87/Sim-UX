@@ -576,7 +576,7 @@ const PILL =
 
 // A selectable tile: lifts on hover, rings when on, fades when disabled.
 const TILE = cn(
-  "relative rounded-2xl border border-rule bg-paper-raised text-left text-ink shadow-chart transition-all duration-200",
+  "relative rounded-2xl border border-rule bg-paper-raised text-left text-ink shadow-chart transition-[transform,box-shadow,border-color] duration-200",
   "group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_30px_-18px_hsl(var(--ink)/0.45)]",
   "group-data-[state=on]:border-ink group-data-[state=on]:shadow-[0_0_0_1px_hsl(var(--ink))]",
   "group-disabled:opacity-45 group-disabled:group-hover:translate-y-0",

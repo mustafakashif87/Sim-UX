@@ -101,7 +101,7 @@ export function SiteNav({ variant = "landing" }: SiteNavProps) {
                     className="group relative font-display text-[0.8125rem] font-medium text-paper/70 transition-colors hover:text-paper"
                   >
                     {section.label}
-                    <span className="absolute -bottom-1 left-0 h-px w-0 bg-paper transition-all duration-300 group-hover:w-full" />
+                    <span className="absolute -bottom-1 left-0 h-px w-0 bg-paper transition-[width] duration-300 group-hover:w-full" />
                   </a>
                 ))}
               </nav>

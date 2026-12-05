@@ -5,19 +5,17 @@ import { GroundedInStandards } from "@/components/landing/GroundedInStandards";
 import { PersonaRoster } from "@/components/landing/PersonaRoster";
 import { PersonaShowcase } from "@/components/landing/PersonaShowcase";
 import { Comparison } from "@/components/landing/Comparison";
-import { PipelineStages } from "@/components/landing/PipelineStages";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Evidence } from "@/components/landing/Evidence";
 import { ConcernCloud } from "@/components/landing/ConcernCloud";
 import { CapabilityGrid } from "@/components/landing/CapabilityGrid";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { CheckFlow } from "@/components/landing/CheckFlow";
 
-// M6b — landing v2, redesigned against a reference of wisprflow.ai's
-// actual marketing page. Section order: hero (now with a real toggle)
-// -> grounded-in-standards strip -> persona cards -> honest comparison
-// -> pipeline stages -> concern cloud -> capability grid -> closing CTA.
-// See the milestone plan's M6b entry for the full mapping and the three
-// integrity decisions (no fabricated customers, no testimonials, a real
-// interactive hero toggle) that shaped it.
+// Section order: hero -> how a check works -> standards strip -> personas
+// -> all fourteen -> comparison -> evidence -> the loop -> concerns -> what
+// every check gives you -> closing CTA. Every claim is built and measured;
+// numbers come from evaluation/ (see Evidence.tsx).
 export default function Landing() {
   return (
     <>
@@ -29,7 +27,8 @@ export default function Landing() {
         <PersonaShowcase />
         <PersonaRoster />
         <Comparison />
-        <PipelineStages />
+        <Evidence />
+        <HowItWorks />
         <ConcernCloud />
         <CapabilityGrid />
         <FinalCta />

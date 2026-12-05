@@ -107,8 +107,8 @@ export default function Report() {
         </div>
         <section className="relative isolate overflow-hidden bg-forest pb-14 pt-14 text-paper-raised print:hidden md:pt-20">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute -right-32 -top-40 h-[30rem] w-[30rem] rounded-full bg-sage opacity-[0.12] blur-3xl" />
-            <div className="absolute -left-40 bottom-0 h-[24rem] w-[24rem] rounded-full bg-lav opacity-[0.08] blur-3xl" />
+            <div className="absolute -right-32 -top-40 h-[30rem] w-[30rem] bg-[radial-gradient(closest-side,hsl(var(--sage))_35%,transparent)] opacity-[0.12]" />
+            <div className="absolute -left-40 bottom-0 h-[24rem] w-[24rem] bg-[radial-gradient(closest-side,hsl(var(--lav))_35%,transparent)] opacity-[0.08]" />
             <div className="absolute inset-0 bg-[radial-gradient(hsl(var(--paper-raised)/0.07)_1px,transparent_1px)] [background-size:22px_22px]" />
           </div>
           <div className="container">
@@ -275,7 +275,7 @@ function Downloads({ data }: { data: () => ReportData }) {
     else download(`${stem}.doc`, markdownToHtml(md, `SimUX report: ${d.page}`), "application/msword");
   };
   const button =
-    "inline-flex items-center gap-2 rounded-full border border-rule bg-paper-raised px-4 py-2.5 font-display text-sm font-semibold text-ink transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-14px_hsl(var(--ink)/0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
+    "inline-flex items-center gap-2 rounded-full border border-rule bg-paper-raised px-4 py-2.5 font-display text-sm font-semibold text-ink transition-[opacity,transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-14px_hsl(var(--ink)/0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
   return (
     <section aria-labelledby="download-heading" className="card-chart-lg mt-16 p-6 print:hidden">
       <Heading id="download-heading" tip="The whole report as a file: summary, every finding with its fix and quotes, the scan's pages and each persona's steps.">
@@ -835,7 +835,7 @@ function RuleTile({
       <div
         tabIndex={0}
         className={cn(
-          "flex h-full min-h-[6.5rem] flex-col rounded-xl border border-ink/[0.06] p-3 transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-16px_hsl(var(--ink)/0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+          "flex h-full min-h-[6.5rem] flex-col rounded-xl border border-ink/[0.06] p-3 transition-[opacity,transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-16px_hsl(var(--ink)/0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
           TINT[tint].bg,
           !level && "opacity-60 hover:opacity-100",
         )}

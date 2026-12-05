@@ -58,10 +58,10 @@ export function Footer() {
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-paper/15 pt-6">
           <p className="font-mono text-micro uppercase text-paper/55">
-            Detect · Ground · Fix · Verify
+            Look · Act · Detect · Ground
           </p>
           <p className="font-mono text-micro uppercase text-paper/55">
-            New Run is live · The landing walkthrough is scripted
+            Fourteen personas · 49 signals · WCAG 2.2 and Nielsen
           </p>
         </div>
 
@@ -129,7 +129,7 @@ function FooterColumn({
           >
             {link.label}
             <ArrowUpRight
-              className="h-3.5 w-3.5 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
+              className="h-3.5 w-3.5 opacity-0 transition-[opacity,transform,box-shadow] duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
               aria-hidden="true"
             />
           </Link>

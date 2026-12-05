@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { Quote, Wrench, Box, TrendingUp } from "lucide-react";
+import { Quote, Download, FileText, Printer } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SeverityTag } from "@/components/SeverityTag";
-import { VerifyStamp } from "@/components/VerifyStamp";
 import { useDemoRun } from "@/hooks/useDemoRun";
 import { useSectionInView } from "@/hooks/useActiveSection";
 import { cn } from "@/lib/utils";
@@ -90,14 +89,13 @@ export function CapabilityGrid() {
   const citedFinding = run.findings.find((f) => f.citation)!;
   const taggedFinding = run.findings.find((f) => f.showcase && f.personaId === "motor")!;
   const taggedPersona = run.personas.find((p) => p.id === taggedFinding.personaId)!;
-  const historyScores = [...run.history].reverse().map((h) => h.uiScore).concat(run.uiScore.composite);
   const [active, setActive] = useState(0);
 
   const items = [
     {
       label: "Grounded citations",
       heading: "Never model-recalled",
-      body: "Every finding that cites a standard cites real, retrieved text — hand-verified against the actual WCAG or Nielsen source, never invented.",
+      body: "A finding quotes WCAG 2.2 or Nielsen only if the quote matches the source word for word. One that does not is dropped, and the finding is marked ungrounded rather than dressed up.",
       panel: (
         <Panel tint="bg-stock-1">
           <Quote className="h-5 w-5 text-ink-3/50" strokeWidth={1.5} />
@@ -116,17 +114,21 @@ export function CapabilityGrid() {
       ),
     },
     {
-      label: "Sandboxed & verified fixes",
-      heading: "Proposed, then proven",
-      body: "A fix is never just suggested. It's applied to an isolated copy of the page, then the same persona re-attempts the task to confirm it actually worked.",
+      label: "Where and what to change",
+      heading: "Pinned to the step and the element",
+      body: "Each finding names the step it happened at, the element on your page and the change to make, from the run's own logs rather than the model's account of it.",
       panel: (
         <Panel tint="bg-stock-4">
-          <div className="flex flex-1 flex-col justify-center gap-3">
-            <FixStep icon={Wrench} label="Proposed" />
-            <StepConnector />
-            <FixStep icon={Box} label="Sandboxed" />
-            <StepConnector />
-            <VerifyStamp result="pass" />
+          <div className="flex flex-1 flex-col justify-center gap-3 font-mono text-[0.75rem]">
+            <p className="flex items-center gap-2 text-ink-3">
+              <span className="rounded-full border border-ink/15 bg-paper-raised px-2 py-0.5">step 4</span>
+              button with no name
+            </p>
+            <div className="rounded-md border border-ink/10 bg-paper-raised p-4 font-body text-sm leading-snug text-ink">
+              <span className="font-display font-bold">Change: </span>
+              give the icon-only button a name a screen reader can read, such as aria-label=&ldquo;Continue&rdquo;.
+            </div>
+            <p className="text-ink-3">Breaks WCAG 4.1.2 · Nielsen 6</p>
           </div>
         </Panel>
       ),
@@ -154,30 +156,31 @@ export function CapabilityGrid() {
       ),
     },
     {
-      label: "Run history",
-      heading: "Regression, tracked",
-      body: "Every run is compared against the ones before it, so a report shows whether things are actually getting better, not just what's wrong today.",
+      label: "Live, then yours to keep",
+      heading: "Watch them work, take the report",
+      body: "While a check runs you see each persona's browser, the element it is about to touch and what it is thinking. When it ends, download the whole report as PDF, Word or Markdown.",
       panel: (
         <Panel tint="bg-stock-5">
-          <div className="flex flex-1 flex-col items-center justify-center gap-6">
-            <div className="text-center">
-              <div className="font-hero text-5xl font-bold text-ink">{run.uiScore.composite}</div>
-              <div className="mt-1 font-mono text-[0.625rem] uppercase tracking-wide text-ink-3">
-                Current UI Score
+          <div className="flex flex-1 flex-col justify-center gap-4">
+            <div className="overflow-hidden rounded-md border border-ink/15 bg-paper-raised">
+              <div className="flex items-center gap-1.5 border-b border-ink/10 px-2.5 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-ink/20" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ink/20" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ink/20" />
+                <span className="ml-2 font-mono text-[0.625rem] text-ink-3">checkout.html · step 3</span>
+              </div>
+              <div className="space-y-1.5 p-3">
+                <div className="h-2 w-1/3 rounded-full bg-ink/15" />
+                <div className="h-5 rounded border border-ink/10" />
+                <div className="h-5 w-1/3 rounded border-2 border-[hsl(212_90%_52%)] bg-[hsl(212_90%_52%/0.12)]" />
               </div>
             </div>
-            <div className="flex items-end gap-2.5">
-              {historyScores.map((score, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "w-6 rounded-t-sm",
-                    i === historyScores.length - 1 ? "bg-ink" : "bg-ink/35",
-                  )}
-                  style={{ height: `${Math.max(14, score * 0.9)}px` }}
-                />
+            <div className="flex gap-2">
+              {([[Printer, "PDF"], [FileText, "Word"], [Download, "Markdown"]] as const).map(([Icon, name]) => (
+                <span key={name} className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper-raised px-3 py-1 font-display text-[0.75rem] font-semibold text-ink">
+                  <Icon className="h-3.5 w-3.5" aria-hidden /> {name}
+                </span>
               ))}
-              <TrendingUp className="ml-1 h-5 w-5 text-[hsl(var(--minor-ink))]" />
             </div>
           </div>
         </Panel>
@@ -197,7 +200,7 @@ export function CapabilityGrid() {
       <div className="container">
         <SectionHeading
           eyebrow="What each run produces"
-          title="Four things every report actually has."
+          title="Four things every check gives you."
         />
 
         {/* lg and up: ONE sticky panel, scroll-tracked text. Fixed-width
@@ -338,19 +341,4 @@ function Panel({ tint, children }: { tint: string; children: ReactNode }) {
       {children}
     </div>
   );
-}
-
-function FixStep({ icon: Icon, label }: { icon: typeof Wrench; label: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-ink/15 bg-paper-raised">
-        <Icon className="h-4 w-4 text-ink-2" strokeWidth={1.75} />
-      </span>
-      <span className="font-mono text-sm text-ink-2">{label}</span>
-    </div>
-  );
-}
-
-function StepConnector() {
-  return <div className="ml-4 h-3 w-px bg-ink/15" aria-hidden="true" />;
 }

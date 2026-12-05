@@ -18,8 +18,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * The evaluation, measured: 41 seeded bugs, each with a buggy and a clean
- * page, and which system caught which. Every number here comes from
- * src/data/evaluation.json (agent.compare's table.json); nothing is typed in.
+ * page, and which system caught which. The bars and table come from
+ * src/data/evaluation.json (agent.compare's table.json); the three stat
+ * boxes are typed in from evaluation/2026-12-05-statistics/summary.md.
  */
 
 type Filter = "all" | "simux-only" | "missed";
@@ -85,12 +86,12 @@ export default function Results() {
             ))}
           </ul>
           <dl className="mt-10 grid gap-6 sm:grid-cols-3">
-            <Stat term="False alarms" value="1 in 84" note="clean-page runs with any finding" />
+            <Stat term="False alarms" value="1 in 180" note="clean-page persona runs with any finding" />
             <Stat term="Citations valid" value="100%" note="every quote verified verbatim" />
             <Stat
               term="Attributed to a persona"
-              value="2 of 12"
-              note="P1 to P3: the no-limits baseline missed it"
+              value="25 of 36"
+              note="all 14 personas: the no-limits baseline missed it"
             />
           </dl>
         </section>

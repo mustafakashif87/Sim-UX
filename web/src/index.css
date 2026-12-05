@@ -174,3 +174,10 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Printing the report (Save as PDF): no tooltips or popovers on paper. */
+@media print {
+  [data-radix-popper-content-wrapper] {
+    display: none !important;
+  }
+}

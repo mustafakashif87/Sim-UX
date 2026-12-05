@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
  */
 export function FinalCta() {
   return (
-    <section className="border-t border-rule py-20 md:py-28">
+    <section className="py-20 md:py-28">
       <div className="container">
         <div className="card-chart-lg bg-gradient-to-br from-persona-accessibility to-persona-motor px-6 py-14 text-center md:px-10 md:py-20">
           <h2 className="text-d2 font-hero">Check your page.</h2>

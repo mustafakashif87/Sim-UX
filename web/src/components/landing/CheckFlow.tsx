@@ -39,7 +39,7 @@ const SKETCH_ROWS = [
 
 export function CheckFlow() {
   return (
-    <section id="check" className="scroll-mt-24 border-t border-rule py-20 md:py-28">
+    <section id="check" className="scroll-mt-24 py-20 md:py-28">
       <div className="container">
         <SectionHeading
           eyebrow="How a check works"

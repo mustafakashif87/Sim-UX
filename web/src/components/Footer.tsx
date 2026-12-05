@@ -61,7 +61,7 @@ export function Footer() {
             Look · Act · Detect · Ground
           </p>
           <p className="font-mono text-micro uppercase text-paper/55">
-            Fourteen personas · 49 signals · WCAG 2.2 and Nielsen
+            Restricted personas · Real browser · WCAG 2.2 and Nielsen
           </p>
         </div>
 

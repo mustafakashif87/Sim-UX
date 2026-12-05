@@ -196,7 +196,7 @@ export function CapabilityGrid() {
   const refs = [ref0, ref1, ref2, ref3];
 
   return (
-    <section className="border-t border-rule py-20 md:py-28">
+    <section className="py-20 md:py-28">
       <div className="container">
         <SectionHeading
           eyebrow="What each run produces"

@@ -316,8 +316,8 @@ export function streamRun(
 }
 
 /** What each persona is, in the spec's and catalogue's words: a limit
- *  enforced in code, never a character in a prompt. P1 to P3 are the core,
- *  evaluated in full; P4 to P14 are the extension (docs/persona-catalogue.md). */
+ *  enforced in code, never a character in a prompt (docs/persona-catalogue.md).
+ *  `core` marks P1 to P3, the first three built. */
 export interface PersonaInfo {
   code: string;
   name: string;

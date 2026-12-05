@@ -43,15 +43,18 @@
 > this decoration only). The report header lists one row per check with a
 > plain sentence of what happened (`summary()` in Report.tsx).
 >
-> **Update, 5 Dec 2026.** The landing page now claims only what is built
-> and measured: `PipelineStages` (the scroll-pinned story of an unbuilt
-> fix/sandbox/verify pipeline, §9 below) is deleted and replaced by
-> `HowItWorks` (the real look-think-act-check-ground loop, static) and
-> `Evidence` (the evaluation's numbers, typed in from `evaluation/`).
-> CapabilityGrid's sandboxed-fix and run-history blocks became "where and
-> what to change" and "live, then yours to keep". The report ends with
-> PDF/Word/Markdown downloads (`lib/reportExport.ts`) and shows each
-> persona's browser live (`components/LiveBrowser.tsx`, API frames).
+> **Update, 5 Dec 2026.** The landing page claims only what is built, and
+> carries no evaluation numbers (those are on `/results` and in the
+> presentation). Hero: what SimUX is, plus `LiveCheckDemo` (a scripted
+> screen-reader run on `SignupMock` ending in a grounded finding).
+> `PersonaExplorer` replaces the two persona sections: pick any of the 14
+> and see the same sign-up page through its limit. `PipelineStages` keeps
+> its pinned walkthrough but its seven stages are now the built pipeline
+> (open, attempt, slips, detect, ground, change, report), defined in the
+> file, not the fixture. CapabilityGrid's sandboxed-fix and run-history
+> blocks became "where and what to change" and "live, then yours to keep".
+> The report ends with PDF/Word/Markdown downloads (`lib/reportExport.ts`)
+> and shows each persona's browser live (`components/LiveBrowser.tsx`).
 > Smoothness: no `blur-*` filters on decoration (radial gradients instead;
 > a blur re-rasterises under every hover), transitions name their
 > properties (never `transition-all`), and main.tsx loads the Latin font

@@ -18,8 +18,8 @@ export function FinalCta() {
         <div className="card-chart-lg bg-gradient-to-br from-persona-accessibility to-persona-motor px-6 py-14 text-center md:px-10 md:py-20">
           <h2 className="text-d2 font-hero">Check your page.</h2>
           <p className="mx-auto mt-4 max-w-[50ch] text-[0.9375rem] leading-relaxed text-ink-2">
-            Walk through the full flow — pick a persona, watch the pipeline run, and see what a
-            grounded, verified finding actually looks like.
+            Paste your HTML, upload a file or give a web address. Choose who checks it, watch them
+            work, and take the report away as PDF, Word or Markdown.
           </p>
           <div className="mt-8">
             <Button asChild size="lg" className="group">

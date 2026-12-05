@@ -42,6 +42,20 @@
 > check, at the user's request; DESIGN.md's no-gradient rule is relaxed for
 > this decoration only). The report header lists one row per check with a
 > plain sentence of what happened (`summary()` in Report.tsx).
+>
+> **Update, 5 Dec 2026.** The landing page now claims only what is built
+> and measured: `PipelineStages` (the scroll-pinned story of an unbuilt
+> fix/sandbox/verify pipeline, §9 below) is deleted and replaced by
+> `HowItWorks` (the real look-think-act-check-ground loop, static) and
+> `Evidence` (the evaluation's numbers, typed in from `evaluation/`).
+> CapabilityGrid's sandboxed-fix and run-history blocks became "where and
+> what to change" and "live, then yours to keep". The report ends with
+> PDF/Word/Markdown downloads (`lib/reportExport.ts`) and shows each
+> persona's browser live (`components/LiveBrowser.tsx`, API frames).
+> Smoothness: no `blur-*` filters on decoration (radial gradients instead;
+> a blur re-rasterises under every hover), transitions name their
+> properties (never `transition-all`), and main.tsx loads the Latin font
+> faces when idle so none arrives mid-scroll and re-lays out the page.
 
 ## Original POC context
 

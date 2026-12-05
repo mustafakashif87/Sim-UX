@@ -36,7 +36,7 @@ export function Hero() {
             className="lg:col-span-7"
           >
             <motion.p variants={itemVariants} className="eyebrow-sans">
-              Detect · Ground · Fix · Verify
+              Restricted personas · Real browser · Grounded findings
             </motion.p>
 
             <motion.h1 variants={itemVariants} className="mt-5 max-w-[17ch] text-d1 font-hero">
@@ -60,10 +60,10 @@ export function Hero() {
               variants={itemVariants}
               className="mt-6 max-w-[54ch] text-lg leading-relaxed text-ink-2"
             >
-              SimUX runs personas that are genuinely restricted — not told to roleplay — through
-              real tasks on your product. One sees only what a screen reader would; another clicks
-              the way an unsteady hand does. Every finding is grounded in a verbatim quote from
-              WCAG 2.2 or Nielsen, and says what to change on your page.
+              SimUX sends fourteen personas through your page in a real browser. Each is limited in
+              code, not told to roleplay: one hears only what a screen reader reads, one taps like an
+              unsteady thumb, one forgets what it saw two steps ago. Every finding is grounded in a
+              verbatim quote from WCAG 2.2 or Nielsen and says what to change, and where.
             </motion.p>
 
             <motion.div variants={itemVariants} className="mt-9 flex flex-wrap items-center gap-3">
@@ -79,7 +79,7 @@ export function Hero() {
             </motion.div>
 
             <motion.p variants={itemVariants} className="mt-6 font-mono text-xs text-ink-3">
-              A prototype of the finished product — nothing here is running live yet.
+              Measured on 41 seeded bugs: SimUX found 32. One prompt to the same model found 5.
             </motion.p>
           </motion.div>
 

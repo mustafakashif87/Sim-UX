@@ -77,7 +77,7 @@ function PersonaCard({
       <div
         ref={cardRef}
         className={cn(
-          "card-chart-lg flex h-full flex-col p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift",
+          "card-chart-lg flex h-full flex-col p-6 transition-[opacity,transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift",
           TINT[persona.id],
         )}
       >

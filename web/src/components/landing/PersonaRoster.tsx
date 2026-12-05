@@ -4,7 +4,7 @@ import { PersonaIcon } from "@/components/PersonaIcon";
 
 /**
  * All fourteen personas, each named by the limit the harness enforces.
- * P1 to P3 are the fully evaluated core; P4 to P14 are the extension
+ * All fourteen are evaluated on the seeded-bug benchmark
  * (docs/persona-catalogue.md). Shown in two groups, human and condition.
  * Static: the same table New Run uses.
  */
@@ -15,7 +15,7 @@ export function PersonaRoster() {
         <SectionHeading
           eyebrow="Fourteen personas"
           title="One limit each, enforced in code."
-          lede="Eight human personas act like real people: hurried, forgetful, interrupted, expert or older. Six condition personas each add one access condition: reading, screen readers, keyboards, phones, zoom or a slow network. The three core personas are evaluated in full."
+          lede="Eight human personas act like real people: hurried, forgetful, interrupted, expert or older. Six condition personas each add one access condition: reading, screen readers, keyboards, phones, zoom or a slow network. Every one is evaluated on the same 41 seeded bugs."
         />
         {(Object.keys(PERSONA_GROUPS) as PersonaGroup[]).map((group) => (
           <div key={group} className="mt-14">
@@ -34,13 +34,8 @@ export function PersonaRoster() {
                     <div className="flex items-start gap-3">
                       <PersonaIcon id={id} />
                       <div className="min-w-0 flex-1">
-                        <p className="flex flex-wrap items-center gap-x-2 font-mono text-[0.75rem] uppercase tracking-wide text-ink-3">
-                          {p.code} · {p.axis}
-                          {p.core && (
-                            <span className="rounded-full bg-green px-2 py-0.5 text-[0.625rem] text-paper-raised">
-                              core · fully evaluated
-                            </span>
-                          )}
+                        <p className="font-mono text-[0.75rem] uppercase tracking-wide text-ink-3">
+                          <span className="text-ink-2">{p.code}</span> · {p.axis}
                         </p>
                         <h4 className="mt-1 font-display text-lg font-bold tracking-tight text-ink">
                           {p.name}

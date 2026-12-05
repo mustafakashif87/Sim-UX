@@ -2,20 +2,18 @@ import { SiteNav } from "@/components/SiteNav";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { GroundedInStandards } from "@/components/landing/GroundedInStandards";
-import { PersonaRoster } from "@/components/landing/PersonaRoster";
-import { PersonaShowcase } from "@/components/landing/PersonaShowcase";
+import { PersonaExplorer } from "@/components/landing/PersonaExplorer";
 import { Comparison } from "@/components/landing/Comparison";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Evidence } from "@/components/landing/Evidence";
+import { PipelineStages } from "@/components/landing/PipelineStages";
 import { ConcernCloud } from "@/components/landing/ConcernCloud";
 import { CapabilityGrid } from "@/components/landing/CapabilityGrid";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { CheckFlow } from "@/components/landing/CheckFlow";
 
-// Section order: hero -> how a check works -> standards strip -> personas
-// -> all fourteen -> comparison -> evidence -> the loop -> concerns -> what
-// every check gives you -> closing CTA. Every claim is built and measured;
-// numbers come from evaluation/ (see Evidence.tsx).
+// Section order: hero -> how a check works -> standards strip -> the
+// persona explorer -> why not a chat model -> the seven-stage walkthrough
+// -> concerns -> what every check gives you -> closing CTA. Every claim is
+// built; the measured numbers live on /results and in the presentation.
 export default function Landing() {
   return (
     <>
@@ -24,11 +22,9 @@ export default function Landing() {
         <Hero />
         <CheckFlow />
         <GroundedInStandards />
-        <PersonaShowcase />
-        <PersonaRoster />
+        <PersonaExplorer />
         <Comparison />
-        <Evidence />
-        <HowItWorks />
+        <PipelineStages />
         <ConcernCloud />
         <CapabilityGrid />
         <FinalCta />

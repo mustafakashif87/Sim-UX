@@ -1,11 +1,10 @@
 import { Link } from "react-router-dom";
 import { SectionHeading } from "@/components/SectionHeading";
-import { ROWS, SIMUX_TOTAL, detectedBy } from "@/lib/evaluation";
 
 /**
- * Single-prompt critique against SimUX, on the measured evaluation
- * (src/data/evaluation.json): the same 41 seeded bugs, each with a clean
- * twin. The points below describe what is built, nothing planned.
+ * Why a chat model asked once is not the same test. Qualitative on
+ * purpose: the measured numbers are on /results and in the presentation.
+ * The points below describe what is built, nothing planned.
  */
 
 const CRITIQUE_POINTS = [
@@ -23,29 +22,28 @@ const SIMUX_POINTS = [
 ];
 
 export function Comparison() {
-  const total = ROWS.length;
   return (
     <section className="border-t border-rule py-20 md:py-28">
       <div className="container">
         <SectionHeading
           eyebrow="Why not just ask a chat model"
-          title="The gap this closes, measured."
-          lede={`On ${total} seeded bugs, each with a clean twin page, a single-prompt LLM review found ${detectedBy("single_prompt")} and axe-core found ${detectedBy("axe")}. SimUX found ${SIMUX_TOTAL}.`}
+          title="Reading a page is not using it."
+          lede="Ask a chat model to review a page and it reads it once, imagining a user. SimUX makes the user: it acts on the page step by step under real limits, so it finds the problems that only show up when someone tries to get something done."
         />
 
         <div className="mt-14 grid gap-6 md:grid-cols-2">
           <ComparisonColumn
-            title={`Single-prompt critique: ${detectedBy("single_prompt")}/${total}`}
+            title="One prompt to a chat model"
             points={CRITIQUE_POINTS}
             good={false}
           />
-          <ComparisonColumn title={`SimUX: ${SIMUX_TOTAL}/${total}`} points={SIMUX_POINTS} good />
+          <ComparisonColumn title="SimUX" points={SIMUX_POINTS} good />
         </div>
         <Link
           to="/results"
           className="mt-8 inline-block font-mono text-[0.75rem] uppercase tracking-wide text-ink-3 underline decoration-rule underline-offset-4 hover:text-ink"
         >
-          See every bug and every system →
+          See the evaluation →
         </Link>
       </div>
     </section>

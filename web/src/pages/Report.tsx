@@ -6,7 +6,10 @@ import {
   ArrowRight,
   Check,
   CircleCheck,
+  Download,
+  FileText,
   LoaderCircle,
+  Printer,
   MessageSquareText,
   ShieldCheck,
   Target,
@@ -37,6 +40,7 @@ import {
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { transition } from "@/lib/motion";
+import { download, fileStem, markdownToHtml, toMarkdown, type ReportData } from "@/lib/reportExport";
 
 /**
  * One check, several runs: the rule scan and every persona run started
@@ -92,9 +96,15 @@ export default function Report() {
 
   return (
     <>
-      <SiteNav variant="app" />
+      <div className="print:hidden">
+        <SiteNav variant="app" />
+      </div>
       <main>
-        <section className="relative isolate overflow-hidden bg-forest pb-14 pt-14 text-paper-raised md:pt-20">
+        <div className="container hidden pt-6 print:block">
+          <p className="font-display text-sm text-ink-2">SimUX report</p>
+          <h1 className="font-hero text-d2 text-ink">{page}</h1>
+        </div>
+        <section className="relative isolate overflow-hidden bg-forest pb-14 pt-14 text-paper-raised print:hidden md:pt-20">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
             <div className="absolute -right-32 -top-40 h-[30rem] w-[30rem] rounded-full bg-sage opacity-[0.12] blur-3xl" />
             <div className="absolute -left-40 bottom-0 h-[24rem] w-[24rem] rounded-full bg-lav opacity-[0.08] blur-3xl" />
@@ -208,16 +218,81 @@ export default function Report() {
             </div>
           )}
 
+          {allEnded && loaded.length > 0 && (
+            <Downloads
+              data={() => ({
+                page,
+                generated: new Date(),
+                totals: {
+                  problems: issues.length,
+                  tasks: taskRuns.length ? `${finishedTask}/${taskRuns.length}` : "none",
+                  wcag: distinct(issues, "WCAG"),
+                  nielsen: distinct(issues, "Nielsen"),
+                },
+                checks: loaded.map((r) => ({
+                  name: isScan(r) ? "Rule scan" : nameOf(r),
+                  kind: isScan(r) ? "rules, no AI" : mode(r),
+                  outcome: summary(r, maxSteps(personaOf(r))).text,
+                  status: statusLabel(r),
+                })),
+                scanPages: scans.flatMap((r) =>
+                  (r.scan?.pages ?? []).map((p) => ({
+                    url: shown(p.url),
+                    title: p.title,
+                    error: p.error,
+                    items: scanItems(p).map((i) => ({ ...i, level: LEVEL_NAME[i.level] })),
+                  })),
+                ),
+                findings,
+                journeys: personaRuns.map((r) => ({ name: nameOf(r), mode: mode(r), steps: r.steps })),
+              })}
+            />
+          )}
+
           <Link
             to="/new-run"
-            className="mt-14 inline-flex items-center gap-2 font-display text-sm font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
+            className="mt-14 inline-flex print:hidden items-center gap-2 font-display text-sm font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
           >
             Start another check <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </main>
-      <Footer />
+      <div className="print:hidden">
+        <Footer />
+      </div>
     </>
+  );
+}
+
+/** Save the finished report: Markdown, Word, or PDF through the print dialog. */
+function Downloads({ data }: { data: () => ReportData }) {
+  const save = (kind: "md" | "doc") => {
+    const d = data();
+    const md = toMarkdown(d);
+    const stem = fileStem(d.page, d.generated);
+    if (kind === "md") download(`${stem}.md`, md, "text/markdown;charset=utf-8");
+    else download(`${stem}.doc`, markdownToHtml(md, `SimUX report: ${d.page}`), "application/msword");
+  };
+  const button =
+    "inline-flex items-center gap-2 rounded-full border border-rule bg-paper-raised px-4 py-2.5 font-display text-sm font-semibold text-ink transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-14px_hsl(var(--ink)/0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
+  return (
+    <section aria-labelledby="download-heading" className="card-chart-lg mt-16 p-6 print:hidden">
+      <Heading id="download-heading" tip="The whole report as a file: summary, every finding with its fix and quotes, the scan's pages and each persona's steps.">
+        Download the report
+      </Heading>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button type="button" onClick={() => window.print()} className={button}>
+          <Printer className="h-4 w-4" aria-hidden /> PDF
+        </button>
+        <button type="button" onClick={() => save("doc")} className={button}>
+          <FileText className="h-4 w-4" aria-hidden /> Word (.doc)
+        </button>
+        <button type="button" onClick={() => save("md")} className={button}>
+          <Download className="h-4 w-4" aria-hidden /> Markdown (.md)
+        </button>
+      </div>
+      <p className="mt-3 text-sm text-ink-3">PDF opens your browser&apos;s print dialog: choose &ldquo;Save as PDF&rdquo;.</p>
+    </section>
   );
 }
 

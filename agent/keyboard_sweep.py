@@ -30,14 +30,23 @@ UNREACHABLE = "unreachable_control"
 PERSONA = "keyboard_sweep"
 
 # Elements Tab can reach, in the browser's own terms. Run in the page.
-_TABBABLE_JS = """() => {
+# Chrome reports tabIndex 0 for every <a> and <area>, but Tab skips one with
+# no href (a "current page" item, a named anchor) unless it sets tabindex.
+_FOCUSABLE_FN = """(el) => el.tabIndex >= 0 && !el.disabled
+    && !(/^(A|AREA)$/.test(el.tagName)
+         && !el.hasAttribute('href') && !el.hasAttribute('tabindex'))"""
+_TABBABLE_JS = (
+    """() => {
+  const focusable = """
+    + _FOCUSABLE_FN
+    + """;
   const visible = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)
     && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert]');
   const all = [...document.querySelectorAll('body *')];
   window.__simuxAll = all;
   return all.map((el, i) => ({
     i,
-    tabbable: el.tabIndex >= 0 && !el.disabled && visible(el),
+    tabbable: focusable(el) && visible(el),
     visible: visible(el),
     // A radio group is one Tab stop; arrow keys move inside it.
     stop: el.type === 'radio' && el.name
@@ -47,13 +56,19 @@ _TABBABLE_JS = """() => {
       .trim().slice(0, 40),
   }));
 }"""
+)
 _ACTIVE_JS = """() => (window.__simuxAll || []).indexOf(document.activeElement)"""
-_FOCUSABLE_UP_JS = """(i) => {
+_FOCUSABLE_UP_JS = (
+    """(i) => {
+  const focusable = """
+    + _FOCUSABLE_FN
+    + """;
   for (let el = window.__simuxAll[i]; el && el !== document.body; el = el.parentElement) {
-    if (el.tabIndex >= 0 && !el.disabled) return true;
+    if (focusable(el)) return true;
   }
   return false;
 }"""
+)
 _CLICK_EVENTS = {"click", "mousedown", "mouseup", "pointerdown", "pointerup"}
 
 
@@ -78,22 +93,26 @@ def sweep(page: Page, extra_presses: int = 4) -> list[Issue]:
         page.keyboard.press("Tab")
         visited.append(page.evaluate(_ACTIVE_JS))
     missed = {stop[i] for i in tabbable} - {stop[i] for i in visited if i >= 0}
-    if missed:
-        tail = visited[-len(tabbable) :]
+    tail = visited[-len(tabbable) :]
+    # Focus that still passes the page's end (-1) is not trapped: the controls
+    # it never reached refuse focus (e.g. onfocus="blur()", W3C F55), a 2.1.1 failure.
+    escaped = -1 in tail
+    if missed and not escaped:
         cycle = sorted({i for i in tail if i >= 0}, key=tail.index)
         presses = [n + 1 for n, i in enumerate(visited) if i in cycle][-4:]
         issues.append(Issue(TRAP, [label[i] for i in cycle], presses))
 
-    unreachable = [
+    refused = {min(i for i in tabbable if stop[i] == s) for s in missed} if escaped else set()
+    unreachable = refused | {
         e["i"]
         for e in elements
         if e["visible"]
         and not e["tabbable"]
         and _has_click_handler(page, e["i"])
         and not page.evaluate(_FOCUSABLE_UP_JS, e["i"])
-    ]
+    }
     if unreachable:
-        issues.append(Issue(UNREACHABLE, [label[i] for i in unreachable], []))
+        issues.append(Issue(UNREACHABLE, [label[i] for i in sorted(unreachable)], []))
     return issues
 
 

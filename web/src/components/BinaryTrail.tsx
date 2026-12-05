@@ -2,22 +2,30 @@ import { useEffect, useRef } from "react";
 
 const CELL_W = 14;
 const CELL_H = 18;
-const RADIUS = 110; // px around the pointer that lights up
+const SIDE_RADIUS = 110; // px lit around the pointer in the side margins
+const CENTRE_RADIUS = 42; // and over the reading column, so text stays clear
 const DECAY = 0.93; // per frame: how fast the trail fades
 
+/** Lit radius at x: small over the middle of the window, full size toward the sides. */
+export function radiusAt(x: number, width: number) {
+  const t = Math.min(1, Math.max(0, (Math.abs(x - width / 2) / (width / 2) - 0.45) / 0.4));
+  const ease = t * t * (3 - 2 * t);
+  return CENTRE_RADIUS + (SIDE_RADIUS - CENTRE_RADIUS) * ease;
+}
+
 /**
- * Binary digits that light up behind the mouse and fade out after it: a
- * trail over its parent (which must be `relative`). One canvas, drawn only
- * while some digit is still lit, so at rest it costs nothing. Mouse only
- * (no touch), and off under reduced motion.
+ * Binary digits that light up behind the mouse and fade out after it, over
+ * the whole window and behind the page's content (its parent must be
+ * `isolate`). One fixed canvas, drawn only while some digit is still lit,
+ * so at rest it costs nothing. Mouse only (no touch), off under reduced
+ * motion. Dark sections paint over it, which leaves them calm.
  */
 export function BinaryTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const host = canvas?.parentElement;
-    if (!canvas || !host || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!canvas || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -29,7 +37,8 @@ export function BinaryTrail() {
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const { width, height } = host.getBoundingClientRect();
+      const width = window.innerWidth;
+      const height = window.innerHeight;
       canvas.width = Math.ceil(width * dpr);
       canvas.height = Math.ceil(height * dpr);
       canvas.style.width = `${width}px`;
@@ -52,6 +61,7 @@ export function BinaryTrail() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       let any = false;
       if (pointer) {
+        const RADIUS = radiusAt(pointer.x, cols * CELL_W);
         const c0 = Math.max(0, Math.floor((pointer.x - RADIUS) / CELL_W));
         const c1 = Math.min(cols - 1, Math.ceil((pointer.x + RADIUS) / CELL_W));
         const r0 = Math.max(0, Math.floor((pointer.y - RADIUS) / CELL_H));
@@ -80,21 +90,19 @@ export function BinaryTrail() {
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      const box = host.getBoundingClientRect();
-      pointer = { x: e.clientX - box.left, y: e.clientY - box.top };
+      pointer = { x: e.clientX, y: e.clientY };
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
     resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(host);
-    host.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
-      host.removeEventListener("pointermove", onMove);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onMove);
     };
   }, []);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10" />;
 }

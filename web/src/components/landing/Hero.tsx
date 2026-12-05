@@ -7,7 +7,6 @@ import { SeverityTag } from "@/components/SeverityTag";
 import { PersonaIcon } from "@/components/PersonaIcon";
 import { containerVariants, itemVariants, ruleVariants, transition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { BinaryTrail } from "@/components/BinaryTrail";
 import { SignupMock } from "./SignupMock";
 
 /**
@@ -18,8 +17,7 @@ import { SignupMock } from "./SignupMock";
  */
 export function Hero() {
   return (
-    <section className="relative isolate overflow-hidden pb-20 pt-14 md:pb-28 md:pt-20">
-      <BinaryTrail />
+    <section className="relative overflow-hidden pb-20 pt-14 md:pb-28 md:pt-20">
       <div className="container">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <motion.div variants={containerVariants} initial="hidden" animate="visible" className="lg:col-span-7">

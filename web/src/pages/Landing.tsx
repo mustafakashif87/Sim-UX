@@ -1,4 +1,5 @@
 import { SiteNav } from "@/components/SiteNav";
+import { BinaryTrail } from "@/components/BinaryTrail";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { GroundedInStandards } from "@/components/landing/GroundedInStandards";
@@ -16,7 +17,8 @@ import { CheckFlow } from "@/components/landing/CheckFlow";
 // built; the measured numbers live on /results and in the presentation.
 export default function Landing() {
   return (
-    <>
+    <div className="isolate">
+      <BinaryTrail />
       <SiteNav variant="landing" />
       <main>
         <Hero />
@@ -30,6 +32,6 @@ export default function Landing() {
         <FinalCta />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

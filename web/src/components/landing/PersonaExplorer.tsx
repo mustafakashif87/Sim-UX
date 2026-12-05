@@ -37,7 +37,7 @@ export function PersonaExplorer() {
   const p = PERSONAS[active];
 
   return (
-    <section id="personas" className="scroll-mt-24 border-t border-rule py-20 md:py-28">
+    <section id="personas" className="scroll-mt-24 py-20 md:py-28">
       <div className="container">
         <SectionHeading
           eyebrow="Fourteen personas"

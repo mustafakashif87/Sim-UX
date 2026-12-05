@@ -23,7 +23,7 @@ const SIMUX_POINTS = [
 
 export function Comparison() {
   return (
-    <section className="border-t border-rule py-20 md:py-28">
+    <section className="py-20 md:py-28">
       <div className="container">
         <SectionHeading
           eyebrow="Why not just ask a chat model"

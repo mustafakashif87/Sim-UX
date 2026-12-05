@@ -271,11 +271,26 @@ pages). Pages scanned live; no W3C page copies are committed.
 - Per-page hits and criteria are in `scores.json`.
 - Low coverage is expected: most W3C failures (headings, captions, form labels' wording,
   reading order) need judgment; SimUX's signals cite only 11 of the 29 criteria W3C fails.
-- **Persona runs were not done.** The BAD pages' accessibility trees are larger than one
-  request may be on Groq's free tier (8,000 tokens a minute): keyboard_only failed at step 1
-  with HTTP 413 on the home and news pages, and every key was at its daily cap. Running them
-  needs a provider with a larger request limit (e.g. Gemini), which would be a different model
-  from the rest of the evaluation.
+- **Persona runs** (`persona_runs.jsonl`): screen_reader and low_vision_zoom on all 8 pages,
+  explore mode, seed 1, 240 s per run.
+
+  | Persona | W3C failures found | False alarms (fixed pages) |
+  | --- | --- | --- |
+  | screen_reader | 8: 1.1.1 and 4.1.2 on every "before" page | **0** |
+  | low_vision_zoom | 0 | 4: 1.4.4 (`text_clipped`) on every "after" page |
+
+  screen_reader tells the two versions apart: `unnamed_control` and `image_only_info` on every
+  inaccessible page, nothing on 3 of the 4 fixed ones. (Its `status_not_announced` on the fixed
+  survey cites 4.1.3, WCAG 2.1, outside W3C's report.) The 8 hits are criteria the scan already
+  finds, so scan + personas stays at 22/110: the personas confirm them by behaviour but add no
+  new W3C criterion. low_vision_zoom's 1.4.4 alarms are a real limitation: its setting (320 px
+  window and 2× text) is a reflow stress test, stricter than 1.4.4's 200 % zoom, and W3C's
+  fixed-width pages clip there. Its `reflow_failure` (1.4.10) and `focus_obscured` (2.4.11) are
+  2.1/2.2 criteria and are not scored.
+- The skimmer ran on all 8 pages: no finding on the 6 it completed (its signals need a task
+  with key information, and these runs explore); the inaccessible tickets and survey pages
+  failed with HTTP 413 (request too large), their smaller fixed versions ran. keyboard_only, which
+  sees the full tree, failed with HTTP 413 at step 1 on the home and news pages.
 
 ## 2026-12-05-statistics
 

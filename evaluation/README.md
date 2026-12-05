@@ -253,3 +253,26 @@ False alarms: 1 in about 84 clean-page runs (P2). Citation validity: 100%.
 - Most misses are runs where the model finished the task before reaching the
   bug (B8, B10, B23 to B27, B34). The detectors fire on every bug in the
   browser tests when the bug is reached.
+
+## 2026-12-05-w3c-bad
+
+External benchmark: SimUX's rule scan on W3C's Before and After Demonstration (BAD), scored
+against W3C's own per-page WCAG 2.0 reports (110 page-criterion failures on the 4 inaccessible
+pages). Pages scanned live; no W3C page copies are committed.
+
+| System | W3C failures found (of 110) | False alarms on the 4 fixed pages |
+| --- | --- | --- |
+| axe-core 4.10.2 | 18 | 0 |
+| SimUX rule scan (axe + keyboard sweep + heuristics) | **22** | 0 |
+
+- The 4 extra hits are WCAG 2.1.1 (keyboard) on every inaccessible page, from the keyboard
+  sweep: links that blur themselves on focus. The benchmark first exposed a sweep bug
+  (href-less anchors counted as a trap), fixed in #126 before these numbers.
+- Per-page hits and criteria are in `scores.json`.
+- Low coverage is expected: most W3C failures (headings, captions, form labels' wording,
+  reading order) need judgment; SimUX's signals cite only 11 of the 29 criteria W3C fails.
+- **Persona runs were not done.** The BAD pages' accessibility trees are larger than one
+  request may be on Groq's free tier (8,000 tokens a minute): keyboard_only failed at step 1
+  with HTTP 413 on the home and news pages, and every key was at its daily cap. Running them
+  needs a provider with a larger request limit (e.g. Gemini), which would be a different model
+  from the rest of the evaluation.

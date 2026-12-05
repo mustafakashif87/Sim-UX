@@ -14,6 +14,56 @@ new detectors needs those logs: `python -m agent.evaluate ... --rescore`.
 `run_evals.sh` reruns P2, P3 and the P4 to P14 smoke runs until done, waiting
 out spent quotas.
 
+## 2026-12-05-comparison
+
+The comparison table on all 41 seeded bugs (`agent.compare`, live), now with
+the final 5-seed runs for every persona: P1 to P3 from `2026-11-25-rescore`
+(B1 to B4 from `2026-11-25-p1-slips`, the newer run), P4 to P14 from
+`2026-12-04-p4-p14-final`. axe-core 4.10.2 and the keyboard sweep (with the
+#126 fix) ran on every buggy and clean page; the single-prompt LLM reused
+the 23 Nov replies for every page whose tree had not changed (one new reply).
+P2 is the B8 rescore below (`2026-12-05-b8-rescore`).
+A system detects a bug only when its finding shows on the buggy page and not
+on the clean one. `table.json` is copied to `web/src/data/evaluation.json`.
+
+| System | Seeded bugs detected (of 41) | 25 Nov |
+| --- | --- | --- |
+| SimUX personas | **30** | 26 |
+| SimUX personas + its keyboard sweep | **32** | 28 |
+| axe-core 4.10.2 | 5 | 5 |
+| Single-prompt LLM | 5 | 5 |
+
+- 29 bugs are found only by SimUX (personas or sweep). The other systems
+  find 4 that the personas miss: B10 (single prompt) and SB-01 to SB-03
+  (axe rules; SimUX's rule scan runs axe too, so the full product finds them).
+- New since 25 Nov: B16, B26, B27 and B34 (the final P4 to P14 runs) and B8
+  (the `lost_location` page fact).
+- Missed by every system: B1 to B4 (P1's typo slips trigger in at most 2 of
+  5 runs) and B18 (P6's mis-tap triggers in 3 of 5).
+
+## 2026-12-05-b8-rescore
+
+P2's 23 Nov runs re-detected (`--rescore`, same logs, no model call) after a
+change to `lost_location` (`agent/detectors/memoryless.py`). It used to fire
+only when the persona went round in circles (a screen seen 3 times), which
+never happens on B8's short wizard, so B8 was missed in every run although
+its single `<title>` was logged at each step. Now it also reports the page
+fact behind WCAG 2.4.2: one title over 3 or more screens of the flow, so the
+title cannot say which step this is. Like the other page-fact detectors it
+counts only when the persona's own limit is in play: its memory (history
+window) is shorter than those screens, which holds for P2 (0 turns) and not
+for the baseline (every step). Clean pages share a title over at most 2
+screens (the last step and its confirmation).
+
+| Bug | Persona on buggy | Baseline on buggy | Persona on clean | Attributed |
+| --- | --- | --- | --- | --- |
+| B7 `recall_required` | 5/5 | 0/5 | 0/5 | yes |
+| B8 `lost_location` | **5/5** (was 0/5) | 0/5 | 0/5 | **yes** |
+| B9 `no_progress_indicator` | 5/5 | 5/5 | 0/5 | no |
+
+The one P2 clean-page alarm (upgrade-b, seed 5, the circling rule) is
+unchanged.
+
 ## 2026-12-04-p4-p14-final
 
 The final P4 to P14 evaluation (5 seeds × 3 conditions, from `main` at

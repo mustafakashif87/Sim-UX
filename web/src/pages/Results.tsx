@@ -148,10 +148,10 @@ export default function Results() {
             </table>
           </div>
           <p className="mt-4 max-w-[64ch] text-sm text-ink-3">
-            P1 to P3 ran 5 seeds in each condition; P4 to P14 ran once each (smoke runs, no
-            baseline), so their 1/1 is weak evidence. Most misses are runs where the model
-            finished before the behaviour happened: P1 fixed its own typo, P9 was never away long
-            enough to time out.
+            Every persona ran 5 seeds in each condition (on the buggy page, on the clean page, and
+            a baseline with no persona). P1&apos;s typo slips (B1 to B4) and P6&apos;s mis-tap (B18)
+            are caught whenever they happen but happen in fewer than 4 of 5 runs, so they count
+            as missed.
           </p>
         </section>
 

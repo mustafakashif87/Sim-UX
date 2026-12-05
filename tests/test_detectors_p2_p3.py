@@ -95,6 +95,21 @@ class TestP2:
         assert lost_location(log(observations, titles=named)) is None
         assert lost_location(log(observations)) is None  # titles not logged
 
+    def test_lost_location_one_title_for_the_whole_flow(self):
+        # B8: every step keeps one title; the memoryless user cannot tell which
+        # step this is, the baseline remembers. Two screens sharing one title
+        # (the last step and its confirmation) are not enough.
+        buttons = ("Choose", "Pay", "Renew", "Close")
+        steps = [screen(s, b) for s, b in zip("ABCD", buttons, strict=True)]
+        observations = [obs(s, i) for i, s in enumerate(steps)]
+        same = ["Plus – SimShop"] * 4
+        run = log(observations, persona="memoryless", titles=same)
+        assert lost_location(run).evidence_steps == [0, 1, 2, 3]
+        run.meta["condition"] = "baseline"
+        assert lost_location(run) is None
+        tail = ["Step 1", "Step 2", "Step 3", "Step 3"]
+        assert lost_location(log(observations, persona="memoryless", titles=tail)) is None
+
 
 class TestP3:
     def test_label_unintelligible(self):

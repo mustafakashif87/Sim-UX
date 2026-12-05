@@ -78,11 +78,11 @@ on the clean page, baseline (no persona) on the buggy page.
 
 False alarms: 1 in about 84 clean-page runs. Citation validity: 100%.
 
-**P4–P14 final 5-seed evaluation (355 of 360 runs; all complete except
-power_user's B35 baseline):** found **23 of 24** bugs (96%), attributed
-**21 of 24** (B35 pending), **0 findings in 119 clean-page runs**. Page-fact
+**P4–P14 final 5-seed evaluation (356 of 360 runs; only 4 B35 baseline runs
+missing, blocked by Groq's 8k request limit):** found **23 of 24** bugs (96%), attributed
+**22 of 24** (B35 on 1 baseline seed), **0 findings in 120 clean-page runs**. Page-fact
 bugs: found 10/10, attributed 9/10; behavioural bugs: found 13/14, attributed
-12/14. Not found: B18 (triggers in 3 of 5 seeds). Not attributed: B14 (the
+13/14. Not found: B18 (triggers in 3 of 5 seeds). Not attributed: B14 (the
 baseline stalls on the same `div` picker). Full table and caveats:
 `evaluation/README.md`, folder `evaluation/2026-12-04-p4-p14-final/`.
 Older folders `2026-12-03-p4-p14-full5seed` and `2026-12-04-p4-p14` ran on code
@@ -94,14 +94,12 @@ with known faults (fixed in PR #121): **do not quote them.**
 
 | # | Task | Status / notes |
 | --- | --- | --- |
-| 1 | Finish power_user's last 5 runs (B35 baseline seeds 1, 3, 4, 5; B35 clean seed 5) | Most baseline attempts pass Groq's 8k tokens-per-request limit near step 20 (HTTP 413). Retried in two windows (`simux-tools/run_scratch.sh`, merged by `merge_scratch.py`). If they cannot finish, report B35's baseline as n of 5 seeds. |
-| 2 | Refresh the power_user row | Copy `eval-runs/final-power_user/` into the results folder and update the README row. |
-| 3 | Deploy the latest API image to Azure | The Container App does not pull `:latest` by itself. It still runs `1f4372e`, so scan severity (#117) and the run time limit (#118) are not live. Needs a new revision on the hosting account. |
-| 4 | W3C BAD external benchmark | Paused until the eval is done. Pages and W3C ground truth are downloaded (`simux-tools/bad/`). To do: tasks per page, map W3C failures to SimUX signals, run before vs after, compare with axe and single-prompt. **Do not commit W3C page copies** (licence). |
-| 5 | Module A remediation loop | Apply a fix, rerun, measure Verified Resolution Rate. B4, B1, B5 first. |
-| 6 | Final report | Update the LaTeX report with the final numbers and the comparison table. |
-| 7 | Release tag, backup demo, rehearsal | Demo script: `docs/demo-script.md`. Record a backup video in case the hosted API is slow. |
-| 8 | Cleanup | Delete merged remote branches. |
+| 1 | Deploy the latest API image to Azure | The Container App does not pull `:latest` by itself. It still runs `1f4372e`, so scan severity (#117) and the run time limit (#118) are not live. Needs a new revision on the hosting account. |
+| 2 | W3C BAD external benchmark | Paused 5 Dec for the eval. Done: rule scan on the 8 live pages (`eval-runs/bad-scan/`): 19 of 110 W3C page-criterion failures, nothing on the fixed pages except `target-size` (WCAG 2.2, out of scope). Found a sweep bug, fixed in PR #126. SimUX signals cite only 11 of the 29 criteria W3C fails. Next: persona runs (explore on home/news/tickets, form task on survey). **Do not commit W3C page copies** (licence). |
+| 3 | Module A remediation loop | Apply a fix, rerun, measure Verified Resolution Rate. B4, B1, B5 first. |
+| 4 | Final report | Update the LaTeX report with the final numbers and the comparison table. |
+| 5 | Release tag, backup demo, rehearsal | Demo script: `docs/demo-script.md`. Record a backup video in case the hosted API is slow. |
+| 6 | Cleanup | Delete merged remote branches. |
 
 ---
 

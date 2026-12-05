@@ -21,8 +21,8 @@ cb2a514, `groq/openai/gpt-oss-120b`), on the code from `fix/persona-quality`
 (PR #121). Run on 4 and 5 Dec 2026 into `eval-runs/final-<persona>`
 (`evaluation/run_evals_full_p4_p14.sh`). Runs a provider cut short (HTTP 429
 or 413) are listed in `runs.csv` as `aborted_provider`, excluded from every
-rate and rerun. **355 of 360 runs kept: every persona is complete except
-power_user** (25/30, see below).
+rate and rerun. **356 of 360 runs kept: complete except 4 baseline runs of
+B35** (power_user), which no retry can finish (see below).
 
 | Persona | Group | Runs kept | Found (stable, silent on clean) | Attributed |
 | --- | --- | --- | --- | --- |
@@ -35,12 +35,12 @@ power_user** (25/30, see below).
 | slow_network (P10) | condition | 30/30 | B28, B29 | B28, B29 |
 | help_seeker (P11) | human | 30/30 | B30, B31 | B30, B31 |
 | habitual (P12) | human | 30/30 | B32, B33 | B32, B33 |
-| power_user (P13) | human | 25/30 | B34, B35 | B34; B35 pending |
+| power_user (P13) | human | 26/30 | B34, B35 | B34, B35 (baseline 1 of 5 seeds) |
 | older_adult (P14) | human | 15/15 | B36 | B36 |
 
 **Headline (24 bugs B13 to B36):** found 23 of 24 (96%), attributed to the
-persona 21 of 24, with B35 pending. Every found bug was found in 5 of 5 seeds,
-except B19 (4 of 5). **0 findings of any kind in 119 clean-page runs**, not
+persona 22 of 24 (B35 on 1 baseline seed). Every found bug was found in 5 of 5 seeds,
+except B19 (4 of 5). **0 findings of any kind in 120 clean-page runs**, not
 only the bug's own signal. Citation validity 100%.
 
 **Page fact or behaviour.** A page-fact detector reads something on the page
@@ -52,7 +52,7 @@ indicator, layout under zoom, buried text, the call to action, headings; see
 | Kind | Bugs | Found | Attributed |
 | --- | --- | --- | --- |
 | Page fact | B13, B14, B15, B17, B20, B21, B22, B23, B24, B25 | 10/10 | 9/10 (not B14) |
-| Behaviour | B16, B18, B19, B26 to B36 | 13/14 (not B18) | 12/14 (not B18; B35 pending) |
+| Behaviour | B16, B18, B19, B26 to B36 | 13/14 (not B18) | 13/14 (not B18) |
 
 Misses and caveats:
 
@@ -62,12 +62,16 @@ Misses and caveats:
 - **B18** (`mis_tap_consequence`) is caught every time it triggers (3 of 3)
   but triggers in only 3 of 5 seeds: P6's Fitts-law mis-tap lands on the
   wrong control only some of the time, below the 4/5 stability bar.
-- **B35** (`no_bulk_action`): persona 5/5, clean 0/4 so far, but the
-  baseline has only 1 of 5 seeds (silent). With no persona, the model has
-  full memory and twice the steps, wanders the bulk-edit page and passes
-  Groq's 8,000 tokens-per-request limit around step 20 (HTTP 413), so most
-  baseline attempts end as `aborted_provider`. The remaining 4 baseline runs
-  and 1 clean run are being retried; this row is updated when they finish.
+- **B35** (`no_bulk_action`): persona 5/5, clean 0/5, baseline silent in the
+  only seed that finished (1 of 5), so attributed on one baseline seed. With
+  no persona the model has full memory and twice the steps, and wanders the
+  bulk-edit page. On seeds 1, 3 and 4 that path reaches step 20 with a
+  request over Groq's 8,000 tokens-per-minute limit (HTTP 413) every time:
+  seed 1 hit it 3 times out of 3, seeds 3 and 4 once each; seed 2 took a
+  shorter path and finished in 21 steps; seed 5 never got past the 429s. The
+  model runs at temperature 0, so retries follow the same path, and no
+  number of keys gets past a per-request limit. The run logs keep every
+  attempt. A larger-context provider tier would be needed to finish them.
 
 ## 2026-12-04-p4-p14 (superseded)
 

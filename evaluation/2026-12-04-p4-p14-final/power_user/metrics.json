@@ -1,14 +1,14 @@
 {
   "summary": {
-    "runs": 39,
-    "excluded": 14,
+    "runs": 26,
+    "excluded": 0,
     "recall": 1.0,
     "found_recall": 1.0,
     "precision": 0.667,
     "false_positive_rate": 0.0,
     "citation_validity": 1.0,
-    "mean_steps": 4.36,
-    "mean_seconds": 55.2,
+    "mean_steps": 4.31,
+    "mean_seconds": 53.27,
     "stable_bugs": 2,
     "attributed_bugs": 2,
     "found_bugs": 2,
@@ -62,7 +62,7 @@
         ],
         "persona_clean": [
           0,
-          4
+          5
         ]
       },
       "triggered": [

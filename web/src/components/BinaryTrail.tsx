@@ -2,15 +2,18 @@ import { useEffect, useRef } from "react";
 
 const CELL_W = 14;
 const CELL_H = 18;
-const SIDE_RADIUS = 110; // px lit around the pointer in the side margins
-const CENTRE_RADIUS = 42; // and over the reading column, so text stays clear
+const RADIUS = 110; // px lit around the pointer
 const DECAY = 0.93; // per frame: how fast the trail fades
 
-/** Lit radius at x: small over the middle of the window, full size toward the sides. */
-export function radiusAt(x: number, width: number) {
-  const t = Math.min(1, Math.max(0, (Math.abs(x - width / 2) / (width / 2) - 0.45) / 0.4));
-  const ease = t * t * (3 - 2 * t);
-  return CENTRE_RADIUS + (SIDE_RADIUS - CENTRE_RADIUS) * ease;
+/**
+ * How strongly digits show at x: 1 at the window's edges, fading to 0 where
+ * the page's content column starts (about 1160px wide, centred), so nothing
+ * draws behind text. Narrow windows still get a 120px fade at each edge.
+ */
+export function sideWeight(x: number, width: number) {
+  const margin = Math.max(120, (width - 1160) / 2);
+  const t = Math.min(1, Math.max(0, 1 - Math.min(x, width - x) / margin));
+  return t * t * (3 - 2 * t);
 }
 
 /**
@@ -33,6 +36,7 @@ export function BinaryTrail() {
     let rows = 0;
     let lit = new Float32Array(0);
     let bits = new Uint8Array(0);
+    let weight = new Float32Array(0); // per column
     const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "0 0% 10%";
 
     const resize = () => {
@@ -50,6 +54,7 @@ export function BinaryTrail() {
       cols = Math.ceil(width / CELL_W);
       rows = Math.ceil(height / CELL_H);
       lit = new Float32Array(cols * rows);
+      weight = Float32Array.from({ length: cols }, (_, c) => sideWeight(c * CELL_W + CELL_W / 2, width));
       bits = Uint8Array.from({ length: cols * rows }, () => (Math.random() < 0.5 ? 0 : 1));
     };
 
@@ -61,7 +66,6 @@ export function BinaryTrail() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       let any = false;
       if (pointer) {
-        const RADIUS = radiusAt(pointer.x, cols * CELL_W);
         const c0 = Math.max(0, Math.floor((pointer.x - RADIUS) / CELL_W));
         const c1 = Math.min(cols - 1, Math.ceil((pointer.x + RADIUS) / CELL_W));
         const r0 = Math.max(0, Math.floor((pointer.y - RADIUS) / CELL_H));
@@ -69,7 +73,7 @@ export function BinaryTrail() {
         for (let r = r0; r <= r1; r++) {
           for (let c = c0; c <= c1; c++) {
             const d = Math.hypot(c * CELL_W + CELL_W / 2 - pointer.x, r * CELL_H + CELL_H / 2 - pointer.y);
-            if (d < RADIUS) {
+            if (d < RADIUS && weight[c] > 0) {
               const i = r * cols + c;
               lit[i] = Math.max(lit[i], 1 - d / RADIUS);
             }
@@ -81,7 +85,7 @@ export function BinaryTrail() {
         if (lit[i] < 0.02) continue;
         any = true;
         if (Math.random() < 0.06) bits[i] ^= 1; // flicker
-        ctx.fillStyle = `hsl(${ink} / ${(lit[i] * 0.55).toFixed(3)})`;
+        ctx.fillStyle = `hsl(${ink} / ${(lit[i] * weight[i % cols] * 0.55).toFixed(3)})`;
         ctx.fillText(String(bits[i]), (i % cols) * CELL_W + CELL_W / 2, Math.floor(i / cols) * CELL_H + CELL_H / 2);
         lit[i] *= DECAY;
       }

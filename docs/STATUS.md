@@ -67,16 +67,19 @@ on the clean page, baseline (no persona) on the buggy page.
   clean page.
 - **Attributed** = found, and the baseline missed it (the persona caused it).
 
-**P1–P3 (complete), with the P4–P14 smoke runs, rescored 25 Nov:**
+**Comparison on all 41 seeded bugs, final 5-seed runs for every persona
+(5 Dec, `evaluation/2026-12-05-comparison/`):**
 
 | System | Seeded bugs detected (of 41) |
 | --- | --- |
-| SimUX personas | **26** |
-| SimUX personas + keyboard sweep | **28** |
+| SimUX personas | **29** |
+| SimUX personas + keyboard sweep | **31** |
 | axe-core 4.10.2 | 5 |
 | Single-prompt LLM | 5 |
 
-False alarms: 1 in about 84 clean-page runs. Citation validity: 100%.
+Missed by every system: B1–B4, B8, B18. False alarms: 1 in about 84 P1–P3
+clean-page runs (P2) and 0 in 120 P4–P14 clean-page runs. Citation
+validity: 100%.
 
 **P4–P14 final 5-seed evaluation (356 of 360 runs; only 4 B35 baseline runs
 missing, blocked by Groq's 8k request limit):** found **23 of 24** bugs (96%), attributed

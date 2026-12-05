@@ -39,3 +39,13 @@ def test_sweep_matches_ground_truth(browser, base, page_name):
     expected = [SIGNALS[SWEEP_BUGS[page_name]]] if page_name in SWEEP_BUGS else []
     expected += ALSO_FOUND.get(page_name, [])
     assert found == expected
+
+
+def test_skipped_controls_are_unreachable_not_a_trap(open_fixture):
+    # Found on W3C's BAD demo. Tab skips an <a> with no href ("current page"
+    # item), so it is no trap; a link that blurs itself on focus (F55) and one
+    # with only a click handler cannot be reached by keyboard (2.1.1).
+    issues = sweep(open_fixture("nav-current.html"))
+    assert [(i.signal, i.labels) for i in issues] == [
+        ("unreachable_control", ["Offers", "Not focusable, but clickable"])
+    ]

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Navigation with a current-page item</title></head>
+<body>
+  <nav>
+    <ul>
+      <li><a>Home</a></li>
+      <li><a href="#news">News</a></li>
+      <li><a href="#tickets">Tickets</a></li>
+    </ul>
+  </nav>
+  <main>
+    <h1 id="news">News</h1>
+    <p><a name="tickets">Tickets</a> are on sale now.</p>
+    <a href="#offers" onfocus="this.blur()">Offers</a>
+    <a href="#top">Back to top</a>
+    <a onclick="void 0">Not focusable, but clickable</a>
+  </main>
+</body>
+</html>

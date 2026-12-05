@@ -67,3 +67,23 @@ def test_stream_follows_a_live_run(api):
     assert names == ["step", "end"]
     end = json.loads(text.rsplit("data: ", 1)[1])
     assert end["status"] == "succeeded" and end["findings"] == []
+
+
+def test_live_view_frames(tmp_path, monkeypatch):
+    # SIMUX_FRAMES (on in the Docker image): a screenshot before each action,
+    # with the box of the element it targets, served as JPEG.
+    monkeypatch.setenv("SIMUX_FRAMES", "1")
+    api = TestClient(create_app(runner=scripted, logs=tmp_path))
+    run_id = api.post("/runs", json={"page": "order-b", "seed": 1}).json()["run_id"]
+    body = ended(api, run_id)
+    (frame,) = body["frames"]
+    assert frame["step"] == 0 and frame["width"] > 0 and frame["url"].endswith("order-b.html")
+    assert frame["box"]["width"] > 0 and frame["box"]["height"] > 0  # the Place order button
+    image = api.get(f"/runs/{run_id}/frames/0.jpg")
+    assert image.headers["content-type"] == "image/jpeg" and image.content[:2] == b"\xff\xd8"
+    assert api.get(f"/runs/{run_id}/frames/1.jpg").status_code == 404
+
+
+def test_no_frames_unless_switched_on(api):
+    run_id = api.post("/runs", json={"page": "order-b", "seed": 1}).json()["run_id"]
+    assert ended(api, run_id)["frames"] == []

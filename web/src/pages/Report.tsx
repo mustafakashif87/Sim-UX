@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { LiveBrowser } from "@/components/LiveBrowser";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -519,6 +520,8 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
   const error = run.error ?? run.meta?.error;
   const pages = run.scan?.pages ?? run.scanned ?? [];
   const { text, pct, tone } = summary(run, cap);
+  // The live browser window: a persona run that is running or has screenshots
+  const watch = !scan && (run.status === "running" || (run.frames?.length ?? 0) > 0);
   return (
     <motion.li
       layout
@@ -548,6 +551,8 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
           />
         </div>
 
+        <div className={cn(watch && "mt-3 grid gap-3 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start")}>
+        {watch && <LiveBrowser runId={run.run_id} frames={run.frames ?? []} live={live} />}
         {scan ? (
           <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Pages checked">
             <AnimatePresence initial={false}>
@@ -582,7 +587,7 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
             )}
           </ul>
         ) : live && run.status === "running" ? (
-          <div className="mt-3 space-y-2">
+          <div className={cn("space-y-2", !watch && "mt-3")}>
             <LoopStrip />
             <AnimatePresence mode="popLayout" initial={false}>
               {last && (
@@ -622,6 +627,7 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
             Last thought: “{last.intended_action.thought}”
           </p>
         ) : null}
+        </div>
       </div>
 
       <span

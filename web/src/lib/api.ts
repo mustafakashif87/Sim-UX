@@ -152,7 +152,20 @@ export interface RunSnapshot {
   scan: ScanResult | null;
   /** A scan's pages so far, as each finishes (empty for a persona run). */
   scanned?: ScannedPage[];
+  /** Screenshots so far, one before each persona action (API with SIMUX_FRAMES=1). */
+  frames?: Frame[];
 }
+
+/** The page as the persona was about to act: the target's box in viewport pixels. */
+export interface Frame {
+  step: number;
+  url: string;
+  box: { x: number; y: number; width: number; height: number } | null;
+  width: number;
+  height: number;
+}
+
+export const frameUrl = (runId: string, step: number) => `${API_URL}/runs/${runId}/frames/${step}.jpg`;
 
 /** One axe-core rule that failed on a page, with its WCAG criteria. */
 export interface AxeViolation {

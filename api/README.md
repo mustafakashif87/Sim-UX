@@ -24,5 +24,6 @@ uvicorn api.app:app --port 8000          # from the repo root; key from .env
 | `SIMUX_WORKERS` | `1` | Runs at once; each drives its own Chromium |
 | `SIMUX_MAX_QUEUED` | `10` | Runs waiting beyond the workers before `429` |
 | `SIMUX_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Browser origins allowed to call the API (add the Vercel URL) |
+| `SIMUX_FRAMES` | off (`1` in the Docker image) | `1`: a screenshot before each persona action, for the live view (`GET /runs/{id}/frames/{step}.jpg`, listed in the run's `frames`) |
 
 The image (`api/Dockerfile`, built from the repo root) is built and smoke-tested by CI on every pull request and pushed to `ghcr.io/mustafakashif87/sim-ux-api` by CD after merge.

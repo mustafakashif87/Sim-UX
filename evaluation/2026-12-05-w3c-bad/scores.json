@@ -509,6 +509,30 @@
    "signals": []
   },
   {
+   "persona": "skimmer",
+   "version": "after",
+   "page": "news",
+   "status": "time_cap",
+   "steps": 9,
+   "signals": []
+  },
+  {
+   "persona": "skimmer",
+   "version": "after",
+   "page": "tickets",
+   "status": "time_cap",
+   "steps": 7,
+   "signals": []
+  },
+  {
+   "persona": "skimmer",
+   "version": "after",
+   "page": "survey",
+   "status": "time_cap",
+   "steps": 8,
+   "signals": []
+  },
+  {
    "persona": "screen_reader",
    "version": "before",
    "page": "home",

@@ -287,9 +287,9 @@ pages). Pages scanned live; no W3C page copies are committed.
   window and 2× text) is a reflow stress test, stricter than 1.4.4's 200 % zoom, and W3C's
   fixed-width pages clip there. Its `reflow_failure` (1.4.10) and `focus_obscured` (2.4.11) are
   2.1/2.2 criteria and are not scored.
-- The skimmer ran too: no finding on any page it completed (its signals need a task with key
-  information, and these runs explore), and HTTP 413 on the tickets and survey pages. Its
-  remaining fixed pages were still waiting for Groq's daily token cap. keyboard_only, which
+- The skimmer ran on all 8 pages: no finding on the 6 it completed (its signals need a task
+  with key information, and these runs explore); the inaccessible tickets and survey pages
+  failed with HTTP 413 (request too large), their smaller fixed versions ran. keyboard_only, which
   sees the full tree, failed with HTTP 413 at step 1 on the home and news pages.
 
 ## 2026-12-05-statistics

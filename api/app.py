@@ -14,6 +14,9 @@ Endpoints (spec: Delivery, Live interface):
                                  scan's result as `scan`, its pages so far as `scanned`)
     GET  /runs/{run_id}/stream   server-sent events: one `step` per StepRecord as the
                                  loop writes it, then one `end` with status and findings
+    GET  /runs/{run_id}/frames/{step}.jpg
+                                 the page as the persona was about to act at that step
+                                 (listed with the target's box in the run's `frames`)
     GET  /options                personas, pages and conditions a client may choose
     GET  /health
 
@@ -26,6 +29,8 @@ evaluation run took about 360) ends as `aborted_provider` at its next model
 call instead of waiting out a rate limit, so it frees its worker. Logs go
 to `SIMUX_LOGS` (default `logs/api/`), so a finished run can still be read
 after a restart. Allowed browser origins: `SIMUX_CORS_ORIGINS`, comma-separated.
+`SIMUX_FRAMES=1` (set in api/Dockerfile) saves a screenshot before each persona
+action for the live view; evaluations leave it off.
 Pasted HTML runs offline; URL runs need `SIMUX_ALLOW_URLS=1`, since the
 server's browser then opens pages the client names.
 
@@ -46,7 +51,7 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from agent.detectors import audit
@@ -306,6 +311,14 @@ class Runs:
             self._findings[run_id] = explain(audit(log_dir), log_dir)
         return self._findings[run_id]
 
+    def frames(self, run_id: str) -> list[dict]:
+        """Screenshots taken so far (agent/loop.py `_frame`): whole lines only."""
+        path = self.log_dir(run_id) / "frames.jsonl"
+        if not path.exists():
+            return []
+        text = path.read_text(encoding="utf-8")
+        return [json.loads(line) for line in text.split("\n")[:-1] if line]
+
     def snapshot(self, run_id: str) -> dict:
         status = self.status(run_id)
         job = self.job(run_id)
@@ -320,6 +333,7 @@ class Runs:
             "findings": self.findings(run_id) if ended_with_log else [],
             "scan": self.scan(run_id) if ended_with_log else None,
             "scanned": self.scanned(run_id),
+            "frames": self.frames(run_id),
         }
 
 
@@ -413,6 +427,15 @@ def create_app(
     def get_run(run_id: str) -> dict:
         known(run_id)
         return runs.snapshot(run_id)
+
+    @app.get("/runs/{run_id}/frames/{step}.jpg")
+    def get_frame(run_id: str, step: int) -> FileResponse:
+        known(run_id)
+        path = runs.log_dir(run_id) / "frames" / f"{step}.jpg"
+        if step < 0 or not path.is_file():
+            raise HTTPException(404, f"no frame {step} for run {run_id!r}")
+        cache = {"Cache-Control": "max-age=3600"}  # a frame never changes once written
+        return FileResponse(path, media_type="image/jpeg", headers=cache)
 
     @app.get("/runs/{run_id}/stream")
     async def stream_run(run_id: str, request: Request) -> StreamingResponse:

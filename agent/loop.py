@@ -13,6 +13,7 @@ in the prompt.
 import hashlib
 import importlib.metadata
 import json
+import os
 import random
 import time
 from dataclasses import dataclass, field
@@ -26,7 +27,7 @@ from playwright.sync_api import Page
 
 from agent.actions import validate
 from agent.behaviour import Escalation, Habit, World, klm_seconds, step_cap
-from agent.browser import act, goal_reached, observe, settle
+from agent.browser import act, goal_reached, locate, observe, settle
 from agent.contracts import Action, Observation, StepRecord
 from agent.environment import environment_page
 from agent.ids import new_run_id
@@ -133,6 +134,9 @@ def _run(
     Detectors read these files, never what the model said happened.
     """
     perturber = Perturber(persona.perturbation, seed=seed)
+    # The API's live view: a screenshot before each action (frames/), for people
+    # watching the run. Never sent to the model. Off for evaluations.
+    frames = os.environ.get("SIMUX_FRAMES") == "1"
     policy = persona.action_policy
     page_name = urlparse(task.url).path.rsplit("/", 1)[-1]
     run_id = run_id or new_run_id(persona.id)
@@ -252,6 +256,8 @@ def _run(
                 action = model.next_action(task.text, seen, history[-window:] if window else [])
 
                 if action.action == "give_up":
+                    if frames:
+                        _frame(page, log_dir, step, None, refs)
                     given_up = Perturbed(action)  # never perturbed, never executed
                     _write(
                         log,
@@ -266,12 +272,16 @@ def _run(
                     action, refs
                 )
                 if reason:
+                    if frames:
+                        _frame(page, log_dir, step, None, refs)
                     perturbed = Perturbed(None, times=0)
                     result = "invalid"
                     notes = [f"That action was not possible: {reason}."]
                 else:
                     boxes = (evidence or {}).get("page", {}).get("boxes")
                     perturbed = perturber.apply(action, refs, boxes, habit.learned, focused_ref)
+                    if frames:
+                        _frame(page, log_dir, step, perturbed.executed, refs)
                     server.before_click()
                     result = _execute(page, perturbed, refs)
                     perturbed = _impatient_retry(page, perturbed, refs, server, retry_rng, persona)
@@ -361,6 +371,26 @@ def _impatient_retry(page: Page, perturbed: Perturbed, refs: RefMap, server, rng
         return perturbed
     act(page, action, refs, timeout_ms=SECOND_CLICK_TIMEOUT_MS)
     return Perturbed(action, IMPATIENT_RETRY, times=2)
+
+
+def _frame(page: Page, log_dir: Path, step: int, action: Action | None, refs: RefMap) -> None:
+    """The page as the persona is about to act on it: `frames/<step>.jpg` and,
+    in frames.jsonl, the box of the element the action targets (viewport
+    pixels; None for no target). A failed capture never stops the run."""
+    try:
+        box = None
+        if action is not None and action.ref in refs:
+            box = locate(page, refs[action.ref]).bounding_box(timeout=500)
+        (log_dir / "frames").mkdir(exist_ok=True)
+        shot = log_dir / "frames" / f"{step}.jpg"
+        page.screenshot(path=shot, type="jpeg", quality=60, timeout=3000)
+        size = page.viewport_size or {}
+        line = {"step": step, "url": page.url, "box": box}
+        line |= {"width": size.get("width"), "height": size.get("height")}
+        with open(log_dir / "frames.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(line) + "\n")
+    except PlaywrightError:
+        pass
 
 
 def _execute(page: Page, perturbed: Perturbed, refs: RefMap) -> Literal["ok", "error"]:

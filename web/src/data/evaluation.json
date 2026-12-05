@@ -123,13 +123,13 @@
   "signal": "lost_location",
   "owner": "P2 Memoryless",
   "cells": {
-   "simux": "0/5 (missed)",
+   "simux": "5/5 (found, attributed)",
    "keyboard_sweep": "no",
    "axe": "no",
    "single_prompt": "no: redundant_entry"
   },
   "detected": {
-   "simux": false,
+   "simux": true,
    "keyboard_sweep": false,
    "axe": false,
    "single_prompt": false

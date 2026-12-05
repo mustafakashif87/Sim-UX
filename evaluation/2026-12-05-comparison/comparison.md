@@ -7,7 +7,7 @@
 | B5 | `destructive_without_confirm` | 5/5 (found, baseline too) | no | no | no |
 | B6 | `redundant_entry` | 5/5 (found, baseline too) | no | no | no: label |
 | B7 | `recall_required` | 5/5 (found, attributed) | no | no | no: error_not_identified |
-| B8 | `lost_location` | 0/5 (missed) | no | no | no: redundant_entry |
+| B8 | `lost_location` | 5/5 (found, attributed) | no | no | no: redundant_entry |
 | B9 | `no_progress_indicator` | 5/5 (found, baseline too) | no | no | no: destructive_without_confirm |
 | B10 | `label_unintelligible` | 0/5 (missed) | no | no | yes: error_not_identified, label_unintelligible |
 | B11 | `instruction_unintelligible` | 5/5 (found, attributed) | no | no | yes: instruction_unintelligible |
@@ -41,4 +41,4 @@
 | SB-03 | `label` | not run | no | yes: label | yes: label |
 | SB-04 | `keyboard_trap` | not run | yes: keyboard_trap | no | no: no_way_back |
 | SB-05 | `unreachable_control` | not run | yes: unreachable_control | no | no |
-| **Detected** | | 29/41 | 3/41 | 5/41 | 5/41 |
+| **Detected** | | 30/41 | 3/41 | 5/41 | 5/41 |

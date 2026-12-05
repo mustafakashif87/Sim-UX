@@ -72,12 +72,12 @@ on the clean page, baseline (no persona) on the buggy page.
 
 | System | Seeded bugs detected (of 41) |
 | --- | --- |
-| SimUX personas | **29** |
-| SimUX personas + keyboard sweep | **31** |
+| SimUX personas | **30** |
+| SimUX personas + keyboard sweep | **32** |
 | axe-core 4.10.2 | 5 |
 | Single-prompt LLM | 5 |
 
-Missed by every system: B1–B4, B8, B18. False alarms: 1 in about 84 P1–P3
+Missed by every system: B1–B4, B18 (B8 is found since the 5 Dec `lost_location` page-fact rule). False alarms: 1 in about 84 P1–P3
 clean-page runs (P2) and 0 in 120 P4–P14 clean-page runs. Citation
 validity: 100%.
 

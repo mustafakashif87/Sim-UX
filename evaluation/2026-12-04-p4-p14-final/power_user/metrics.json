@@ -1,18 +1,85 @@
 {
   "summary": {
-    "runs": 9,
-    "excluded": 9,
-    "recall": null,
-    "found_recall": null,
-    "precision": null,
-    "false_positive_rate": null,
-    "citation_validity": null,
-    "mean_steps": null,
-    "mean_seconds": null,
-    "stable_bugs": 0,
-    "attributed_bugs": 0,
-    "found_bugs": 0,
-    "bugs": 0
+    "runs": 26,
+    "excluded": 0,
+    "recall": 1.0,
+    "found_recall": 1.0,
+    "precision": 0.667,
+    "false_positive_rate": 0.0,
+    "citation_validity": 1.0,
+    "mean_steps": 4.31,
+    "mean_seconds": 53.27,
+    "stable_bugs": 2,
+    "attributed_bugs": 2,
+    "found_bugs": 2,
+    "bugs": 2
   },
-  "bugs": []
+  "bugs": [
+    {
+      "bug": "B34",
+      "signal": "no_enter_submit",
+      "rates": {
+        "persona_buggy": [
+          5,
+          5
+        ],
+        "baseline_buggy": [
+          0,
+          5
+        ],
+        "persona_clean": [
+          0,
+          5
+        ]
+      },
+      "triggered": [
+        5,
+        5
+      ],
+      "detected_given_trigger": [
+        5,
+        5
+      ],
+      "stable": true,
+      "attributed": true,
+      "found": true,
+      "forced": [
+        0,
+        0
+      ]
+    },
+    {
+      "bug": "B35",
+      "signal": "no_bulk_action",
+      "rates": {
+        "persona_buggy": [
+          5,
+          5
+        ],
+        "baseline_buggy": [
+          0,
+          1
+        ],
+        "persona_clean": [
+          0,
+          5
+        ]
+      },
+      "triggered": [
+        5,
+        5
+      ],
+      "detected_given_trigger": [
+        5,
+        5
+      ],
+      "stable": true,
+      "attributed": true,
+      "found": true,
+      "forced": [
+        0,
+        0
+      ]
+    }
+  ]
 }

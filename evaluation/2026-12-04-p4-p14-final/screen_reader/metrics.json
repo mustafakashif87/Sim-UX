@@ -1,14 +1,14 @@
 {
   "summary": {
-    "runs": 52,
-    "excluded": 17,
+    "runs": 54,
+    "excluded": 9,
     "recall": 0.667,
     "found_recall": 1.0,
     "precision": 1.0,
     "false_positive_rate": 0.0,
     "citation_validity": 1.0,
-    "mean_steps": 7.63,
-    "mean_seconds": 101.44,
+    "mean_steps": 7.82,
+    "mean_seconds": 102.73,
     "stable_bugs": 3,
     "attributed_bugs": 2,
     "found_bugs": 3,
@@ -20,25 +20,25 @@
       "signal": "status_not_announced",
       "rates": {
         "persona_buggy": [
-          4,
-          4
+          5,
+          5
         ],
         "baseline_buggy": [
           0,
-          4
+          5
         ],
         "persona_clean": [
           0,
-          4
+          5
         ]
       },
       "triggered": [
-        4,
-        4
+        5,
+        5
       ],
       "detected_given_trigger": [
-        4,
-        4
+        5,
+        5
       ],
       "stable": true,
       "attributed": true,
@@ -53,25 +53,25 @@
       "signal": "non_semantic_control",
       "rates": {
         "persona_buggy": [
-          4,
-          4
+          5,
+          5
         ],
         "baseline_buggy": [
-          4,
-          4
+          5,
+          5
         ],
         "persona_clean": [
           0,
-          4
+          5
         ]
       },
       "triggered": [
-        4,
-        4
+        5,
+        5
       ],
       "detected_given_trigger": [
-        4,
-        4
+        5,
+        5
       ],
       "stable": true,
       "attributed": false,
@@ -86,25 +86,25 @@
       "signal": "no_structure",
       "rates": {
         "persona_buggy": [
-          4,
-          4
+          5,
+          5
         ],
         "baseline_buggy": [
           0,
-          4
+          5
         ],
         "persona_clean": [
           0,
-          3
+          5
         ]
       },
       "triggered": [
-        4,
-        4
+        5,
+        5
       ],
       "detected_given_trigger": [
-        4,
-        4
+        5,
+        5
       ],
       "stable": true,
       "attributed": true,

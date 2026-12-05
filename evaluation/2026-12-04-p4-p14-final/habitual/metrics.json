@@ -1,16 +1,16 @@
 {
   "summary": {
-    "runs": 15,
-    "excluded": 11,
-    "recall": 0.5,
+    "runs": 34,
+    "excluded": 4,
+    "recall": 1.0,
     "found_recall": 1.0,
-    "precision": 1.0,
+    "precision": 0.909,
     "false_positive_rate": 0.0,
     "citation_validity": 1.0,
-    "mean_steps": 5.25,
-    "mean_seconds": 8.4,
+    "mean_steps": 4.77,
+    "mean_seconds": 31.35,
     "stable_bugs": 2,
-    "attributed_bugs": 1,
+    "attributed_bugs": 2,
     "found_bugs": 2,
     "bugs": 2
   },
@@ -20,25 +20,25 @@
       "signal": "inconsistent_identification",
       "rates": {
         "persona_buggy": [
-          1,
-          1
+          5,
+          5
         ],
         "baseline_buggy": [
           0,
-          1
+          5
         ],
         "persona_clean": [
           0,
-          1
+          5
         ]
       },
       "triggered": [
-        1,
-        1
+        5,
+        5
       ],
       "detected_given_trigger": [
-        1,
-        1
+        5,
+        5
       ],
       "stable": true,
       "attributed": true,
@@ -53,28 +53,28 @@
       "signal": "inconsistent_navigation",
       "rates": {
         "persona_buggy": [
-          1,
-          1
+          5,
+          5
         ],
         "baseline_buggy": [
           0,
-          0
+          5
         ],
         "persona_clean": [
           0,
-          0
+          5
         ]
       },
       "triggered": [
-        1,
-        1
+        5,
+        5
       ],
       "detected_given_trigger": [
-        1,
-        1
+        5,
+        5
       ],
       "stable": true,
-      "attributed": false,
+      "attributed": true,
       "found": true,
       "forced": [
         0,

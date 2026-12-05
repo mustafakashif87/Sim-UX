@@ -1,18 +1,118 @@
 {
   "summary": {
-    "runs": 9,
-    "excluded": 9,
-    "recall": null,
-    "found_recall": null,
-    "precision": null,
-    "false_positive_rate": null,
-    "citation_validity": null,
-    "mean_steps": null,
-    "mean_seconds": null,
-    "stable_bugs": 0,
-    "attributed_bugs": 0,
-    "found_bugs": 0,
-    "bugs": 0
+    "runs": 47,
+    "excluded": 2,
+    "recall": 1.0,
+    "found_recall": 1.0,
+    "precision": 1.0,
+    "false_positive_rate": 0.0,
+    "citation_validity": 1.0,
+    "mean_steps": 1.44,
+    "mean_seconds": 3.96,
+    "stable_bugs": 3,
+    "attributed_bugs": 3,
+    "found_bugs": 3,
+    "bugs": 3
   },
-  "bugs": []
+  "bugs": [
+    {
+      "bug": "B23",
+      "signal": "key_info_buried",
+      "rates": {
+        "persona_buggy": [
+          5,
+          5
+        ],
+        "baseline_buggy": [
+          0,
+          5
+        ],
+        "persona_clean": [
+          0,
+          5
+        ]
+      },
+      "triggered": [
+        5,
+        5
+      ],
+      "detected_given_trigger": [
+        5,
+        5
+      ],
+      "stable": true,
+      "attributed": true,
+      "found": true,
+      "forced": [
+        0,
+        0
+      ]
+    },
+    {
+      "bug": "B24",
+      "signal": "cta_below_fold",
+      "rates": {
+        "persona_buggy": [
+          5,
+          5
+        ],
+        "baseline_buggy": [
+          0,
+          5
+        ],
+        "persona_clean": [
+          0,
+          5
+        ]
+      },
+      "triggered": [
+        5,
+        5
+      ],
+      "detected_given_trigger": [
+        5,
+        5
+      ],
+      "stable": true,
+      "attributed": true,
+      "found": true,
+      "forced": [
+        0,
+        0
+      ]
+    },
+    {
+      "bug": "B25",
+      "signal": "headings_not_descriptive",
+      "rates": {
+        "persona_buggy": [
+          5,
+          5
+        ],
+        "baseline_buggy": [
+          0,
+          5
+        ],
+        "persona_clean": [
+          0,
+          5
+        ]
+      },
+      "triggered": [
+        5,
+        5
+      ],
+      "detected_given_trigger": [
+        5,
+        5
+      ],
+      "stable": true,
+      "attributed": true,
+      "found": true,
+      "forced": [
+        0,
+        0
+      ]
+    }
+  ]
 }

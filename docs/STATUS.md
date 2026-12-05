@@ -98,7 +98,7 @@ with known faults (fixed in PR #121): **do not quote them.**
 | # | Task | Status / notes |
 | --- | --- | --- |
 | 1 | Deploy the latest API image to Azure | The Container App does not pull `:latest` by itself. It still runs `1f4372e`, so scan severity (#117) and the run time limit (#118) are not live. Needs a new revision on the hosting account. |
-| 2 | W3C BAD external benchmark | Paused 5 Dec for the eval. Done: rule scan on the 8 live pages (`eval-runs/bad-scan/`): 19 of 110 W3C page-criterion failures, nothing on the fixed pages except `target-size` (WCAG 2.2, out of scope). Found a sweep bug, fixed in PR #126. SimUX signals cite only 11 of the 29 criteria W3C fails. Next: persona runs (explore on home/news/tickets, form task on survey). **Do not commit W3C page copies** (licence). |
+| 2 | W3C BAD external benchmark | Rule scan done (`evaluation/2026-12-05-w3c-bad/`): 22 of 110 W3C page-criterion failures (axe alone 18), 0 false alarms on the fixed pages. Sweep bug it found fixed in #126. Persona runs blocked: BAD page trees exceed Groq's free-tier request size (HTTP 413 at step 1); would need a larger-context provider. **Do not commit W3C page copies** (licence). |
 | 3 | Module A remediation loop | Apply a fix, rerun, measure Verified Resolution Rate. B4, B1, B5 first. |
 | 4 | Final report | Update the LaTeX report with the final numbers and the comparison table. |
 | 5 | Release tag, backup demo, rehearsal | Demo script: `docs/demo-script.md`. Record a backup video in case the hosted API is slow. |

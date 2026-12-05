@@ -61,6 +61,14 @@ These hold across every module. A change that breaks one is wrong even if tests 
 
 Personas come in two groups, a team decision: **human personas** (whole people defined by behaviour: P1, P2, P8, P9, P11, P12, P13, P14) and **condition personas** (one access condition each: P3, P4, P5, P6, P7, P10). Use these names in the web, docs and report. A new persona gets a group in `PERSONAS` (`web/src/lib/api.ts`) and a line in `docs/persona-catalogue.md` ("Persona groups"). The group is a label only; every limit stays enforced in code.
 
+## Current status
+
+Read `docs/STATUS.md` before planning work: what is done, the latest results, what is left before FYP-1 Final (15–21 Dec 2026) and how to resume the evaluation. Update it when a task there finishes. In short (5 Dec 2026):
+
+- All 14 personas, 41 seeded bugs, scan, API (Azure), web (Vercel) and GitHub Action are built and on `main`. FYP-2 module B (severity-ranked report) is done.
+- The final P4–P14 5-seed evaluation has 355 of 360 runs (`evaluation/2026-12-04-p4-p14-final/`): found 23 of 24 bugs, attributed 21 of 24, 0 findings in 119 clean runs. Only power_user's B35 baseline is short (1 of 5 seeds; Groq's 8k-token request limit). `2026-12-03-p4-p14-full5seed` and `2026-12-04-p4-p14` are superseded.
+- Left: power_user's last 5 runs, deploy the latest API image to Azure (the Container App does not pull `:latest` by itself), the W3C BAD benchmark (never commit W3C page copies), the module A remediation loop, the final report, release tag and demo rehearsal.
+
 ## Test app and ground truth
 
 - One ground-truth file in `test-app/` names every seeded bug. Page text, attributes, IDs, class names and anything reaching the accessibility tree stay neutral, so the agent gets no hints.

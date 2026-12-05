@@ -276,3 +276,51 @@ pages). Pages scanned live; no W3C page copies are committed.
   with HTTP 413 on the home and news pages, and every key was at its daily cap. Running them
   needs a provider with a larger request limit (e.g. Gemini), which would be a different model
   from the rest of the evaluation.
+
+## 2026-12-05-statistics
+
+Uncertainty, seed agreement and cost for the final results, computed by
+`stats.py` in the folder from the committed results (no model call). The
+headline numbers with 95% Wilson intervals:
+
+| Measure | Result |
+| --- | --- |
+| SimUX (+ sweep) on the 41 seeded bugs | 32/41, 78% (63–88%) |
+| axe-core, single-prompt LLM | 5/41 each, 12% (5–26%) |
+| SimUX vs axe-core, exact McNemar | 30 vs 3 discordant bugs, p = 1.4e-06 |
+| Persona bugs found (14 personas) | 30/36, 83% (68–92%) |
+| Attributed to the persona | 25/36, 69% (53–82%) |
+| Clean-page runs with any finding | 1/180, 0.6% (0–3%) |
+| Bug × condition cells where all 5 seeds agree | 105/111, 95% (89–97%) |
+
+The intervals are wide because 41 bugs and 5 seeds are small samples; the
+gap to axe-core and the single prompt is still far outside them. The cost
+table (steps and seconds per run, per persona) is in `summary.md`.
+
+## 2026-12-05-ablation
+
+Is a finding caused by the persona's coded constraints, or by the model
+playing a role? There is no role text to remove: every persona and the
+baseline get the same generic system prompt (`agent/llm.py`), so a persona
+differs only in its harness config. The ablation switches off one constraint
+at a time (`run_ablation.py` in the folder: the persona as configured, with
+one axis set to the baseline's value) and reruns the persona on the buggy
+page, 5 seeds, same model. `table.py` builds `summary.md`.
+
+| Bug | Persona | Constraint switched off | Full persona | Constraint off |
+| --- | --- | --- | --- | --- |
+| B7 | P2 memoryless | memory (history window lifted to the step cap) | 5/5 | **0/5** |
+| B11 | P3 low_literacy | perception (full tree, no vocabulary filter) | 5/5 | **0/5** |
+| B13 | P4 screen_reader | perception (full tree, no linear window) | 5/5 | **0/5** |
+| B16 | P5 keyboard_only | actions (click, scroll and back allowed) | 5/5 | **0/5** |
+| B19 | P6 touch_imprecise | perturbation (no mis-taps) | 4/5 | **0/5** |
+| B20 | P7 low_vision_zoom | environment (desktop window, normal text) | 5/5 | **0/5** |
+| B28 | P10 slow_network | environment (fast, reliable network) | 5/5 | **0/5** |
+
+Every finding disappears when its one constraint is off, with the rest of
+the persona unchanged: the constraint, enforced in code, is what finds the
+bug. In 6 of 7 the bug was still on the path (triggered 5/5) and the persona
+simply was not hurt by it, e.g. P5 clicked past the illogical focus order,
+P2 remembered the reference. B19's trigger is the mis-tap itself, so it
+cannot happen without the perturbation. Aborted runs (Groq quota) were
+rerun and are excluded, as in the main protocol.

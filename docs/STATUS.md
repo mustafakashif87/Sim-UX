@@ -99,6 +99,7 @@ with known faults (fixed in PR #121): **do not quote them.**
 | --- | --- | --- |
 | 1 | Deploy the latest API image to Azure | The Container App does not pull `:latest` by itself. It still runs `1f4372e`, so scan severity (#117) and the run time limit (#118) are not live. Needs a new revision on the hosting account. |
 | 2 | W3C BAD external benchmark | Rule scan done (`evaluation/2026-12-05-w3c-bad/`): 22 of 110 W3C page-criterion failures (axe alone 18), 0 false alarms on the fixed pages. Sweep bug it found fixed in #126. Persona runs blocked: BAD page trees exceed Groq's free-tier request size (HTTP 413 at step 1); would need a larger-context provider. **Do not commit W3C page copies** (licence). |
+| – | Statistics and ablation | Done 5 Dec: `evaluation/2026-12-05-statistics/` (Wilson CIs, McNemar p = 1.4e-06 vs axe, seed agreement 95%, cost per run) and `evaluation/2026-12-05-ablation/` (7 attributed bugs, one constraint off: every one 5/5 or 4/5 → 0/5). |
 | 3 | Module A remediation loop | Apply a fix, rerun, measure Verified Resolution Rate. B4, B1, B5 first. |
 | 4 | Final report | Update the LaTeX report with the final numbers and the comparison table. |
 | 5 | Release tag, backup demo, rehearsal | Demo script: `docs/demo-script.md`. Record a backup video in case the hosted API is slow. |

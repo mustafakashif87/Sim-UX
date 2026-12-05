@@ -13,7 +13,6 @@ over Groq's free-tier 8,000 tokens, not runnable there. Per-run rows: `persona_r
 Discussion: `evaluation/README.md`.
 
 | System | W3C failures found (of 110) | False alarms on the fixed pages |
-| System | W3C failures found (of 110) | False alarms on the fixed pages |
 | --- | --- | --- |
 | axe-core | 18 | 0 |
 | SimUX scan | 22 | 0 |

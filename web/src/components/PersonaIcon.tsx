@@ -22,13 +22,17 @@ import { cn } from "@/lib/utils";
 
 export type Tint = "lav" | "pink" | "sage" | "amber" | "blue";
 
-/** Full class strings per poster tint (Tailwind only sees literal names). */
-export const TINT: Record<Tint, { bg: string; ink: string; on: string }> = {
-  lav: { bg: "bg-lav", ink: "text-lav-ink", on: "group-data-[state=on]:bg-lav" },
-  pink: { bg: "bg-pink", ink: "text-pink-ink", on: "group-data-[state=on]:bg-pink" },
-  sage: { bg: "bg-sage", ink: "text-sage-ink", on: "group-data-[state=on]:bg-sage" },
-  amber: { bg: "bg-amber", ink: "text-amber-ink", on: "group-data-[state=on]:bg-amber" },
-  blue: { bg: "bg-blue", ink: "text-blue-ink", on: "group-data-[state=on]:bg-blue" },
+/** Full class strings per poster tint (Tailwind only sees literal names).
+ *  `onInk` pairs with `on`: a selected card's background switches to this
+ *  light tint, so its (theme-adaptive, cream-in-navy-mode) text needs to
+ *  switch too, to the tint's own fixed dark "-ink" colour, or it goes
+ *  nearly invisible on the now-light selected card. */
+export const TINT: Record<Tint, { bg: string; ink: string; on: string; onInk: string }> = {
+  lav: { bg: "bg-lav", ink: "text-lav-ink", on: "group-data-[state=on]:bg-lav", onInk: "group-data-[state=on]:text-lav-ink" },
+  pink: { bg: "bg-pink", ink: "text-pink-ink", on: "group-data-[state=on]:bg-pink", onInk: "group-data-[state=on]:text-pink-ink" },
+  sage: { bg: "bg-sage", ink: "text-sage-ink", on: "group-data-[state=on]:bg-sage", onInk: "group-data-[state=on]:text-sage-ink" },
+  amber: { bg: "bg-amber", ink: "text-amber-ink", on: "group-data-[state=on]:bg-amber", onInk: "group-data-[state=on]:text-amber-ink" },
+  blue: { bg: "bg-blue", ink: "text-blue-ink", on: "group-data-[state=on]:bg-blue", onInk: "group-data-[state=on]:text-blue-ink" },
 };
 
 // Each persona keeps one icon and one tint everywhere (identity, not rank).

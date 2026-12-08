@@ -66,7 +66,7 @@ export function CheckFlow() {
                 <h3 className="font-display text-lg font-bold text-ink">What to check, and who</h3>
                 <ul className="mt-3 space-y-3">
                   {CHECKS.map(({ icon: Icon, title, text }) => (
-                    <li key={title} className="card-chart flex gap-3 p-4">
+                    <li key={title} className="card-glass flex gap-3 p-4">
                       <Icon className="mt-0.5 h-5 w-5 shrink-0 text-ink" />
                       <p className="text-[0.9375rem] text-ink-2">
                         <span className="font-display font-bold text-ink">{title}. </span>
@@ -95,7 +95,7 @@ export function CheckFlow() {
             </Button>
           </ol>
 
-          <figure className="card-chart-lg self-start p-6" aria-label="Sketch of a report">
+          <figure className="card-glass-lg self-start p-6" aria-label="Sketch of a report">
             <p className="font-mono text-[0.6875rem] uppercase tracking-wide text-ink-3">
               Illustration of the report layout
             </p>
@@ -147,7 +147,7 @@ export function CheckFlow() {
 
 function Num({ n }: { n: number }) {
   return (
-    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink font-mono text-sm text-paper-raised">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-navy font-mono text-sm text-cream">
       {n}
     </span>
   );

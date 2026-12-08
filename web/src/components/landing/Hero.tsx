@@ -5,9 +5,82 @@ import { ArrowRight, AudioLines, Globe, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SeverityTag } from "@/components/SeverityTag";
 import { PersonaIcon } from "@/components/PersonaIcon";
-import { containerVariants, itemVariants, ruleVariants, transition } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 import { SignupMock } from "./SignupMock";
+import { containerVariants, itemVariants, transition } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+
+// One real limit per persona SimUX actually runs (docs/persona-catalogue.md),
+// not invented marketing copy — each phrase is grounded the same way the
+// product's own findings are. Order mixes human/condition personas rather
+// than grouping them, so the rhythm doesn't telegraph a pattern.
+// Kept short enough (<=19 characters) to never wrap to a second line at
+// any width this heading renders at — "remember the last step." and
+// "wait for a slow page." used to run long enough to wrap, which grew
+// the heading's own height on just those two words and jittered
+// everything below it downward as the cycle passed them.
+const PROBLEMS = [
+  "see your screen.",
+  "use a mouse.",
+  "read small text.",
+  "remember a step.",
+  "handle a slow page.",
+  "stay focused.",
+  "tap a small target.",
+  "read a hard word.",
+];
+const PROBLEMS_SR =
+  "Some users can't see your screen, use a mouse, read small text, remember a step, " +
+  "handle a slow page, stay focused, tap a small target, or read a hard word.";
+
+/** "Some users can't" stays put; what follows cycles through real persona
+ *  limits (screen reader, keyboard-only, low vision, memoryless, slow
+ *  connection, interrupted, touch-imprecise, low-literacy) instead of
+ *  naming just one. Screen readers get the full list once, written out
+ *  plainly (`sr-only`) — the rotating word itself is `aria-hidden`, since
+ *  a live region re-announcing every ~2s would be exactly the kind of
+ *  friction this product exists to catch. */
+function ProblemCycle() {
+  const reduce = useReducedMotion() ?? false;
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const timer = setInterval(() => setI((n) => (n + 1) % PROBLEMS.length), 2200);
+    return () => clearInterval(timer);
+  }, [reduce]);
+  return (
+    <span className="relative inline-block">
+      <span className="sr-only">{PROBLEMS_SR}</span>
+      {/* text-d1's own line-height (0.94, tight by design for the big
+          headline) is shorter than descenders need — "stay", "tap" were
+          getting their y/p clipped by this span's own overflow-hidden.
+          leading-[1.3] + pb gives the glyphs room without touching the
+          heading's other line. */}
+      {/* whitespace-nowrap: a second guarantee (on top of keeping every
+          phrase short) that this line can never wrap to a second line
+          and grow the heading's height mid-cycle, whatever the exact
+          pixel width of a given word turns out to be. */}
+      <span
+        aria-hidden="true"
+        className="relative inline-block overflow-hidden whitespace-nowrap pb-[0.1em] align-bottom leading-[1.3] text-accent"
+      >
+        <AnimatePresence initial={false}>
+          <motion.span
+            key={reduce ? "static" : i}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16, position: "absolute" }}
+            transition={transition(0.4)}
+            className="inline-block"
+          >
+            {PROBLEMS[reduce ? 0 : i]}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </span>
+  );
+}
+
+const CTA_SIZE = "h-16 px-9 text-lg";
 
 /**
  * Says what SimUX is in one read, and shows it: a screen-reader persona
@@ -25,35 +98,29 @@ export function Hero() {
               Usability and accessibility testing with simulated users
             </motion.p>
 
-            <motion.h1 variants={itemVariants} className="mt-5 max-w-[17ch] text-d1 font-hero">
-              Let simulated users try your site.
+            <motion.h1 variants={itemVariants} className="mt-5 max-w-[20ch] text-d1 font-hero">
+              Some users can&rsquo;t
               <br />
-              <span className="relative inline-block italic">
-                Fix what stops them.
-                <motion.span
-                  variants={ruleVariants}
-                  className="absolute -bottom-1 left-0 h-[3px] w-full origin-left rounded-full bg-ink/70"
-                  aria-hidden="true"
-                />
-              </span>
+              <ProblemCycle />
             </motion.h1>
 
-            <motion.p variants={itemVariants} className="mt-6 max-w-[56ch] text-lg leading-relaxed text-ink-2">
-              SimUX sends AI personas through your page in a real browser: a screen-reader user, someone on
-              a keyboard only, an older adult with unsteady taps, a reader who skips long words. Their limits
-              are enforced in code, not roleplayed. Every problem they hit comes back tied to WCAG 2.2 or
-              Nielsen&rsquo;s heuristics, with the change to make and where.
+            <motion.p
+              variants={itemVariants}
+              className="mt-6 max-w-[48ch] text-lg leading-relaxed text-ink-2"
+            >
+              Restricted AI personas try real tasks on your product — every finding grounded in
+              WCAG 2.2 or Nielsen, never invented.
             </motion.p>
 
             <motion.div variants={itemVariants} className="mt-9 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" className="group">
+              <Button asChild variant="accent" className={cn("group", CTA_SIZE)}>
                 <Link to="/new-run">
-                  Check a page
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  Test Your Website
+                  <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href="#how">How it works</a>
+              <Button asChild variant="outline" className={CTA_SIZE}>
+                <a href="#check">How it works</a>
               </Button>
             </motion.div>
 

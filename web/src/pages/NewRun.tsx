@@ -16,7 +16,6 @@ import {
 import { SiteNav } from "@/components/SiteNav";
 import { Footer } from "@/components/Footer";
 import { InfoTip, Tip } from "@/components/Tip";
-import { Backdrop } from "@/components/Backdrop";
 import { PersonaIcon, TINT, tintOf, type Tint } from "@/components/PersonaIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -197,7 +196,6 @@ export default function NewRun() {
     <>
       <SiteNav variant="app" />
       <div className="relative isolate overflow-x-clip">
-      <Backdrop />
       <main className="container pb-16 pt-16 md:pt-24">
         <motion.div initial="hidden" animate="visible" variants={containerVariantsSlow}>
           <motion.p variants={itemVariants} className="eyebrow-sans text-green">
@@ -236,7 +234,7 @@ export default function NewRun() {
                 {SOURCES.filter((s) => s.id !== "url" || options.own_page?.url).map(({ id, label, icon: Icon, tint, tip }) => (
                   <Tip key={id} content={tip}>
                     <ToggleGroupItem value={id} className="h-full">
-                      <span className={cn(TILE, TINT[tint].on, "flex items-center gap-3 p-2.5 pr-4")}>
+                      <span className={cn(TILE, TINT[tint].on, TINT[tint].onInk, "flex items-center gap-3 p-2.5 pr-4")}>
                         <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg", TINT[tint].bg, TINT[tint].ink)}>
                           <Icon className="h-[1.125rem] w-[1.125rem]" />
                         </span>
@@ -349,9 +347,9 @@ export default function NewRun() {
                         <span className={cn("grid h-11 w-11 place-items-center rounded-xl transition-colors group-data-[state=on]:bg-paper-raised", TINT[tint].bg, TINT[tint].ink)}>
                           <Icon className="h-5 w-5" />
                         </span>
-                        <span className="mt-4 font-display text-lg font-bold tracking-tight text-ink">{title}</span>
-                        <span className="mt-1 text-[0.9375rem] text-ink-2">{line}</span>
-                        <span className="mt-4 font-mono text-[0.6875rem] uppercase tracking-wide text-ink-3">{cost}</span>
+                        <span className={cn("mt-4 font-display text-lg font-bold tracking-tight text-ink", TINT[tint].onInk)}>{title}</span>
+                        <span className={cn("mt-1 text-[0.9375rem] text-ink-2", TINT[tint].onInk)}>{line}</span>
+                        <span className={cn("mt-4 font-mono text-[0.6875rem] uppercase tracking-wide text-ink-3", TINT[tint].onInk)}>{cost}</span>
                       </span>
                     </ToggleGroupItem>
                   </Tip>
@@ -456,7 +454,7 @@ export default function NewRun() {
                                   <>
                                     <span className="block font-display font-bold">{info?.name}</span>
                                     {info?.restriction}
-                                    <span className="mt-1 block text-paper-raised/60">Limits: {info?.axis.toLowerCase()}</span>
+                                    <span className="mt-1 block text-cream/60">Limits: {info?.axis.toLowerCase()}</span>
                                     {p.reason && <span className="mt-1 block">Not runnable yet: {p.reason}</span>}
                                     {full && <span className="mt-1 block">Up to {MAX_PERSONAS} per check.</span>}
                                   </>
@@ -467,8 +465,8 @@ export default function NewRun() {
                                     <Mark />
                                     <PersonaIcon id={p.id} className="group-data-[state=on]:bg-paper-raised" />
                                     <span className="min-w-0 pr-5">
-                                      <span className="block font-mono text-[0.6875rem] text-ink-3">{info?.code}</span>
-                                      <span className="block font-display text-sm font-bold leading-tight text-ink">
+                                      <span className={cn("block font-mono text-[0.6875rem] text-ink-3", TINT[tintOf(p.id)].onInk)}>{info?.code}</span>
+                                      <span className={cn("block font-display text-sm font-bold leading-tight text-ink", TINT[tintOf(p.id)].onInk)}>
                                         {shortName(info?.name ?? p.id)}
                                       </span>
                                     </span>
@@ -530,9 +528,9 @@ export default function NewRun() {
       {options && (
         <div className="sticky bottom-4 z-40 mt-10">
           <div>
-            <div className="flex flex-wrap items-center gap-3 rounded-[2rem] bg-forest p-2.5 pl-6 text-paper-raised shadow-[0_24px_48px_-20px_hsl(var(--forest)/0.8)]">
+            <div className="flex flex-wrap items-center gap-3 rounded-[2rem] bg-forest p-2.5 pl-6 text-cream shadow-[0_24px_48px_-20px_hsl(var(--forest)/0.8)]">
               <span className="font-display text-sm font-bold">{target}</span>
-              <span className="hidden h-4 w-px bg-paper-raised/20 sm:block" aria-hidden />
+              <span className="hidden h-4 w-px bg-cream/20 sm:block" aria-hidden />
               <ul className="flex flex-1 flex-wrap items-center gap-1.5" aria-label="What this check will run">
                 <AnimatePresence initial={false}>
                   {modes.includes("scan") && <Chip key="scan" id="scan" label="Rule scan" />}
@@ -572,14 +570,14 @@ export default function NewRun() {
 }
 
 const PILL =
-  "w-auto rounded-full border border-rule bg-paper-raised px-4 py-2 font-mono text-sm data-[state=on]:border-ink data-[state=on]:bg-ink data-[state=on]:text-paper-raised";
+  "w-auto rounded-full border border-rule bg-paper-raised px-4 py-2 font-mono text-sm data-[state=on]:border-navy data-[state=on]:bg-navy data-[state=on]:text-cream";
 
 // A selectable tile: lifts on hover, rings when on, fades when disabled.
 const TILE = cn(
-  "relative rounded-2xl border border-rule bg-paper-raised text-left text-ink shadow-chart transition-[transform,box-shadow,border-color] duration-200",
-  "group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_30px_-18px_hsl(var(--ink)/0.45)]",
+  "relative rounded-2xl border border-rule bg-paper-raised/70 text-left text-ink shadow-chart backdrop-blur-lg transition-[transform,box-shadow,border-color] duration-200",
+  "[@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:shadow-[0_14px_30px_-18px_hsl(var(--shadow)/0.6)]",
   "group-data-[state=on]:border-ink group-data-[state=on]:shadow-[0_0_0_1px_hsl(var(--ink))]",
-  "group-disabled:opacity-45 group-disabled:group-hover:translate-y-0",
+  "group-disabled:opacity-45 [@media(hover:hover)_and_(pointer:fine)]:group-disabled:group-hover:translate-y-0",
 );
 
 /** "Older adult (composite)" -> "Older adult": the code and tooltip carry the rest. */
@@ -589,7 +587,7 @@ function Mark() {
   return (
     <span
       aria-hidden="true"
-      className="absolute right-3 top-3 hidden h-5 w-5 place-items-center rounded-full bg-green text-paper-raised group-data-[state=on]:grid"
+      className="absolute right-3 top-3 hidden h-5 w-5 place-items-center rounded-full bg-green text-cream group-data-[state=on]:grid"
     >
       <Check className="h-3 w-3" strokeWidth={3} />
     </span>
@@ -604,7 +602,7 @@ function Chip({ id, label }: { id: string; label: string }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
       transition={transition(0.25)}
-      className="flex items-center gap-1.5 rounded-full bg-paper-raised/10 py-1 pl-1 pr-2.5 font-mono text-[0.75rem]"
+      className="flex items-center gap-1.5 rounded-full bg-cream/10 py-1 pl-1 pr-2.5 font-mono text-[0.75rem]"
     >
       <PersonaIcon id={id} size="sm" inverse className="h-5 w-5 rounded-full [&>svg]:h-3 [&>svg]:w-3" />
       {label}
@@ -626,13 +624,13 @@ function Step({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={`step-${n}`} className="rounded-3xl border border-rule bg-paper/85 p-5 shadow-[0_24px_48px_-36px_hsl(var(--ink)/0.35)] md:p-7">
+    <section aria-labelledby={`step-${n}`} className="rounded-3xl border border-paper-raised/50 bg-paper/70 p-5 shadow-[0_24px_48px_-36px_hsl(var(--shadow)/0.6)] backdrop-blur-xl md:p-7">
       <div className="mb-5 flex items-center gap-3">
         <span
           aria-hidden="true"
           className={cn(
             "grid h-8 w-8 place-items-center rounded-full font-mono text-sm transition-colors",
-            done ? "bg-green text-paper-raised" : "border border-rule text-ink-3",
+            done ? "bg-green text-cream" : "border border-rule text-ink-3",
           )}
         >
           {done ? <Check className="h-4 w-4" strokeWidth={3} /> : n}

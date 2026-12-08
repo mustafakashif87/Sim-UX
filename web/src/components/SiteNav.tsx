@@ -16,6 +16,9 @@ const SECTIONS = [
   { href: "/results", label: "Results" },
 ];
 
+// Fixed navy/cream throughout (hsl(var(--navy))/hsl(var(--cream)), not
+// --ink/--paper) — the nav bar is one of the handful of things that
+// should look the same regardless of which way the theme flips.
 const SHAPE = {
   full: {
     maxWidth: 1200,
@@ -24,9 +27,9 @@ const SHAPE = {
     height: 68,
     paddingLeft: 0,
     paddingRight: 0,
-    backgroundColor: "hsl(var(--ink) / 0)",
-    borderColor: "hsl(var(--paper) / 0)",
-    boxShadow: "0 0 0 0 hsl(var(--ink) / 0)",
+    backgroundColor: "hsl(var(--navy) / 0)",
+    borderColor: "hsl(var(--cream) / 0)",
+    boxShadow: "0 0 0 0 hsl(var(--shadow) / 0)",
   },
   pill: {
     maxWidth: 940,
@@ -39,9 +42,9 @@ const SHAPE = {
     // the same amount.
     paddingLeft: 20,
     paddingRight: 20,
-    backgroundColor: "hsl(var(--ink) / 1)",
-    borderColor: "hsl(var(--paper) / 0.16)",
-    boxShadow: "0 20px 44px -24px hsl(var(--ink) / 0.85)",
+    backgroundColor: "hsl(var(--navy) / 1)",
+    borderColor: "hsl(var(--cream) / 0.16)",
+    boxShadow: "0 20px 44px -24px hsl(var(--shadow) / 0.85)",
   },
 } as const;
 
@@ -73,7 +76,7 @@ export function SiteNav({ variant = "landing" }: SiteNavProps) {
       {/* The full-bleed bar. Lives behind the content and hands over to the
           pill on scroll, so one of the two is always solid. */}
       <motion.div
-        className="absolute inset-0 border-b border-paper/10 bg-ink"
+        className="absolute inset-0 border-b border-cream/10 bg-navy"
         initial={false}
         animate={{ opacity: lifted ? 0 : 1 }}
         transition={{ duration: 0.4, ease: EASE }}
@@ -88,7 +91,7 @@ export function SiteNav({ variant = "landing" }: SiteNavProps) {
           className="mx-auto flex items-center justify-between gap-6 border"
         >
           <Link to="/" aria-label="SimUX — home" className="shrink-0">
-            <BrandMark inverse />
+            <BrandMark />
           </Link>
 
           {variant === "landing" ? (
@@ -98,14 +101,16 @@ export function SiteNav({ variant = "landing" }: SiteNavProps) {
                   <a
                     key={section.href}
                     href={section.href}
-                    className="group relative font-display text-[0.8125rem] font-medium text-paper/70 transition-colors hover:text-paper"
+                    className="group relative font-display text-base font-medium text-cream/70 transition-colors hover:text-cream"
                   >
                     {section.label}
-                    <span className="absolute -bottom-1 left-0 h-px w-0 bg-paper transition-[width] duration-300 group-hover:w-full" />
+                    {/* scaleX, not width: stays off the main thread (transform-only),
+                        where a width tween would trigger layout every frame. */}
+                    <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
                   </a>
                 ))}
               </nav>
-              <Button asChild size="sm" variant="inverse" className="group shrink-0">
+              <Button asChild size="sm" variant="inverse" className="group shrink-0 text-base">
                 <Link to="/new-run">
                   Check a page
                   <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -113,7 +118,7 @@ export function SiteNav({ variant = "landing" }: SiteNavProps) {
               </Button>
             </>
           ) : (
-            <Button asChild variant="ghostInverse" size="sm" className="group shrink-0">
+            <Button asChild variant="ghostInverse" size="sm" className="group shrink-0 text-base">
               <Link to="/">
                 <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
                 Back to home

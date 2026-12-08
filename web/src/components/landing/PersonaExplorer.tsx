@@ -90,31 +90,35 @@ export function PersonaExplorer() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2 }}
               >
+                {/* Fixed tint-ink text — the panel's own bg is always a
+                    light pastel, so text sitting directly on it (not inside
+                    the nested bg-paper lens box below) must stay dark
+                    regardless of which way the page theme flips. */}
                 <div className="flex items-center gap-3">
                   <PersonaIcon id={active} size="lg" />
                   <div>
-                    <p className="font-mono text-[0.6875rem] uppercase tracking-wide text-ink-3">
+                    <p className={cn("font-mono text-[0.6875rem] uppercase tracking-wide opacity-70", TINT[tintOf(active)].ink)}>
                       {p.code} · {p.axis}
                     </p>
-                    <p className="font-display text-xl font-bold tracking-tight text-ink">{p.name}</p>
+                    <p className={cn("font-display text-xl font-bold tracking-tight", TINT[tintOf(active)].ink)}>{p.name}</p>
                   </div>
                 </div>
                 <div className="relative mt-5 h-[19rem] overflow-hidden rounded-2xl bg-paper/70 p-4">
                   <Lens id={active} />
                 </div>
                 <div className="mt-4 min-h-[9.5rem] space-y-2.5">
-                  <p className="flex gap-2 font-body text-[0.9375rem] italic leading-snug text-ink">
-                    <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden />
+                  <p className={cn("flex gap-2 font-body text-[0.9375rem] italic leading-snug", TINT[tintOf(active)].ink)}>
+                    <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 opacity-70" aria-hidden />
                     &ldquo;{DETAIL[active].thought}&rdquo;
                   </p>
-                  <p className="text-[0.9375rem] leading-relaxed text-ink-2">
-                    <span className="font-display font-semibold text-ink">The limit: </span>
+                  <p className={cn("text-[0.9375rem] leading-relaxed opacity-85", TINT[tintOf(active)].ink)}>
+                    <span className={cn("font-display font-semibold opacity-100", TINT[tintOf(active)].ink)}>The limit: </span>
                     {p.restriction}
                   </p>
-                  <p className="flex gap-2 text-[0.9375rem] leading-relaxed text-ink-2">
-                    <Search className="mt-1 h-4 w-4 shrink-0 text-ink-3" aria-hidden />
+                  <p className={cn("flex gap-2 text-[0.9375rem] leading-relaxed opacity-85", TINT[tintOf(active)].ink)}>
+                    <Search className="mt-1 h-4 w-4 shrink-0 opacity-70" aria-hidden />
                     <span>
-                      <span className="font-display font-semibold text-ink">It catches: </span>
+                      <span className={cn("font-display font-semibold opacity-100", TINT[tintOf(active)].ink)}>It catches: </span>
                       {DETAIL[active].catches}
                     </span>
                   </p>

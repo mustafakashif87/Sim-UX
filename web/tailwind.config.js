@@ -33,6 +33,22 @@ export default {
           3: "hsl(var(--ink-3))",
         },
         rule: "hsl(var(--rule))",
+        // Brand tertiary — coral, used sparingly for a pop of colour
+        // (a primary CTA, a headline's emphasis mark). Not a severity
+        // colour; see index.css's --accent comment.
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          ink: "hsl(var(--accent-ink))",
+        },
+        // Fixed, theme-independent brand colours — always navy / always
+        // cream, regardless of which one --paper/--ink currently mean.
+        // --paper/--ink flip with the page theme (light vs. navy mode);
+        // these two don't. Used for the handful of elements that should
+        // look the same either way: the logo chip, the floating nav and
+        // footer bands, a tooltip bubble, a toggle's "on" state, the
+        // solid default button. See index.css's comment by --navy/--cream.
+        navy: "hsl(var(--navy))",
+        cream: "hsl(var(--cream))",
         critical: "hsl(var(--critical))",
         caution: "hsl(var(--caution))",
         minor: "hsl(var(--minor))",
@@ -69,20 +85,13 @@ export default {
         destructive: { DEFAULT: "hsl(var(--critical))", foreground: "hsl(var(--paper-raised))" },
       },
       fontFamily: {
-        // Swapped from Archivo — genuinely one of the most common
-        // "default AI-template" heading fonts right now. Bricolage has
-        // real character in its letterforms, still fully professional.
-        display: ["'Bricolage Grotesque'", "ui-sans-serif", "system-ui", "sans-serif"],
+        // "Straight and tall", per request — Oswald, a condensed
+        // straight-sided grotesk, for every heading, h1-h4 and the
+        // hero/d1-d2 scale alike.
+        display: ["'Oswald'", "ui-sans-serif", "system-ui", "sans-serif"],
         body: ["'Source Serif 4'", "Georgia", "ui-serif", "serif"],
         mono: ["'IBM Plex Mono'", "ui-monospace", "SFMono-Regular", "monospace"],
-        // Reserved for hero-scale (d1/d2) headlines only, not regular
-        // body copy (Source Serif 4 stays the body-copy face
-        // everywhere). Swapped from Fraunces to Instrument Serif to
-        // match a specific wisprflow.ai reference screenshot — its
-        // italic is genuinely elegant/calligraphic, which is the point:
-        // it lets a hero headline mix upright + italic for emphasis
-        // (`font-hero italic`), the way Wispr's own hero does.
-        hero: ["'Instrument Serif'", "'Source Serif 4'", "Georgia", "ui-serif", "serif"],
+        hero: ["'Oswald'", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       fontSize: {
         label: ["0.6875rem", { lineHeight: "1rem", letterSpacing: "0.14em" }],
@@ -102,13 +111,17 @@ export default {
         "2xl": "2.5rem",
       },
       boxShadow: {
-        chart: "0 1px 0 0 hsl(var(--rule)), 0 12px 32px -24px hsl(var(--ink) / 0.5)",
-        lift: "0 1px 0 0 hsl(var(--rule)), 0 20px 44px -28px hsl(var(--ink) / 0.55)",
+        // Tinted by --shadow (a fixed near-black), not --ink — --ink is
+        // now the theme's light/dark TEXT colour and flips with the
+        // page theme (navy mode made it cream), but a drop shadow still
+        // needs to stay dark either way.
+        chart: "0 1px 0 0 hsl(var(--rule)), 0 12px 32px -24px hsl(var(--shadow) / 0.6)",
+        lift: "0 1px 0 0 hsl(var(--rule)), 0 20px 44px -28px hsl(var(--shadow) / 0.65)",
         // NEW — hard, zero-blur "stamp" shadows for the verify-pass/
         // fail badge (M10/M5). Deliberately the opposite treatment
         // from `chart`/`lift`'s soft ambient blur — reads as a
         // physical stamp/sticker, not floating elevation.
-        stamp: "3px 3px 0 0 hsl(var(--ink))",
+        stamp: "3px 3px 0 0 hsl(var(--navy))",
         "stamp-pass": "3px 3px 0 0 hsl(var(--minor))",
         "stamp-fail": "3px 3px 0 0 hsl(var(--critical))",
       },

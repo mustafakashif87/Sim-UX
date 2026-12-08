@@ -2,8 +2,6 @@ import { cn } from "@/lib/utils";
 
 interface BrandMarkProps {
   className?: string;
-  /** Inverted for use on the dark footer band. */
-  inverse?: boolean;
 }
 
 // The icon was originally a vitals-trace (ECG) glyph inherited from
@@ -11,14 +9,18 @@ interface BrandMarkProps {
 // visual metaphor. Replaced with three dots (one per persona), matching
 // index.html's favicon, so the mark itself says "three personas," not
 // "heart monitor."
-export function BrandMark({ className, inverse = false }: BrandMarkProps) {
+//
+// Fixed navy chip + cream dots always — a logo mark reads as "the same
+// everywhere," not something that should flip with the page theme. (The
+// old `inverse` prop existed to flip it for use on the dark nav/footer
+// bands; those bands are themselves fixed navy now too, so every call
+// site wanted the same look — the prop was dropped rather than kept
+// as dead weight.)
+export function BrandMark({ className }: BrandMarkProps) {
   return (
     <span className={cn("group inline-flex items-center gap-2.5", className)}>
       <span
-        className={cn(
-          "grid h-8 w-8 place-items-center rounded-md transition-transform duration-300 group-hover:-rotate-3",
-          inverse ? "bg-paper text-ink" : "bg-ink text-paper",
-        )}
+        className="grid h-8 w-8 place-items-center rounded-md bg-navy text-cream transition-transform duration-300 group-hover:-rotate-3"
         aria-hidden="true"
       >
         <svg viewBox="0 0 32 32" className="h-[16px] w-[16px]">
@@ -27,14 +29,7 @@ export function BrandMark({ className, inverse = false }: BrandMarkProps) {
           <circle cx="25" cy="16" r="3" fill="currentColor" />
         </svg>
       </span>
-      <span
-        className={cn(
-          "font-display text-[0.9375rem] font-bold tracking-tight",
-          inverse ? "text-paper" : "text-ink",
-        )}
-      >
-        SimUX
-      </span>
+      <span className="font-display text-lg font-bold tracking-tight text-cream">SimUX</span>
     </span>
   );
 }

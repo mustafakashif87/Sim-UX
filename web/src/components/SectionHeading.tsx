@@ -29,17 +29,19 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div className={cn("max-w-3xl", className)}>
-      <p className={cn("eyebrow-sans", inverse && "text-paper/65")}>{eyebrow}</p>
+      {/* inverse uses fixed cream (not theme-adaptive --ink) — its one
+          caller, ConcernCloud, sits on a fixed-navy band. */}
+      <p className={cn("eyebrow-sans", inverse && "text-cream/65")}>{eyebrow}</p>
 
-      <div className={cn("my-4 h-px", inverse ? "bg-paper/25" : "bg-rule")} />
+      <div className={cn("my-4 h-px", inverse ? "bg-cream/25" : "bg-rule")} />
 
-      <h2 className={cn("text-d2 font-hero", inverse && "text-paper")}>{title}</h2>
+      <h2 className={cn("text-d2 font-hero", inverse && "text-cream")}>{title}</h2>
 
       {lede && (
         <p
           className={cn(
             "mt-5 max-w-[62ch] text-lg leading-relaxed",
-            inverse ? "text-paper/70" : "text-ink-2",
+            inverse ? "text-cream/70" : "text-ink-2",
           )}
         >
           {lede}

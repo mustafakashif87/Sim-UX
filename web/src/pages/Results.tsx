@@ -118,7 +118,7 @@ export default function Results() {
                 <ToggleGroupItem
                   key={value}
                   value={value}
-                  className="w-auto rounded-full border border-rule px-3 py-1.5 font-mono text-xs data-[state=on]:bg-ink data-[state=on]:text-paper-raised"
+                  className="w-auto rounded-full border border-rule px-3 py-1.5 font-mono text-xs data-[state=on]:bg-navy data-[state=on]:text-cream"
                 >
                   {label}
                 </ToggleGroupItem>
@@ -193,7 +193,7 @@ function Row({ row }: { row: BugRow }) {
           <span
             className={cn(
               "inline-block rounded-full px-2 py-0.5 font-mono text-[0.75rem]",
-              row.detected[s] ? "bg-ink text-paper-raised" : "text-ink-3",
+              row.detected[s] ? "bg-navy text-cream" : "text-ink-3",
             )}
           >
             {row.detected[s] ? "found" : "–"}

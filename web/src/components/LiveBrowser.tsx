@@ -31,19 +31,22 @@ export function LiveBrowser({ runId, frames, live }: { runId: string; frames: Fr
   const inView = box && box.width > 0 && box.y < h && box.y + box.height > 0 && box.x < w && box.x + box.width > 0;
 
   return (
-    <figure className="overflow-hidden rounded-xl border border-paper-raised/15 bg-ink shadow-[0_12px_32px_-12px_rgb(0_0_0/0.6)]">
-      <div className="flex items-center gap-2 border-b border-paper-raised/10 bg-paper-raised/[0.07] px-2.5 py-1.5">
+    // Fixed navy/cream chrome, not theme-adaptive ink/paper — this window
+    // frames a live screenshot of an external page, same reasoning as
+    // PipelineStages' BrowserChrome.
+    <figure className="overflow-hidden rounded-xl border border-cream/15 bg-navy shadow-[0_12px_32px_-12px_rgb(0_0_0/0.6)]">
+      <div className="flex items-center gap-2 border-b border-cream/10 bg-cream/[0.07] px-2.5 py-1.5">
         <span className="flex gap-1" aria-hidden>
-          <span className="h-2 w-2 rounded-full bg-paper-raised/25" />
-          <span className="h-2 w-2 rounded-full bg-paper-raised/25" />
-          <span className="h-2 w-2 rounded-full bg-paper-raised/25" />
+          <span className="h-2 w-2 rounded-full bg-cream/25" />
+          <span className="h-2 w-2 rounded-full bg-cream/25" />
+          <span className="h-2 w-2 rounded-full bg-cream/25" />
         </span>
-        <span className="min-w-0 flex-1 truncate rounded-full bg-paper-raised/10 px-2.5 py-0.5 font-mono text-[0.625rem] text-paper-raised/70">
+        <span className="min-w-0 flex-1 truncate rounded-full bg-cream/10 px-2.5 py-0.5 font-mono text-[0.625rem] text-cream/70">
           {shown ? address(shown.url) : "opening the page…"}
         </span>
-        {shown && <span className="font-mono text-[0.625rem] text-paper-raised/50">step {shown.step + 1}</span>}
+        {shown && <span className="font-mono text-[0.625rem] text-cream/50">step {shown.step + 1}</span>}
       </div>
-      <div className="relative overflow-hidden bg-paper-raised/[0.04]" style={{ aspectRatio: `${w} / ${h}` }}>
+      <div className="relative overflow-hidden bg-cream/[0.04]" style={{ aspectRatio: `${w} / ${h}` }}>
         <AnimatePresence initial={false}>
           {shown && (
             <motion.img
@@ -74,7 +77,7 @@ export function LiveBrowser({ runId, frames, live }: { runId: string; frames: Fr
           />
         )}
         {!shown && live && (
-          <div className="absolute inset-0 grid place-items-center text-paper-raised/50">
+          <div className="absolute inset-0 grid place-items-center text-cream/50">
             <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden />
           </div>
         )}

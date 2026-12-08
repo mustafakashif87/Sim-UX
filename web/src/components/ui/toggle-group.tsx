@@ -36,7 +36,7 @@ const ToggleGroupItem = React.forwardRef<
       // without it a default browser <button> box shows through behind
       // whatever card content is passed as children.
       "group block w-full appearance-none rounded-2xl border-0 bg-transparent p-0 text-left font-inherit text-inherit",
-      "transition-transform duration-200 ease-out active:scale-[0.98]",
+      "transition-transform duration-150 ease-out active:scale-[0.98]",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
       "disabled:cursor-not-allowed disabled:opacity-50",
       className,

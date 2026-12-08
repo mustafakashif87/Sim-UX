@@ -57,16 +57,15 @@
        mode, but shadows shouldn't depend on that happening to be true). */
     --shadow: 0 0% 2%;
 
-    /* --- Accent: coral #FF6B5B, the brand's tertiary colour. Used
+    /* --- Accent: dark blue, the brand's tertiary colour. Used
        sparingly for the one or two things on a screen that should pop
        (a primary CTA, a headline's emphasis mark) — never for body
        text at length, and never repurposed as a severity colour (those
-       stay critical/caution/minor below, unchanged — coral and
-       --critical are both warm/red-leaning, but far enough apart in
-       hue/lightness that a severity fill is never mistaken for the
-       brand accent). --- */
-    --accent: 6 100% 68%;
-    --accent-ink: 6 72% 38%;
+       stay critical/caution/minor below, unchanged). Dark enough that
+       the accent button now pairs with light (cream) text, not navy —
+       see button.tsx's "accent" variant. --- */
+    --accent: 217 91% 40%;
+    --accent-ink: 217 85% 26%;
 
     /* --- Severity colors: UNCHANGED, and must stay that way. These
        are functional (high/medium/low), not brand accents — the new

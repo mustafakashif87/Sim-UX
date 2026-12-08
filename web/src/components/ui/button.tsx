@@ -20,11 +20,13 @@ const buttonVariants = cva(
         // with the page theme. The one loud control on the page should
         // look the same whichever way that flip goes.
         default: "bg-navy text-cream shadow-chart hover:shadow-lift active:scale-[0.98]",
-        // Solid coral, fixed navy text (coral itself doesn't flip with
-        // the theme, so its text shouldn't either). Reserved for the
-        // single most important action on a screen (a hero/closing
-        // CTA) — the brand's "pop of colour," not a second default button.
-        accent: "bg-accent text-navy shadow-chart hover:brightness-95 hover:shadow-lift active:scale-[0.98]",
+        // Solid dark blue, fixed cream text (accent itself doesn't flip
+        // with the theme, so its text shouldn't either — and now that
+        // the accent is dark, cream reads over it, not navy). Reserved
+        // for the single most important action on a screen (a hero/
+        // closing CTA) — the brand's "pop of colour," not a second
+        // default button.
+        accent: "bg-accent text-cream shadow-chart hover:brightness-110 hover:shadow-lift active:scale-[0.98]",
         // Hairline. Sits quietly next to the solid one — theme-adaptive
         // (--ink), since it's meant to read as "secondary content" on
         // whatever the page background currently is.

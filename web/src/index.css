@@ -127,15 +127,15 @@
     position: relative;
   }
 
-  /* "Liquid glass" backdrop, restored — but white/monochrome this time
-     (no colour sweep), per request: a page that's gone plain white
-     can't carry a visible hue-to-hue gradient the way the black page
-     did (white-on-white is white), so the sweep is two tones of grey
-     instead of a colour pair, with the same transparent band letting
-     the body's own white show through between them. The fluted ridges
-     (the repeating-linear-gradient) are unchanged — those were already
-     achromatic (literal black/white at low opacity), so they read the
-     same on any page colour. */
+  /* "Liquid glass" backdrop: mostly white/monochrome (a page this light
+     can't carry a strong hue-to-hue gradient the way the black page
+     did), but the two corners of the sweep now pick up the brand
+     accent's own hue (217, dark blue) at a soft, pale tint — "the blue
+     at the corners of the glass" — rather than plain grey, with the
+     same transparent band in between letting the body's own white show
+     through. The fluted ridges (the repeating-linear-gradient) are
+     unchanged — those were already achromatic (literal black/white at
+     low opacity), so they read the same on any page colour. */
   body::before {
     content: "";
     position: fixed;
@@ -154,9 +154,9 @@
       ),
       linear-gradient(
         115deg,
-        hsl(0 0% 80%) 0%,
+        hsl(217 55% 80%) 0%,
         transparent 50%,
-        hsl(0 0% 100%) 100%
+        hsl(217 45% 94%) 100%
       );
     background-blend-mode: overlay, normal;
     opacity: 0.5;

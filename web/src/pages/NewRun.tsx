@@ -202,7 +202,7 @@ export default function NewRun() {
             New check
           </motion.p>
           <motion.h1 variants={itemVariants} className="mt-3 font-hero text-d1 text-ink">
-            Check a page.
+            Check a <span className="text-accent">page</span>.
           </motion.h1>
           <motion.p variants={itemVariants} className="mt-3 text-lg text-ink-2">
             Your page, how to check it, who checks it.

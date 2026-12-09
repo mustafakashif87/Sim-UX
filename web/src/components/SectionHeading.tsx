@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface SectionHeadingProps {
   eyebrow: string;
-  title: string;
-  lede?: string;
+  title: ReactNode;
+  lede?: ReactNode;
   inverse?: boolean;
   className?: string;
 }

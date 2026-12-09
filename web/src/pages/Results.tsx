@@ -87,7 +87,7 @@ export default function Results() {
           </ul>
           <dl className="mt-10 grid gap-6 sm:grid-cols-3">
             <Stat term="False alarms" value="1 in 180" note="clean-page persona runs with any finding" />
-            <Stat term="Citations valid" value="100%" note="every quote verified verbatim" />
+            <Stat term="Citations valid" value="100%" note="every quote verified verbatim" strong />
             <Stat
               term="Attributed to a persona"
               value="25 of 36"
@@ -170,11 +170,21 @@ export default function Results() {
   );
 }
 
-function Stat({ term, value, note }: { term: string; value: string; note: string }) {
+function Stat({
+  term,
+  value,
+  note,
+  strong,
+}: {
+  term: string;
+  value: string;
+  note: string;
+  strong?: boolean;
+}) {
   return (
     <div className="card-chart p-5">
       <dt className="font-mono text-[0.6875rem] uppercase tracking-wide text-ink-3">{term}</dt>
-      <dd className="mt-1 font-display text-3xl font-bold text-ink">{value}</dd>
+      <dd className={cn("mt-1 font-display text-3xl font-bold", strong ? "text-accent" : "text-ink")}>{value}</dd>
       <dd className="mt-1 text-sm text-ink-3">{note}</dd>
     </div>
   );

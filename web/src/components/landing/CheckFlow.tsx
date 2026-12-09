@@ -49,8 +49,20 @@ export function CheckFlow() {
       <div className="container">
         <SectionHeading
           eyebrow="How a check works"
-          title="Add a page. Choose who checks it. Read the accessibility report."
-          lede="Paste your HTML, upload a file or give a web address. Pick any mix of the three checks and up to four personas. SimUX runs them in a real browser and puts every finding in one accessibility report, mapped to the rule it breaks."
+          title={
+            <>
+              Add a page. Choose who checks it. Read{" "}
+              <span className="text-accent">the accessibility report</span>.
+            </>
+          }
+          lede={
+            <>
+              Paste your HTML, upload a file or give a web address. Pick any mix of the three checks and up to four
+              personas. SimUX runs them in a real browser and puts every finding in{" "}
+              <span className="font-display font-bold text-accent">one accessibility report</span>, mapped to the
+              rule it breaks.
+            </>
+          }
         />
 
         <div className="mt-14 grid gap-10 lg:grid-cols-2 lg:gap-16">

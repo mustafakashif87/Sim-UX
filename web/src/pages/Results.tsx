@@ -51,8 +51,8 @@ export default function Results() {
       <main className="container py-20 md:py-28">
         <p className="eyebrow-sans">Results</p>
         <h1 className="mt-3 max-w-[22ch] font-hero text-d1 text-ink">
-          {SIMUX_TOTAL} of {total} seeded bugs found. A one-shot LLM review found{" "}
-          {detectedBy("single_prompt")}.
+          <span className="text-accent">{SIMUX_TOTAL}</span> of {total} seeded bugs found. A
+          one-shot LLM review found {detectedBy("single_prompt")}.
         </h1>
         <p className="mt-4 max-w-[64ch] text-ink-2">
           Each bug lives on a buggy page with a clean twin that differs only in that bug. A
@@ -69,16 +69,16 @@ export default function Results() {
             {bars.map((b) => (
               <li key={b.label}>
                 <div className="flex items-baseline justify-between gap-4">
-                  <span className={cn("text-ink", b.strong && "font-display font-bold")}>
+                  <span className={cn("text-ink", b.strong && "font-display font-bold text-accent")}>
                     {b.label}
                   </span>
-                  <span className="font-mono tabular-nums text-ink">
+                  <span className={cn("font-mono tabular-nums", b.strong ? "text-accent" : "text-ink")}>
                     {b.value}/{total}
                   </span>
                 </div>
                 <div className="mt-1.5 h-3 rounded-full bg-paper-sunk" aria-hidden>
                   <div
-                    className={cn("h-3 rounded-full", b.strong ? "bg-ink" : "bg-ink/35")}
+                    className={cn("h-3 rounded-full", b.strong ? "bg-accent" : "bg-ink/35")}
                     style={{ width: `${(100 * b.value) / total}%` }}
                   />
                 </div>

@@ -125,7 +125,7 @@ export default function Report() {
               {allEnded && (
                 <a
                   href="#results"
-                  className="inline-flex items-center gap-2 rounded-full bg-cream px-5 py-3 font-display text-sm font-semibold text-navy transition-transform [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 font-display text-sm font-semibold text-cream transition-transform [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5"
                 >
                   See the results <ArrowDown className="h-4 w-4" />
                 </a>
@@ -417,7 +417,7 @@ function Progress({ done, total }: { done: number; total: number }) {
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream/10">
         <motion.div
-          className="h-full rounded-full bg-cream"
+          className="h-full rounded-full bg-accent"
           initial={false}
           animate={{ width: `${Math.max(4, (done / total) * 100)}%` }}
           transition={transition(0.6)}
@@ -448,7 +448,7 @@ function LoopStrip() {
             key={name}
             className={cn(
               "rounded px-1.5 py-0.5 transition-colors duration-300",
-              n === i ? "bg-cream text-navy" : "text-cream/40",
+              n === i ? "bg-accent text-cream" : "text-cream/40",
             )}
           >
             {name}
@@ -461,13 +461,13 @@ function LoopStrip() {
 
 type Tone = "live" | "good" | "bad" | "muted";
 const BAR: Record<Tone, string> = {
-  live: "bg-cream",
+  live: "bg-accent",
   good: "bg-sage",
   bad: "bg-critical",
   muted: "bg-cream/40",
 };
 const BADGE: Record<Tone, string> = {
-  live: "bg-cream/10 text-cream",
+  live: "bg-accent text-cream",
   good: "bg-sage text-sage-ink",
   bad: "bg-critical text-cream",
   muted: "bg-amber text-amber-ink",

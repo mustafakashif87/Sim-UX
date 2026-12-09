@@ -426,7 +426,16 @@ export default function NewRun() {
                   exit={{ opacity: 0, y: 12 }}
                   transition={transition(0.35)}
                 >
-                  <Step n={3} title="Who checks it" done={personas.length > 0} aside={`${personas.length} / ${MAX_PERSONAS}`}>
+                  <Step
+                    n={3}
+                    title="Who checks it"
+                    done={personas.length > 0}
+                    aside={
+                      <>
+                        <span className="text-accent">{personas.length}</span> / {MAX_PERSONAS}
+                      </>
+                    }
+                  >
                     <ToggleGroup
                       type="multiple"
                       value={personas}
@@ -548,7 +557,7 @@ export default function NewRun() {
               )}
               <Button
                 size="lg"
-                variant="inverse"
+                variant="accent"
                 className="group rounded-full px-6"
                 disabled={!canStart}
                 onClick={start}
@@ -620,7 +629,7 @@ function Step({
   n: number;
   title: string;
   done: boolean;
-  aside?: string;
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   return (

@@ -75,8 +75,8 @@ export default function LiveRun() {
 
         {status && (
           <p className="mt-8 flex items-center gap-3 text-ink" aria-live="polite">
-            {!ended && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-ink" aria-hidden />}
-            <span className="font-display text-xl font-bold">{statusText}</span>
+            {!ended && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-accent" aria-hidden />}
+            <span className={cn("font-display text-xl font-bold", !ended && "text-accent")}>{statusText}</span>
             <span className="text-ink-3">
               after {steps.length} {steps.length === 1 ? "step" : "steps"}
             </span>

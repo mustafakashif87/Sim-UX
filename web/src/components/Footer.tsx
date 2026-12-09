@@ -25,6 +25,10 @@ import { containerVariantsSlow, inView, transition } from "@/lib/motion";
 // closing dots/wordmark keep their own animation (spring-pop dots,
 // clip-path wordmark wipe) — restored by request, since that's a
 // pop/wipe beat, not a generic fade-in.
+//
+// Navy mode: fixed navy/cream (not --ink/--paper, which now flip with
+// the page theme) — the footer band stays the same dark navy chrome
+// either way, same reasoning as SiteNav.
 const EXPLORE_LINKS = [
   { to: "/#personas", label: "Personas" },
   { to: "/#check", label: "How it works" },
@@ -38,12 +42,12 @@ const ABOUT_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-ink text-paper">
+    <footer className="relative overflow-hidden bg-navy text-cream">
       <div className="container relative py-14 md:py-16">
         <div className="flex flex-col justify-between gap-10 sm:flex-row sm:items-start">
           <div className="max-w-[42ch]">
-            <BrandMark inverse />
-            <p className="mt-4 text-[0.9375rem] leading-relaxed text-paper/60">
+            <BrandMark />
+            <p className="mt-4 text-[0.9375rem] leading-relaxed text-cream/60">
               SimUX: personas that are genuinely restricted, not roleplayed, attempting real
               tasks in a real browser, grounding what they find in WCAG 2.2 and Nielsen, and
               saying what to change on the page.
@@ -56,12 +60,12 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-paper/15 pt-6">
-          <p className="font-mono text-micro uppercase text-paper/55">
-            Look · Act · Detect · Ground
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-cream/15 pt-6">
+          <p className="font-mono text-micro uppercase text-cream/55">
+            Detect · Ground · Fix · Verify
           </p>
-          <p className="font-mono text-micro uppercase text-paper/55">
-            Restricted personas · Real browser · WCAG 2.2 and Nielsen
+          <p className="font-mono text-micro uppercase text-cream/55">
+            New Run is live · The landing walkthrough is scripted
           </p>
         </div>
 
@@ -70,7 +74,7 @@ export function Footer() {
           initial="hidden"
           whileInView="visible"
           viewport={inView}
-          className="mt-10 flex items-center gap-4 border-t border-paper/15 pt-10"
+          className="mt-10 flex items-center gap-4 border-t border-cream/15 pt-10"
         >
           {/* Real bounce (spring, not the eased fade+rise itemVariants
               uses everywhere else) — each dot drops and springs back to
@@ -87,7 +91,7 @@ export function Footer() {
                     transition: { type: "spring", stiffness: 500, damping: 11 },
                   },
                 }}
-                className="h-3.5 w-3.5 rounded-full bg-paper"
+                className="h-3.5 w-3.5 rounded-full bg-cream"
               />
             ))}
           </div>
@@ -100,7 +104,7 @@ export function Footer() {
               hidden: { clipPath: "inset(0 100% 0 0)" },
               visible: { clipPath: "inset(0 0% 0 0)", transition: transition(0.7) },
             }}
-            className="font-display text-5xl font-bold tracking-tight text-paper md:text-7xl"
+            className="font-display text-5xl font-bold tracking-tight text-cream md:text-7xl"
           >
             SimUX
           </motion.span>
@@ -119,17 +123,17 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <p className="font-mono text-[0.6875rem] uppercase tracking-wide text-paper/40">{heading}</p>
+      <p className="font-mono text-[0.6875rem] uppercase tracking-wide text-cream/40">{heading}</p>
       <nav className="mt-3 flex flex-col gap-1" aria-label={heading}>
         {links.map((link) => (
           <Link
             key={link.to}
             to={link.to}
-            className="group inline-flex items-center gap-1.5 py-1 font-display text-sm font-medium text-paper/65 transition-colors hover:text-paper"
+            className="group inline-flex items-center gap-1.5 py-1 font-display text-sm font-medium text-cream/65 transition-colors hover:text-cream"
           >
             {link.label}
             <ArrowUpRight
-              className="h-3.5 w-3.5 opacity-0 transition-[opacity,transform,box-shadow] duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
+              className="h-3.5 w-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
               aria-hidden="true"
             />
           </Link>

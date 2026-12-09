@@ -13,7 +13,11 @@ export function VerifyStamp({ result }: { result: "pass" | "fail" }) {
   return (
     <div
       className={cn(
-        "inline-flex -rotate-2 items-center gap-2 rounded-md border-2 bg-paper-raised px-4 py-2 font-display text-sm font-bold uppercase tracking-wide",
+        // Fixed cream (not --paper-raised, which now flips with the
+        // theme) — a stamp reads as a physical mark pressed onto paper,
+        // so it stays a light card either way; its dark severity-ink
+        // text needs that fixed-light surface to stay legible.
+        "inline-flex -rotate-2 items-center gap-2 rounded-md border-2 bg-cream px-4 py-2 font-display text-sm font-bold uppercase tracking-wide",
         isPass
           ? "border-minor text-[hsl(var(--minor-ink))] shadow-stamp-pass"
           : "border-critical text-[hsl(var(--critical-ink))] shadow-stamp-fail",

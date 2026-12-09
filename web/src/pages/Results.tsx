@@ -51,8 +51,8 @@ export default function Results() {
       <main className="container py-20 md:py-28">
         <p className="eyebrow-sans">Results</p>
         <h1 className="mt-3 max-w-[22ch] font-hero text-d1 text-ink">
-          {SIMUX_TOTAL} of {total} seeded bugs found. A one-shot LLM review found{" "}
-          {detectedBy("single_prompt")}.
+          <span className="text-accent">{SIMUX_TOTAL}</span> of {total} seeded bugs found. A
+          one-shot LLM review found {detectedBy("single_prompt")}.
         </h1>
         <p className="mt-4 max-w-[64ch] text-ink-2">
           Each bug lives on a buggy page with a clean twin that differs only in that bug. A
@@ -69,16 +69,16 @@ export default function Results() {
             {bars.map((b) => (
               <li key={b.label}>
                 <div className="flex items-baseline justify-between gap-4">
-                  <span className={cn("text-ink", b.strong && "font-display font-bold")}>
+                  <span className={cn("text-ink", b.strong && "font-display font-bold text-accent")}>
                     {b.label}
                   </span>
-                  <span className="font-mono tabular-nums text-ink">
+                  <span className={cn("font-mono tabular-nums", b.strong ? "text-accent" : "text-ink")}>
                     {b.value}/{total}
                   </span>
                 </div>
                 <div className="mt-1.5 h-3 rounded-full bg-paper-sunk" aria-hidden>
                   <div
-                    className={cn("h-3 rounded-full", b.strong ? "bg-ink" : "bg-ink/35")}
+                    className={cn("h-3 rounded-full", b.strong ? "bg-accent" : "bg-ink/35")}
                     style={{ width: `${(100 * b.value) / total}%` }}
                   />
                 </div>
@@ -87,7 +87,7 @@ export default function Results() {
           </ul>
           <dl className="mt-10 grid gap-6 sm:grid-cols-3">
             <Stat term="False alarms" value="1 in 180" note="clean-page persona runs with any finding" />
-            <Stat term="Citations valid" value="100%" note="every quote verified verbatim" />
+            <Stat term="Citations valid" value="100%" note="every quote verified verbatim" strong />
             <Stat
               term="Attributed to a persona"
               value="25 of 36"
@@ -118,7 +118,7 @@ export default function Results() {
                 <ToggleGroupItem
                   key={value}
                   value={value}
-                  className="w-auto rounded-full border border-rule px-3 py-1.5 font-mono text-xs data-[state=on]:bg-ink data-[state=on]:text-paper-raised"
+                  className="w-auto rounded-full border border-rule px-3 py-1.5 font-mono text-xs data-[state=on]:bg-navy data-[state=on]:text-cream"
                 >
                   {label}
                 </ToggleGroupItem>
@@ -170,11 +170,21 @@ export default function Results() {
   );
 }
 
-function Stat({ term, value, note }: { term: string; value: string; note: string }) {
+function Stat({
+  term,
+  value,
+  note,
+  strong,
+}: {
+  term: string;
+  value: string;
+  note: string;
+  strong?: boolean;
+}) {
   return (
     <div className="card-chart p-5">
       <dt className="font-mono text-[0.6875rem] uppercase tracking-wide text-ink-3">{term}</dt>
-      <dd className="mt-1 font-display text-3xl font-bold text-ink">{value}</dd>
+      <dd className={cn("mt-1 font-display text-3xl font-bold", strong ? "text-accent" : "text-ink")}>{value}</dd>
       <dd className="mt-1 text-sm text-ink-3">{note}</dd>
     </div>
   );
@@ -193,7 +203,7 @@ function Row({ row }: { row: BugRow }) {
           <span
             className={cn(
               "inline-block rounded-full px-2 py-0.5 font-mono text-[0.75rem]",
-              row.detected[s] ? "bg-ink text-paper-raised" : "text-ink-3",
+              row.detected[s] ? "bg-navy text-cream" : "text-ink-3",
             )}
           >
             {row.detected[s] ? "found" : "–"}

@@ -17,9 +17,9 @@ export const SEVERITY_LABEL: Record<Severity, string> = {
 };
 
 const FILL: Record<Severity, string> = {
-  high: "bg-critical text-paper-raised",
-  medium: "bg-caution text-paper-raised",
-  low: "bg-minor text-paper-raised",
+  high: "bg-critical text-cream",
+  medium: "bg-caution text-cream",
+  low: "bg-minor text-cream",
 };
 
 const OUTLINE: Record<Severity, string> = {

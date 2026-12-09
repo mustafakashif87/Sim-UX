@@ -113,7 +113,9 @@ function Cursor({ style }: { style: CSSProperties }) {
 function CursorGlyph() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" className="-translate-x-1 -translate-y-1 drop-shadow-sm">
-      <path d="M1 1l5.5 13 2-5.5L14 6.5z" fill="hsl(var(--ink))" stroke="hsl(var(--paper-raised))" strokeWidth="1" />
+      {/* Fixed navy/cream — this cursor overlays PageMockup, a fixed-light
+          page mockup, not SimUX's own themed chrome. */}
+      <path d="M1 1l5.5 13 2-5.5L14 6.5z" fill="hsl(var(--navy))" stroke="hsl(var(--cream))" strokeWidth="1" />
     </svg>
   );
 }

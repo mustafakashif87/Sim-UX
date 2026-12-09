@@ -105,24 +105,27 @@ export default function Report() {
           <p className="font-display text-sm text-ink-2">SimUX report</p>
           <h1 className="font-hero text-d2 text-ink">{page}</h1>
         </div>
-        <section className="relative isolate overflow-hidden bg-forest pb-14 pt-14 text-paper-raised print:hidden md:pt-20">
+        {/* Fixed navy/cream (forest + cream, not paper/ink which now flip
+            with the page theme) — this band was always meant to read as
+            dark chrome regardless of theme, same reasoning as the nav/footer. */}
+        <section className="relative isolate overflow-hidden bg-forest pb-14 pt-14 text-cream print:hidden md:pt-20">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
             <div className="absolute -right-32 -top-40 h-[30rem] w-[30rem] bg-[radial-gradient(closest-side,hsl(var(--sage))_35%,transparent)] opacity-[0.12]" />
             <div className="absolute -left-40 bottom-0 h-[24rem] w-[24rem] bg-[radial-gradient(closest-side,hsl(var(--lav))_35%,transparent)] opacity-[0.08]" />
-            <div className="absolute inset-0 bg-[radial-gradient(hsl(var(--paper-raised)/0.07)_1px,transparent_1px)] [background-size:22px_22px]" />
+            <div className="absolute inset-0 bg-[radial-gradient(hsl(var(--cream)/0.07)_1px,transparent_1px)] [background-size:22px_22px]" />
           </div>
           <div className="container">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <p className="font-display text-sm font-medium tracking-[0.08em] text-paper-raised/60">
+                <p className="font-display text-sm font-medium tracking-[0.08em] text-cream/60">
                   Report · {ids.length} {ids.length === 1 ? "check" : "checks"} on
                 </p>
-                <h1 className="mt-2 break-words font-hero text-d2 text-paper-raised">{page}</h1>
+                <h1 className="mt-2 break-words font-hero text-d2 text-cream">{page}</h1>
               </div>
               {allEnded && (
                 <a
                   href="#results"
-                  className="inline-flex items-center gap-2 rounded-full bg-paper-raised px-5 py-3 font-display text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 font-display text-sm font-semibold text-cream transition-transform [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5"
                 >
                   See the results <ArrowDown className="h-4 w-4" />
                 </a>
@@ -135,7 +138,7 @@ export default function Report() {
               </p>
             )}
             {ids.length === 0 && (
-              <p className="mt-8 text-paper-raised/80">
+              <p className="mt-8 text-cream/80">
                 No checks to show.{" "}
                 <Link to="/new-run" className="underline">
                   Start a check
@@ -148,7 +151,7 @@ export default function Report() {
                 const run = runs[id];
                 if (!run)
                   return (
-                    <li key={id} className="rounded-2xl border border-paper-raised/10 p-4 font-mono text-sm text-paper-raised/60">
+                    <li key={id} className="rounded-2xl border border-cream/10 p-4 font-mono text-sm text-cream/60">
                       {errors[id] ?? "Loading…"}
                     </li>
                   );
@@ -391,7 +394,11 @@ function describe(a: Action | null): string {
   return `${a.action}${a.ref ? ` ${a.ref}` : ""}`;
 }
 
-// --- live panel ---------------------------------------------------------------
+// --- live panel ----------------------------------------------------------
+// Entirely inside the fixed-navy `bg-forest` report header (see Report's
+// return above) — fixed cream/navy throughout, not --paper/--ink, for the
+// same reason as the nav/footer: this band stays dark regardless of
+// which way the page theme currently flips.
 
 function Progress({ done, total }: { done: number; total: number }) {
   const [seconds, setSeconds] = useState(0);
@@ -404,13 +411,13 @@ function Progress({ done, total }: { done: number; total: number }) {
   if (total === 0) return null;
   return (
     <div className="mt-6 max-w-xl" aria-live="polite">
-      <div className="flex items-baseline justify-between font-mono text-sm text-paper-raised/70">
+      <div className="flex items-baseline justify-between font-mono text-sm text-cream/70">
         <span>{running ? `Checking… ${done} of ${total} done` : `All ${total} checks done`}</span>
         {running && <span>{seconds}s</span>}
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-raised/10">
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream/10">
         <motion.div
-          className="h-full rounded-full bg-paper-raised"
+          className="h-full rounded-full bg-accent"
           initial={false}
           animate={{ width: `${Math.max(4, (done / total) * 100)}%` }}
           transition={transition(0.6)}
@@ -441,7 +448,7 @@ function LoopStrip() {
             key={name}
             className={cn(
               "rounded px-1.5 py-0.5 transition-colors duration-300",
-              n === i ? "bg-paper-raised text-ink" : "text-paper-raised/40",
+              n === i ? "bg-accent text-cream" : "text-cream/40",
             )}
           >
             {name}
@@ -454,15 +461,15 @@ function LoopStrip() {
 
 type Tone = "live" | "good" | "bad" | "muted";
 const BAR: Record<Tone, string> = {
-  live: "bg-paper-raised",
+  live: "bg-accent",
   good: "bg-sage",
   bad: "bg-critical",
-  muted: "bg-paper-raised/40",
+  muted: "bg-cream/40",
 };
 const BADGE: Record<Tone, string> = {
-  live: "bg-paper-raised/10 text-paper-raised",
+  live: "bg-accent text-cream",
   good: "bg-sage text-sage-ink",
-  bad: "bg-critical text-paper-raised",
+  bad: "bg-critical text-cream",
   muted: "bg-amber text-amber-ink",
 };
 
@@ -527,14 +534,14 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
       layout
       className={cn(
         "grid gap-4 rounded-3xl border p-4 md:grid-cols-[15rem_minmax(0,1fr)_auto] md:items-start md:p-5",
-        live ? "border-paper-raised/25 bg-paper-raised/[0.08]" : "border-paper-raised/10 bg-paper-raised/[0.03]",
+        live ? "border-cream/25 bg-cream/[0.08]" : "border-cream/10 bg-cream/[0.03]",
       )}
     >
       <div className="flex items-center gap-3">
         <PersonaIcon id={scan ? "scan" : personaOf(run)} size="lg" />
         <div className="min-w-0">
           <p className="font-display text-lg font-bold leading-tight">{scan ? "Rule scan" : nameOf(run).replace(/ (.*)$/, "")}</p>
-          <p className="font-mono text-[0.6875rem] uppercase tracking-wide text-paper-raised/55">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-wide text-cream/55">
             {scan ? "Rules · no AI" : mode(run) === "explore" ? "Explores freely" : "Tries the task"}
           </p>
         </div>
@@ -542,7 +549,7 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
 
       <div className="min-w-0">
         <p className="font-display text-[0.9375rem] font-semibold">{text}</p>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-raised/10">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream/10">
           <motion.div
             className={cn("h-full rounded-full", BAR[tone])}
             initial={false}
@@ -565,7 +572,7 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={transition(0.3)}
-                    className="flex items-center gap-2 rounded-full bg-paper-raised/10 py-1 pl-3 pr-1 font-mono text-[0.75rem]"
+                    className="flex items-center gap-2 rounded-full bg-cream/10 py-1 pl-3 pr-1 font-mono text-[0.75rem]"
                   >
                     {shown(p.url)}
                     <span
@@ -581,7 +588,7 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
               })}
             </AnimatePresence>
             {live && (
-              <li className="flex items-center gap-1.5 rounded-full border border-dashed border-paper-raised/25 px-3 py-1 font-mono text-[0.75rem] text-paper-raised/60">
+              <li className="flex items-center gap-1.5 rounded-full border border-dashed border-cream/25 px-3 py-1 font-mono text-[0.75rem] text-cream/60">
                 <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden /> next page
               </li>
             )}
@@ -597,23 +604,23 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={transition(0.35)}
-                  className="rounded-2xl bg-paper-raised/[0.08] p-3"
+                  className="rounded-2xl bg-cream/[0.08] p-3"
                 >
                   {last.intended_action.thought && (
-                    <p className="flex gap-2 text-sm italic text-paper-raised/85">
-                      <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-paper-raised/50" aria-hidden />
+                    <p className="flex gap-2 text-sm italic text-cream/85">
+                      <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-cream/50" aria-hidden />
                       {last.intended_action.thought}
                     </p>
                   )}
                   <p className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[0.75rem]">
-                    <span className="rounded-full bg-paper-raised/15 px-2 py-0.5">{describe(last.executed_action)}</span>
+                    <span className="rounded-full bg-cream/15 px-2 py-0.5">{describe(last.executed_action)}</span>
                     {last.perturbation && (
                       <span className="rounded-full bg-amber px-2 py-0.5 text-amber-ink">
                         limit: {MISTAKE[last.perturbation] ?? last.perturbation}
                       </span>
                     )}
                     {last.result !== "ok" && (
-                      <span className="rounded-full bg-critical px-2 py-0.5 text-paper-raised">{last.result}</span>
+                      <span className="rounded-full bg-critical px-2 py-0.5 text-cream">{last.result}</span>
                     )}
                   </p>
                 </motion.div>
@@ -621,9 +628,9 @@ function Lane({ run, maxSteps }: { run: RunSnapshot; maxSteps: number }) {
             </AnimatePresence>
           </div>
         ) : !live && error ? (
-          <p className="mt-2 line-clamp-2 font-mono text-[0.75rem] text-paper-raised/55">{error}</p>
+          <p className="mt-2 line-clamp-2 font-mono text-[0.75rem] text-cream/55">{error}</p>
         ) : !live && last?.intended_action.thought ? (
-          <p className="mt-2 line-clamp-1 text-sm italic text-paper-raised/60">
+          <p className="mt-2 line-clamp-1 text-sm italic text-cream/60">
             Last thought: “{last.intended_action.thought}”
           </p>
         ) : null}
@@ -779,9 +786,9 @@ function SourceChart({ runs }: { runs: RunSnapshot[] }) {
 
 // Severity pills: solid, with the level named for screen readers and in the legend.
 const PILL: Record<Level, string> = {
-  high: "bg-critical text-paper-raised",
-  medium: "bg-caution text-paper-raised",
-  low: "bg-minor text-paper-raised",
+  high: "bg-critical text-cream",
+  medium: "bg-caution text-cream",
+  low: "bg-minor text-cream",
 };
 // Tile colours follow the poster: WCAG principle 1 lavender, 2 pink, 3 sage, 4 amber,
 // and each Nielsen heuristic takes the colour of the principle the poster pairs it with.
@@ -805,7 +812,7 @@ function tileTip(gist: string, hits: Issue[]) {
   return (
     <>
       {gist}
-      <span className="mt-1 block text-paper-raised/60">
+      <span className="mt-1 block text-cream/60">
         {hits.length === 0
           ? "Nothing here hit it: not proof that the page passes."
           : [...by.entries()].map(([s, n]) => `${s} ×${n}`).join(" · ")}
@@ -835,7 +842,8 @@ function RuleTile({
       <div
         tabIndex={0}
         className={cn(
-          "flex h-full min-h-[6.5rem] flex-col rounded-xl border border-ink/[0.06] p-3 transition-[opacity,transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-16px_hsl(var(--ink)/0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+          "flex h-full min-h-[6.5rem] flex-col rounded-xl border border-ink/[0.06] p-3 transition-[transform,box-shadow,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_12px_24px_-16px_hsl(var(--ink)/0.5)]",
           TINT[tint].bg,
           !level && "opacity-60 hover:opacity-100",
         )}
@@ -971,7 +979,7 @@ function Journey({ steps, live }: { steps: StepRecord[]; live: boolean }) {
                 {s.result !== "ok" && <span className="block">Result: {s.result}</span>}
                 {s.goal_reached && <span className="block">Goal reached</span>}
                 {s.intended_action.thought && (
-                  <span className="mt-1 block italic text-paper-raised/70">{s.intended_action.thought}</span>
+                  <span className="mt-1 block italic text-cream/70">{s.intended_action.thought}</span>
                 )}
               </>
             }
@@ -1102,7 +1110,7 @@ function ScanItem(props: {
           <>
             {props.fix && <span className="block">Change: {props.fix}</span>}
             {props.elements.length > 0 && (
-              <span className="mt-1 block font-mono text-paper-raised/70">{props.elements.join(" · ")}</span>
+              <span className="mt-1 block font-mono text-cream/70">{props.elements.join(" · ")}</span>
             )}
             {!props.fix && props.elements.length === 0 && "No element named."}
           </>

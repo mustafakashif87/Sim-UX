@@ -53,7 +53,7 @@ export function Findings({
               </div>
               <p className="mt-3 font-display text-lg font-bold leading-snug text-ink">{f.problem ?? f.signal}</p>
               {f.fix && (
-                <p className="mt-3 flex gap-2 rounded-xl bg-sage p-3 text-[0.9375rem] text-ink">
+                <p className="mt-3 flex gap-2 rounded-xl bg-sage p-3 text-[0.9375rem] text-sage-ink">
                   <Wrench className="mt-0.5 h-4 w-4 shrink-0 text-sage-ink" aria-hidden />
                   {f.fix}
                 </p>
@@ -66,7 +66,7 @@ export function Findings({
                     content={
                       quotes.has(c) ? (
                         <>
-                          “{quotes.get(c)}”<span className="mt-1 block text-paper-raised/60">{c} · verified word for word</span>
+                          “{quotes.get(c)}”<span className="mt-1 block text-cream/60">{c} · verified word for word</span>
                         </>
                       ) : (
                         `${c}: mapped to this kind of problem; no quote verified for it.`

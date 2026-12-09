@@ -8,20 +8,21 @@
 
 @layer base {
   :root {
-    /* --- Paper family: exact RGB(255,255,237) requested directly ----
-       Original site-doctor values were a cool, desaturated grey-green
-       (paper 100 10% 94%). M1 first warmed this to a deliberately
-       LESS-saturated cream than Wispr's own #FFFFEB, reasoning that
-       full saturation might hurt severity-color contrast. That
-       reasoning didn't actually hold up (severity colors are used as
-       fills with light text on top, or as dark -ink text variants —
-       both have a large enough lightness gap from a 96%-lightness
-       background regardless of its saturation) and was overridden:
-       this is now the exact conversion of the requested RGB value,
-       essentially identical to Wispr's own cream. --- */
-    --paper: 60 100% 96%;
-    --paper-raised: 60 100% 98%;
-    --paper-sunk: 55 40% 93%;
+    /* --- Black-and-white mode, plain white background. --paper/--ink
+       are the THEME pair: --paper is whichever colour currently covers
+       most of the page (the background/surface role), --ink is
+       whichever one carries body text (the foreground role). Back to a
+       light page now, by request — --paper is plain white (background,
+       most of the page), --ink is near-black (text, in moderation).
+       Every component built on bg-paper(-raised/-sunk) and
+       text-ink(-2/-3) classes flips automatically; nothing else needed
+       to change. --paper-sunk is a touch grey for recessed wells (input
+       fields); --paper-raised stays plain white too, same as base —
+       card elevation there now reads through border/shadow, not a
+       lighter fill, since white has nowhere lighter to go. */
+    --paper: 0 0% 100%;
+    --paper-raised: 0 0% 100%;
+    --paper-sunk: 0 0% 95%;
 
     /* --- Stock tints: unchanged from site-doctor ------------------- */
     --stock-1: 90 20% 98%;
@@ -30,13 +31,41 @@
     --stock-4: 72 18% 97.2%;
     --stock-5: 175 12% 96.4%;
 
-    /* --- Ink family: unchanged (already "near-black, not pure
-       black" per DESIGN.md's own guidance) ----------------------- */
-    --ink: 160 16% 7.5%;
-    --ink-2: 150 8% 30%;
-    --ink-3: 155 6% 41%;
+    /* ink-2/ink-3: neutral grey steps (not a tinted hue) for the usual
+       secondary/tertiary text hierarchy on a light page. ink itself is
+       near-black, not pure black — easier on the eye at body-text size. */
+    --ink: 0 0% 9%;
+    --ink-2: 0 0% 30%;
+    --ink-3: 0 0% 45%;
 
-    --rule: 129 9% 85%;
+    /* Dark-on-light hairline, visible but not glaring. */
+    --rule: 0 0% 85%;
+
+    /* --- Fixed brand colours: always black, always white, regardless of
+       which one --paper/--ink mean right now. --paper/--ink flip with
+       the theme (see above); --navy/--cream don't — names kept from the
+       navy/cream palette this replaced, so this is the one spot the
+       names and the actual colours part ways. Reserved for the handful
+       of elements that should look the same either way: the logo chip,
+       the nav/footer bands, a tooltip, a toggle's "on" state, the solid
+       default button — see each component's own comment for which. --- */
+    --navy: 0 0% 4%;
+    --cream: 0 0% 98%;
+    /* Fixed dark tint for drop shadows — independent of --ink, since a
+       shadow needs to stay dark regardless of which way --ink/--paper
+       currently flip (--ink happens to be dark again in this light
+       mode, but shadows shouldn't depend on that happening to be true). */
+    --shadow: 0 0% 2%;
+
+    /* --- Accent: dark blue, the brand's tertiary colour. Used
+       sparingly for the one or two things on a screen that should pop
+       (a primary CTA, a headline's emphasis mark) — never for body
+       text at length, and never repurposed as a severity colour (those
+       stay critical/caution/minor below, unchanged). Dark enough that
+       the accent button now pairs with light (cream) text, not navy —
+       see button.tsx's "accent" variant. --- */
+    --accent: 217 91% 40%;
+    --accent-ink: 217 85% 26%;
 
     /* --- Severity colors: UNCHANGED, and must stay that way. These
        are functional (high/medium/low), not brand accents — the new
@@ -95,28 +124,63 @@
     font-size: 1rem;
     line-height: 1.65;
     text-rendering: optimizeLegibility;
+    position: relative;
   }
 
-  /* Site Doctor's faint graph-paper grid background (body::before) was
-     ported here through M1, then deliberately removed — it's the
-     clearest single piece of Site Doctor's "audit instrument / chart
-     paper" visual identity, and has no equivalent in Wispr's flat,
-     ungridded page. Plain paper background now, no texture. */
+  /* "Liquid glass" backdrop: mostly white/monochrome (a page this light
+     can't carry a strong hue-to-hue gradient the way the black page
+     did), but the two corners of the sweep now pick up the brand
+     accent's own hue (217, dark blue) at a soft, pale tint — "the blue
+     at the corners of the glass" — rather than plain grey, with the
+     same transparent band in between letting the body's own white show
+     through. The fluted ridges (the repeating-linear-gradient) are
+     unchanged — those were already achromatic (literal black/white at
+     low opacity), so they read the same on any page colour. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        hsl(0 0% 100% / 0.15) 0px,
+        hsl(0 0% 100% / 0.15) 1px,
+        hsl(0 0% 0% / 0.08) 1px,
+        hsl(0 0% 0% / 0.08) 2px,
+        transparent 2px,
+        transparent 5px
+      ),
+      linear-gradient(
+        115deg,
+        hsl(217 55% 80%) 0%,
+        transparent 50%,
+        hsl(217 45% 94%) 100%
+      );
+    background-blend-mode: overlay, normal;
+    opacity: 0.5;
+  }
 
-  /* Headings default to the sans display face (Bricolage Grotesque) —
-     this stays the DEFAULT deliberately, so smaller in-card headings
-     keep clear hierarchy against body copy. Hero-scale (`text-d1`/
-     `text-d2`) headings get their own dedicated face instead: apply
-     `font-hero` (Instrument Serif) directly on those elements — e.g.
-     Landing's H1, the Results dashboard's UI Score numeral — a
-     utility-layer class beats this @layer base rule by Tailwind's own
-     layer ordering, so no !important or extra override class is
-     needed. Instrument Serif's own italic is genuinely elegant/
-     calligraphic (not just slanted) — pair `font-hero` with a plain
-     `italic` span on part of a headline for the roman+italic emphasis
-     device wisprflow.ai's own hero uses ("Don't type, / just speak.").
-     Source Serif 4 stays the body-copy face and is never reused for
-     hero text. */
+  /* Nothing-Phone-style dot-matrix overlay, on top of the grey/flute
+     layer above — dark dots now (was light, for the black page this
+     replaced), so they still show up against a white one. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(hsl(var(--ink) / 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Headings default to the display face (Unbounded, standing in for
+     Lovelo — see index.html) at every scale, hero included: `font-hero`
+     still exists as its own utility (some components opt into it
+     explicitly for the d1/d2 scale) but now resolves to the same face,
+     kept separate only so a future scale-specific face swap doesn't
+     need to touch every call site. */
   h1, h2, h3, h4 { @apply font-display text-ink; font-weight: 700; }
 
   ::selection { background: hsl(var(--ink)); color: hsl(var(--paper-raised)); }
@@ -147,17 +211,21 @@
     @apply font-display text-sm font-medium tracking-[0.08em] text-ink-3;
   }
 
-  .card-chart {
-    @apply rounded-lg border border-rule bg-paper-raised shadow-chart;
+  /* Glassmorphism, everywhere now ("totally" glassy, navy-mode request):
+     .card-chart/-lg and .card-glass/-lg are now the same translucent +
+     blurred recipe, so Report/a live run/Results read as glass too, not
+     just Landing/New check. Kept as four class names (not merged into
+     two) only so a call site that wants the sharp tight `lg` radius vs.
+     the soft section-level `2xl` one still reads clearly at the call
+     site. A utility class added after one of these in `cn()` (a persona
+     tint, .bg-paper-sunk) still wins the cascade — Tailwind emits
+     @layer utilities after @layer components — so a solid-tinted card
+     loses the translucency on purpose, not by luck. */
+  .card-chart, .card-glass {
+    @apply rounded-lg border border-ink/10 bg-paper-raised/55 shadow-chart backdrop-blur-xl;
   }
-
-  /* Larger sibling of .card-chart for section-level containers (persona
-     cards, hero panels) — uses the new xl/2xl radius tier instead of
-     the tight `lg` (0.5rem) UI-element radius. Two-tier radius system
-     per DESIGN.md: small UI elements stay tight, big containers go
-     soft. */
-  .card-chart-lg {
-    @apply rounded-2xl border border-rule bg-paper-raised shadow-chart;
+  .card-chart-lg, .card-glass-lg {
+    @apply rounded-2xl border border-ink/10 bg-paper-raised/55 shadow-chart backdrop-blur-xl;
   }
 
   .rule-perf {

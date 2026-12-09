@@ -97,13 +97,16 @@ export function CapabilityGrid() {
       heading: "Never model-recalled",
       body: "A finding quotes WCAG 2.2 or Nielsen only if the quote matches the source word for word. One that does not is dropped, and the finding is marked ungrounded rather than dressed up.",
       panel: (
+        // Fixed navy text (not theme-adaptive --ink) — this panel's
+        // bg-stock-1 tint is always a light pastel, so its text must
+        // stay dark regardless of which way the page theme flips.
         <Panel tint="bg-stock-1">
-          <Quote className="h-5 w-5 text-ink-3/50" strokeWidth={1.5} />
-          <p className="mt-2 flex-1 overflow-hidden font-body text-base italic leading-snug text-ink">
+          <Quote className="h-5 w-5 text-navy/50" strokeWidth={1.5} />
+          <p className="mt-2 flex-1 overflow-hidden font-body text-base italic leading-snug text-navy">
             &ldquo;{citedFinding.citation!.text.slice(0, 80)}…&rdquo;
           </p>
           <div className="mt-4 flex items-center justify-between border-t border-rule pt-3">
-            <span className="font-mono text-[0.6875rem] uppercase tracking-wide text-ink-3">
+            <span className="font-mono text-[0.6875rem] uppercase tracking-wide text-navy/60">
               {citedFinding.citation!.id}
             </span>
             <span className="rounded-full bg-minor/15 px-2 py-0.5 font-mono text-[0.625rem] uppercase text-[hsl(var(--minor-ink))]">
@@ -118,17 +121,18 @@ export function CapabilityGrid() {
       heading: "Pinned to the step and the element",
       body: "Each finding names the step it happened at, the element on your page and the change to make, from the run's own logs rather than the model's account of it.",
       panel: (
+        // Fixed navy text — bg-stock-4 is always a light pastel.
         <Panel tint="bg-stock-4">
           <div className="flex flex-1 flex-col justify-center gap-3 font-mono text-[0.75rem]">
-            <p className="flex items-center gap-2 text-ink-3">
-              <span className="rounded-full border border-ink/15 bg-paper-raised px-2 py-0.5">step 4</span>
+            <p className="flex items-center gap-2 text-navy/60">
+              <span className="rounded-full border border-navy/15 bg-cream px-2 py-0.5">step 4</span>
               button with no name
             </p>
-            <div className="rounded-md border border-ink/10 bg-paper-raised p-4 font-body text-sm leading-snug text-ink">
+            <div className="rounded-md border border-navy/10 bg-cream p-4 font-body text-sm leading-snug text-navy">
               <span className="font-display font-bold">Change: </span>
               give the icon-only button a name a screen reader can read, such as aria-label=&ldquo;Continue&rdquo;.
             </div>
-            <p className="text-ink-3">Breaks WCAG 4.1.2 · Nielsen 6</p>
+            <p className="text-navy/60">Breaks WCAG 4.1.2 · Nielsen 6</p>
           </div>
         </Panel>
       ),
@@ -138,16 +142,17 @@ export function CapabilityGrid() {
       heading: "Traceable to a persona",
       body: "Every finding carries which persona surfaced it, so a reviewer can see exactly which restriction produced which piece of friction.",
       panel: (
+        // Fixed persona-motor-ink text — the panel's own tint, not --ink.
         <Panel tint="bg-persona-motor">
           <div className="flex flex-1 flex-col justify-center">
-            <div className="rounded-md border border-ink/10 bg-paper-raised p-4">
+            <div className="rounded-md border border-persona-motor-ink/15 bg-cream p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <SeverityTag severity={taggedFinding.severity} />
-                <span className="rounded-full border border-ink/15 bg-paper-sunk px-2.5 py-0.5 font-mono text-[0.625rem] text-ink-2">
+                <span className="rounded-full border border-persona-motor-ink/15 bg-persona-motor/40 px-2.5 py-0.5 font-mono text-[0.625rem] text-persona-motor-ink">
                   {taggedPersona.name}
                 </span>
               </div>
-              <p className="mt-3 font-display text-sm font-bold leading-snug text-ink">
+              <p className="mt-3 font-display text-sm font-bold leading-snug text-navy">
                 {taggedFinding.title}
               </p>
             </div>
@@ -160,24 +165,25 @@ export function CapabilityGrid() {
       heading: "Watch them work, take the report",
       body: "While a check runs you see each persona's browser, the element it is about to touch and what it is thinking. When it ends, download the whole report as PDF, Word or Markdown.",
       panel: (
+        // Fixed navy text — bg-stock-5 is always a light pastel.
         <Panel tint="bg-stock-5">
           <div className="flex flex-1 flex-col justify-center gap-4">
-            <div className="overflow-hidden rounded-md border border-ink/15 bg-paper-raised">
-              <div className="flex items-center gap-1.5 border-b border-ink/10 px-2.5 py-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-ink/20" />
-                <span className="h-1.5 w-1.5 rounded-full bg-ink/20" />
-                <span className="h-1.5 w-1.5 rounded-full bg-ink/20" />
-                <span className="ml-2 font-mono text-[0.625rem] text-ink-3">checkout.html · step 3</span>
+            <div className="overflow-hidden rounded-md border border-navy/15 bg-cream">
+              <div className="flex items-center gap-1.5 border-b border-navy/10 px-2.5 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-navy/20" />
+                <span className="h-1.5 w-1.5 rounded-full bg-navy/20" />
+                <span className="h-1.5 w-1.5 rounded-full bg-navy/20" />
+                <span className="ml-2 font-mono text-[0.625rem] text-navy/60">checkout.html · step 3</span>
               </div>
               <div className="space-y-1.5 p-3">
-                <div className="h-2 w-1/3 rounded-full bg-ink/15" />
-                <div className="h-5 rounded border border-ink/10" />
+                <div className="h-2 w-1/3 rounded-full bg-navy/15" />
+                <div className="h-5 rounded border border-navy/10" />
                 <div className="h-5 w-1/3 rounded border-2 border-[hsl(212_90%_52%)] bg-[hsl(212_90%_52%/0.12)]" />
               </div>
             </div>
             <div className="flex gap-2">
               {([[Printer, "PDF"], [FileText, "Word"], [Download, "Markdown"]] as const).map(([Icon, name]) => (
-                <span key={name} className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper-raised px-3 py-1 font-display text-[0.75rem] font-semibold text-ink">
+                <span key={name} className="inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-cream px-3 py-1 font-display text-[0.75rem] font-semibold text-navy">
                   <Icon className="h-3.5 w-3.5" aria-hidden /> {name}
                 </span>
               ))}
@@ -337,7 +343,7 @@ function Panel({ tint, children }: { tint: string; children: ReactNode }) {
   // is a clear landscape rectangle and leaves real clearance above it
   // when centered in the viewport.
   return (
-    <div className={cn("card-chart flex h-[260px] w-full flex-col p-6", tint)}>
+    <div className={cn("card-glass flex h-[260px] w-full flex-col p-6", tint)}>
       {children}
     </div>
   );

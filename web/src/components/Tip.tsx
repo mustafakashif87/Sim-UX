@@ -35,13 +35,18 @@ export function Tip({
         role="tooltip"
         id={id}
         className={cn(
-          "pointer-events-none absolute z-40 w-max rounded-lg bg-ink px-3 py-2 text-left font-body text-[0.8125rem] font-normal normal-case leading-snug tracking-normal text-paper-raised opacity-0 shadow-[0_12px_32px_-12px_hsl(var(--ink)/0.6)] transition-[opacity,transform] duration-150 will-change-[opacity,transform]",
+          "pointer-events-none absolute z-40 w-max rounded-lg bg-navy px-3 py-2 text-left font-body text-[0.8125rem] font-normal normal-case leading-snug tracking-normal text-cream opacity-0 shadow-[0_12px_32px_-12px_hsl(var(--shadow)/0.6)] transition-[opacity,transform] delay-0 duration-150",
           wide ? "max-w-[22rem]" : "max-w-[16rem]",
           align === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
           side === "top"
             ? "bottom-full mb-2 translate-y-1 group-focus-within/tip:translate-y-0 group-hover/tip:translate-y-0"
             : "top-full mt-2 -translate-y-1 group-focus-within/tip:translate-y-0 group-hover/tip:translate-y-0",
-          "group-focus-within/tip:opacity-100 group-hover/tip:opacity-100",
+          // Hover gets a short show-delay so sweeping the mouse across several
+          // tooltipped elements doesn't flash one at every stop; keyboard
+          // focus shows instantly, since that's a deliberate move, not a sweep.
+          // Leaving (back to opacity-0) stays on the base delay-0 — exits are
+          // never delayed.
+          "group-focus-within/tip:opacity-100 group-hover/tip:opacity-100 group-hover/tip:delay-300",
         )}
       >
         {content}

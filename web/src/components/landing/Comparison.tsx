@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { SectionHeading } from "@/components/SectionHeading";
+import { cn } from "@/lib/utils";
 
 /**
  * Why a chat model asked once is not the same test. Qualitative on
@@ -60,13 +61,21 @@ function ComparisonColumn({
   good: boolean;
 }) {
   return (
-    <div className={good ? "card-chart-lg bg-persona-accessibility p-6" : "card-chart-lg bg-paper-sunk p-6"}>
-      <h3 className="font-display text-lg font-bold tracking-tight text-ink">{title}</h3>
+    <div
+      className={
+        good
+          ? "card-glass-lg bg-persona-accessibility p-6 text-persona-accessibility-ink"
+          : "card-glass-lg bg-paper-sunk p-6 text-ink"
+      }
+    >
+      <h3 className={cn("font-display text-lg font-bold tracking-tight", good ? "text-persona-accessibility-ink" : "text-ink")}>
+        {title}
+      </h3>
       <ul className="mt-4 space-y-3">
         {points.map((point) => (
           <li key={point} className="flex items-start gap-2.5">
             {good ? <Check /> : <X />}
-            <span className="text-sm leading-relaxed text-ink-2">{point}</span>
+            <span className="text-sm leading-relaxed opacity-80">{point}</span>
           </li>
         ))}
       </ul>
